@@ -25,7 +25,7 @@ from odoo.api import SUPERUSER_ID
 from odoo.exceptions import AccessDenied, AccessError, UserError, ValidationError
 from odoo.fields import Command, Domain
 from odoo.http import request, DEFAULT_LANG
-from odoo.tools import email_domain_extract, is_html_empty, frozendict, reset_cached_properties, SQL
+from odoo.tools import email_domain_extract, is_html_empty, frozendict, reset_cached_properties, SQL, escape_psql
 
 
 _logger = logging.getLogger(__name__)
@@ -271,8 +271,8 @@ class ResUsers(models.Model):
     view_group_hierarchy = fields.Json(string='Technical field for user group setting', store=False, default=_default_view_group_hierarchy)
     role = fields.Selection([('group_user', 'Member'), ('group_system', 'Administrator')], compute='_compute_role', readonly=False, string="Role")
 
-    _login_key = models.Constraint("UNIQUE (login)",
-        'You can not have two users with the same login!')
+    _login_key = models.UniqueIndex("(lower(trim(login)))",
+        'You can not have two users with the similar login!')
 
     def init(self):
         cr = self.env.cr
@@ -744,7 +744,7 @@ class ResUsers(models.Model):
 
     @api.model
     def _get_login_domain(self, login):
-        return Domain('login', '=', login)
+        return Domain('login', '=ilike', escape_psql(login))
 
     @api.model
     def _get_email_domain(self, email):
@@ -759,6 +759,7 @@ class ResUsers(models.Model):
         ip = request.httprequest.environ['REMOTE_ADDR'] if request else 'n/a'
         try:
             with self._assert_can_auth(user=login):
+                login = login.strip()
                 user = self.sudo().search(self._get_login_domain(login), order=self._get_login_order(), limit=1)
                 if not user:
                     # ruff: noqa: TRY301
