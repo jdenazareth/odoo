@@ -447,7 +447,8 @@ export class TablePlugin extends Plugin {
      * @param {HTMLTableCellElement} cell
      */
     moveColumn(position, cell) {
-        const columnIndex = getColumnIndex(cell);
+        const trs = this.tableGrid;
+        const columnIndex = trs[0].findIndex((td) => td === cell);
         const nColumns = cell.parentElement.children.length;
         if (
             columnIndex < 0 ||
@@ -457,8 +458,7 @@ export class TablePlugin extends Plugin {
             return;
         }
 
-        const trs = cell.parentElement.parentElement.children;
-        const tdsToMove = [...trs].map((tr) => tr.children[columnIndex]);
+        const tdsToMove = new Set([...trs].map((tr) => tr[columnIndex]));
         const selectionToRestore = this.dependencies.selection.getEditableSelection();
         if (position === "left") {
             tdsToMove.forEach((td) => td.previousElementSibling.before(td));
@@ -719,7 +719,7 @@ export class TablePlugin extends Plugin {
                 for (let i = 1; i < td.rowSpan; i++) {
                     const nextTr = tr.nextElementSibling;
                     if (nextTr) {
-                        const newTd = this.document.createElement(td.nodeName);
+                        const newTd = this.document.createElement("td");
                         fillEmpty(newTd);
 
                         const targetTd = nextTr.childNodes[colIndex];
@@ -734,12 +734,13 @@ export class TablePlugin extends Plugin {
                 td.removeAttribute("rowspan");
                 delete this.currentGridTable;
             } else if (td.hasAttribute("colspan")) {
-                for (let i = 1; i < td.colSpan; i++) {
-                    const newTd = this.document.createElement(td.nodeName);
+                const colSpan = td.colSpan;
+                td.removeAttribute("colspan");
+                for (let i = 1; i < colSpan; i++) {
+                    const newTd = td.cloneNode(false);
                     fillEmpty(newTd);
                     td.after(newTd);
                 }
-                td.removeAttribute("colspan");
                 delete this.currentGridTable;
             }
         }
