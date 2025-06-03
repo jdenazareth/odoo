@@ -411,14 +411,14 @@ class StockRule(models.Model):
         :return: the cumulative delay and cumulative delay's description
         :rtype: tuple[defaultdict(float), list[str, str]]
         """
+        # FIXME : ensure one product or make the method work with multiple products
         _ = self.env._
         delays = defaultdict(float)
+        bypass_delay_description = self.env.context.get('bypass_delay_description')
         delay = sum(self.filtered(lambda r: r.action in ['pull', 'pull_push']).mapped('delay'))
         delays['total_delay'] += delay
         global_visibility_days = self.env.context.get('global_visibility_days', self.env['ir.config_parameter'].sudo().get_param('stock.visibility_days', 0))
-        if global_visibility_days:
-            delays['total_delay'] += int(global_visibility_days)
-        if self.env.context.get('bypass_delay_description'):
+        if bypass_delay_description:
             delay_description = []
         else:
             delay_description = [
@@ -427,7 +427,10 @@ class StockRule(models.Model):
                 if rule.action in ['pull', 'pull_push'] and rule.delay
             ]
         if global_visibility_days:
-            delay_description.append((_('Time Horizon'), _('+ %d day(s)', int(global_visibility_days))))
+            delays['total_delay'] += int(global_visibility_days)
+            delays['gobal_visibility_days'] = int(global_visibility_days)
+            if not bypass_delay_description:
+                delay_description.append((_('Time Horizon'), _('+ %d day(s)', int(global_visibility_days))))
         return delays, delay_description
 
 

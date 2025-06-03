@@ -19,9 +19,9 @@ class TestPurchaseStockReports(TestReportsCommon):
 
         # Checks the report.
         report_values, docs, lines = self.get_report_forecast(product_template_ids=self.product_template.ids)
-        draft_picking_qty_in = docs['draft_picking_qty']['in']
-        draft_purchase_qty = docs['draft_purchase_qty']
-        pending_qty_in = docs['qty']['in']
+        draft_picking_qty_in = self.sum_dicts(docs['product'], 'draft_picking_qty')['in']
+        draft_purchase_qty = self.sum_dicts(docs['product'], 'draft_purchase_qty')['in']
+        pending_qty_in = self.sum_dicts(docs['product'], 'qty')['in']
         self.assertEqual(len(lines), 0, "Must have 0 line for now.")
         self.assertEqual(draft_picking_qty_in, 0)
         self.assertEqual(draft_purchase_qty, 5)
@@ -30,9 +30,9 @@ class TestPurchaseStockReports(TestReportsCommon):
         # Confirms the PO and checks the report again.
         po.button_confirm()
         report_values, docs, lines = self.get_report_forecast(product_template_ids=self.product_template.ids)
-        draft_picking_qty_in = docs['draft_picking_qty']['in']
-        draft_purchase_qty = docs['draft_purchase_qty']
-        pending_qty_in = docs['qty']['in']
+        draft_picking_qty_in = self.sum_dicts(docs['product'], 'draft_picking_qty')['in']
+        draft_purchase_qty = self.sum_dicts(docs['product'], 'draft_purchase_qty')['in']
+        pending_qty_in = self.sum_dicts(docs['product'], 'qty')['in']
         self.assertEqual(len(lines), 1)
         self.assertEqual(lines[0]['document_in']['id'], po.id)
         self.assertEqual(lines[0]['quantity'], 5)
@@ -45,9 +45,9 @@ class TestPurchaseStockReports(TestReportsCommon):
         receipt = po.picking_ids
         receipt.button_validate()
         report_values, docs, lines = self.get_report_forecast(product_template_ids=self.product_template.ids)
-        draft_picking_qty_in = docs['draft_picking_qty']['in']
-        draft_purchase_qty = docs['draft_purchase_qty']
-        pending_qty_in = docs['qty']['in']
+        draft_picking_qty_in = self.sum_dicts(docs['product'], 'draft_picking_qty')['in']
+        draft_purchase_qty = self.sum_dicts(docs['product'], 'draft_purchase_qty')['in']
+        pending_qty_in = self.sum_dicts(docs['product'], 'qty')['in']
         self.assertEqual(len(lines), 0)
         self.assertEqual(draft_picking_qty_in, 0)
         self.assertEqual(draft_purchase_qty, 0)
@@ -60,9 +60,9 @@ class TestPurchaseStockReports(TestReportsCommon):
         po = po_form.save()
         # Checks the report.
         report_values, docs, lines = self.get_report_forecast(product_template_ids=self.product_template.ids)
-        draft_picking_qty_in = docs['draft_picking_qty']['in']
-        draft_purchase_qty = docs['draft_purchase_qty']
-        pending_qty_in = docs['qty']['in']
+        draft_picking_qty_in = self.sum_dicts(docs['product'], 'draft_picking_qty')['in']
+        draft_purchase_qty = self.sum_dicts(docs['product'], 'draft_purchase_qty')['in']
+        pending_qty_in = self.sum_dicts(docs['product'], 'qty')['in']
         self.assertEqual(len(lines), 1, "Must have 1 line for now.")
         self.assertEqual(lines[0]['document_in']['id'], po.id)
         self.assertEqual(lines[0]['quantity'], 5)
@@ -91,9 +91,9 @@ class TestPurchaseStockReports(TestReportsCommon):
 
         # Checks the report -> Must be empty for now, just display some pending qty.
         report_values, docs, lines = self.get_report_forecast(product_template_ids=self.product_template.ids)
-        draft_picking_qty_in = docs['draft_picking_qty']['in']
-        draft_purchase_qty = docs['draft_purchase_qty']
-        pending_qty_in = docs['qty']['in']
+        draft_picking_qty_in = self.sum_dicts(docs['product'], 'draft_picking_qty')['in']
+        draft_purchase_qty = self.sum_dicts(docs['product'], 'draft_purchase_qty')['in']
+        pending_qty_in = self.sum_dicts(docs['product'], 'qty')['in']
         self.assertEqual(len(lines), 0, "Must have 0 line for now.")
         self.assertEqual(draft_picking_qty_in, 0)
         self.assertEqual(draft_purchase_qty, 4)
@@ -102,9 +102,9 @@ class TestPurchaseStockReports(TestReportsCommon):
         # Confirms the PO and checks the report again.
         po.button_confirm()
         report_values, docs, lines = self.get_report_forecast(product_template_ids=self.product_template.ids)
-        draft_picking_qty_in = docs['draft_picking_qty']['in']
-        draft_purchase_qty = docs['draft_purchase_qty']
-        pending_qty_in = docs['qty']['in']
+        draft_picking_qty_in = self.sum_dicts(docs['product'], 'draft_picking_qty')['in']
+        draft_purchase_qty = self.sum_dicts(docs['product'], 'draft_purchase_qty')['in']
+        pending_qty_in = self.sum_dicts(docs['product'], 'qty')['in']
         self.assertEqual(len(lines), 1)
         self.assertEqual(lines[0]['document_in']['id'], po.id)
         self.assertEqual(lines[0]['quantity'], 4)
@@ -118,9 +118,9 @@ class TestPurchaseStockReports(TestReportsCommon):
         # Receives 4 products.
         receipt.button_validate()
         report_values, docs, lines = self.get_report_forecast(product_template_ids=self.product_template.ids)
-        draft_picking_qty_in = docs['draft_picking_qty']['in']
-        draft_purchase_qty = docs['draft_purchase_qty']
-        pending_qty_in = docs['qty']['in']
+        draft_picking_qty_in = self.sum_dicts(docs['product'], 'draft_picking_qty')['in']
+        draft_purchase_qty = self.sum_dicts(docs['product'], 'draft_purchase_qty')['in']
+        pending_qty_in = self.sum_dicts(docs['product'], 'qty')['in']
         self.assertEqual(len(lines), 0)
         self.assertEqual(draft_picking_qty_in, 0)
         self.assertEqual(draft_purchase_qty, 0)
@@ -133,9 +133,9 @@ class TestPurchaseStockReports(TestReportsCommon):
         po = po_form.save()
         # Checks the report.
         report_values, docs, lines = self.get_report_forecast(product_template_ids=self.product_template.ids)
-        draft_picking_qty_in = docs['draft_picking_qty']['in']
-        draft_purchase_qty = docs['draft_purchase_qty']
-        pending_qty_in = docs['qty']['in']
+        draft_picking_qty_in = self.sum_dicts(docs['product'], 'draft_picking_qty')['in']
+        draft_purchase_qty = self.sum_dicts(docs['product'], 'draft_purchase_qty')['in']
+        pending_qty_in = self.sum_dicts(docs['product'], 'qty')['in']
         self.assertEqual(len(lines), 1)
         self.assertEqual(lines[0]['document_in']['id'], po.id)
         self.assertEqual(lines[0]['quantity'], 6)
@@ -197,7 +197,8 @@ class TestPurchaseStockReports(TestReportsCommon):
         po.with_user(basic_purchase_user).button_confirm()
 
         docs = self.get_report_forecast(product_template_ids=self.product_template.ids)[1]
-        self.assertEqual(docs['draft_purchase_qty'], 150)
+        draft_purchase_qty = self.sum_dicts(docs['product'], 'draft_purchase_qty')['in']
+        self.assertEqual(draft_purchase_qty, 150)
 
     def test_vendor_delay_report_with_uom(self):
         """

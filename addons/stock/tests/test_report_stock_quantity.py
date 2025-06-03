@@ -62,7 +62,7 @@ class TestReportStockQuantity(tests.TransactionCase):
             ['date:day', 'product_id', 'state'],
             ['product_qty:sum'])
         forecast_report = [qty for __, __, state, qty in report if state == 'forecast']
-        self.assertEqual(forecast_report, [0, 100, 100, 100, -20, -20])
+        self.assertEqual(forecast_report, [False, 100, False, False, -20, False])
 
     def test_report_stock_quantity_stansit(self):
         wh2 = self.env['stock.warehouse'].create({'name': 'WH2', 'code': 'WH2'})
@@ -108,7 +108,7 @@ class TestReportStockQuantity(tests.TransactionCase):
             ['date:day', 'product_id', 'state'],
             ['product_qty:sum'])
         forecast_report = [qty for __, __, state, qty in report if state == 'forecast']
-        self.assertEqual(forecast_report, [-20, -20])
+        self.assertEqual(forecast_report, [-20])
 
     def test_replenishment_report_1(self):
         self.product_replenished = self.env['product.product'].create({
@@ -223,10 +223,10 @@ class TestReportStockQuantity(tests.TransactionCase):
 
         for (date_day, warehouse, qty_rd), qty in zip(data, [
             # wh01_qty, wh02_qty
-            3.0, 0.0,   # two days ago
-            3.0, 0.0,
+            False, False,   # two days ago
+            False, False,
             2.0, 1.0,   # today
-            2.0, 1.0,
+            False, False,
             1.0, 2.0,   # in two days
         ]):
             self.assertEqual(qty_rd, qty, f"Incorrect qty for Date '{date_day}' Warehouse '{warehouse.display_name}'")

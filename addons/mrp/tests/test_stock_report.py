@@ -67,8 +67,8 @@ class TestMrpStockReports(TestReportsCommon):
         mo_2 = mo_form.save()
 
         report_values, docs, lines = self.get_report_forecast(product_template_ids=product_chococake.product_tmpl_id.ids)
-        draft_picking_qty = docs['draft_picking_qty']
-        draft_production_qty = docs['draft_production_qty']
+        draft_picking_qty = self.sum_dicts(docs['product'], 'draft_picking_qty')
+        draft_production_qty = self.sum_dicts(docs['product'], 'draft_production_qty')
         self.assertEqual(len(lines), 0, "Must have 0 line.")
         self.assertEqual(draft_picking_qty['in'], 0)
         self.assertEqual(draft_picking_qty['out'], 0)
@@ -79,8 +79,8 @@ class TestMrpStockReports(TestReportsCommon):
         mo_1.action_confirm()
         mo_2.action_confirm()
         report_values, docs, lines = self.get_report_forecast(product_template_ids=product_chococake.product_tmpl_id.ids)
-        draft_picking_qty = docs['draft_picking_qty']
-        draft_production_qty = docs['draft_production_qty']
+        draft_picking_qty = self.sum_dicts(docs['product'], 'draft_picking_qty')
+        draft_production_qty = self.sum_dicts(docs['product'], 'draft_production_qty')
         self.assertEqual(len(lines), 2, "Must have two line.")
         line_1 = lines[0]
         line_2 = lines[1]
