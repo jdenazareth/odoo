@@ -1189,8 +1189,7 @@ class SaleOrder(models.Model):
         """
         for order in self:
             mail_template = order._get_confirmation_template()
-            salesperson = self.env['website'].get_current_website().salesperson_id
-            mail_template = mail_template.with_user(salesperson)
+            mail_template = mail_template.with_user(order.user_id)
             order._send_order_notification_mail(mail_template)
 
     def _send_payment_succeeded_for_order_mail(self):
