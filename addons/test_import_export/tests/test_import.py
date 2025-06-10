@@ -545,7 +545,7 @@ class test_convert_import_data(TransactionCase):
             'file_type': 'text/csv'
 
         })
-        data, fields = import_wizard._convert_import_data(
+        data, fields, _ = import_wizard._convert_import_data(
             ['name', 'somevalue', 'othervalue'],
             {'quoting': '"', 'separator': ',', 'has_headers': True}
         )
@@ -630,7 +630,7 @@ class test_convert_import_data(TransactionCase):
             'float_thousand_separator': '.',
             'has_headers': True
         }
-        data, import_fields = import_wizard._convert_import_data(
+        data, import_fields, _ = import_wizard._convert_import_data(
             ['name', 'parent_id/.id', 'parent_id/d', 'parent_id/f'],
             options
         )
@@ -672,7 +672,7 @@ class test_convert_import_data(TransactionCase):
                     b'qux,5,6\n',
             'file_type': 'text/csv'
         })
-        data, fields = import_wizard._convert_import_data(
+        data, fields, _ = import_wizard._convert_import_data(
             ['name', False, 'othervalue'],
             {'quoting': '"', 'separator': ',', 'has_headers': True}
         )
@@ -696,7 +696,7 @@ class test_convert_import_data(TransactionCase):
                     b',5,6\n',
             'file_type': 'text/csv'
         })
-        data, fields = import_wizard._convert_import_data(
+        data, fields, _ = import_wizard._convert_import_data(
             ['name', False, 'othervalue'],
             {'quoting': '"', 'separator': ',', 'has_headers': True}
         )
@@ -718,7 +718,7 @@ class test_convert_import_data(TransactionCase):
                     b'\t \n',
             'file_type': 'text/csv'
         })
-        data, fields = import_wizard._convert_import_data(
+        data, fields, _ = import_wizard._convert_import_data(
             ['name', 'somevalue'],
             {'quoting': '"', 'separator': ',', 'has_headers': True}
         )
@@ -770,7 +770,7 @@ class test_convert_import_data(TransactionCase):
             'file': output.getvalue().encode(),
             'file_type': 'text/csv',
         })
-        data, _ = import_wizard._convert_import_data(
+        data, _, _ = import_wizard._convert_import_data(
             ['name', 'somevalue'],
             {'quoting': '"', 'separator': ',', 'has_headers': True}
         )
@@ -1022,6 +1022,67 @@ foo3,US,0,persons\n""",
 
         self.assertEqual(response['messages'][1]['type'], 'error')
         self.assertIn("Field 'name' does not accept date/time values.", response['messages'][1]['message'])
+
+    def test_extract_translation(self):
+        import_wizard = self.env['base_import.import'].create({
+            'res_model': 'import.preview',
+            'file': b'.id,name,name:fr_FR,name:it_IT\n'
+                    b'1,Test,Test,Prova\n'
+                    b'2,Yes,Oui,Si\n'
+                    b'3,No,Non,Non\n',
+            'file_type': 'text/csv'
+        })
+        data, fields, translation = import_wizard._convert_import_data(
+            ['.id', 'name', 'name:fr_FR', 'name:it_IT'],
+            {'quoting': '"', 'separator': ',', 'has_headers': True}
+        )
+
+        self.assertEqual(fields, ['.id', 'name'])
+        self.assertEqual(data, [
+            ['1', 'Test'],
+            ['2', 'Yes'],
+            ['3', 'No'],
+        ])
+        self.assertEqual(translation, {
+            'fr_FR': (['name', '.id'], [
+                ['Test', '1'],
+                ['Oui', '2'],
+                ['Non', '3'],
+            ]),
+            'it_IT': (['name', '.id'], [
+                ['Prova', '1'],
+                ['Si', '2'],
+                ['Non', '3'],
+            ])
+        })
+
+    def test_extract_translation_concat(self):
+        import_wizard = self.env['base_import.import'].create({
+            'res_model': 'import.preview',
+            'file': b'.id,name,name:fr_FR,name:fr_FR\n'
+                    b'1,Test,Test,Sup\n'
+                    b'2,Yes,Oui,Bien sur\n'
+                    b'3,No,Non,Non\n',
+            'file_type': 'text/csv'
+        })
+        data, fields, translation = import_wizard._convert_import_data(
+            ['.id', 'name', 'name:fr_FR', 'name:fr_FR'],
+            {'quoting': '"', 'separator': ',', 'has_headers': True}
+        )
+
+        self.assertEqual(fields, ['.id', 'name'])
+        self.assertEqual(data, [
+            ['1', 'Test'],
+            ['2', 'Yes'],
+            ['3', 'No'],
+        ])
+        self.assertEqual(translation, {
+            'fr_FR': (['name', '.id'], [
+                ['Test Sup', '1'],
+                ['Oui Bien sur', '2'],
+                ['Non Non', '3'],
+            ]),
+        })
 
 
 class TestBatching(TransactionCase):
