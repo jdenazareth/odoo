@@ -22,7 +22,7 @@
         />
         <t
             t-set="product_href"
-            t-value="product_path + (product_query_string and '?' + product_query_string) + selected_attributes_hash"
+            t-value="product_path + (product_query_string and '?' + product_query_string)"
         />
     </t>
     <!-- Variations/Attributes -->

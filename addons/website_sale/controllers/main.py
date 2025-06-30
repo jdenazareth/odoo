@@ -3,7 +3,6 @@
 import base64
 import itertools
 import json
-
 from datetime import datetime
 
 from werkzeug import urls
@@ -16,7 +15,7 @@ from odoo.fields import Command, Domain
 from odoo.http import request, route
 from odoo.tools import SQL, clean_context, float_round, groupby, lazy, str2bool
 from odoo.tools.json import scriptsafe as json_scriptsafe
-from odoo.tools.translate import _, LazyTranslate
+from odoo.tools.translate import LazyTranslate, _
 
 from odoo.addons.payment.controllers import portal as payment_portal
 from odoo.addons.sale.controllers import portal as sale_portal
@@ -268,9 +267,9 @@ class WebsiteSale(payment_portal.PaymentPortal):
         """ Hook to update values used for rendering website_sale.products template """
         return {}
 
-    def _get_product_query_string(self, **kwargs):
-        """ Hook to set the product page URL's query string. """
-        return ''
+    def _get_product_query_params(self, **kwargs):
+        """Allow to configure the product page URL's query string."""
+        return {}
 
     @route(
         [
@@ -460,9 +459,10 @@ class WebsiteSale(payment_portal.PaymentPortal):
         grouped_attributes_values = list(groupby(single_attributes_values, lambda av: av.attribute_id.id))
         grouped_attributes_values.extend([(av.attribute_id.id, [av]) for av in multi_attributes_values])
 
-        selected_attributes_hash = grouped_attributes_values and "#attribute_values=%s" % (
-            ','.join(str(v[0].id) for k, v in grouped_attributes_values)
-        ) or ''
+        product_query = self._get_product_query_params(**post)
+        if grouped_attributes_values:
+            product_query['attribute_values'] = ','.join(str(v[0].id) for k, v in grouped_attributes_values)
+        product_query_string = (product_query and urls.url_encode(product_query)) or ''
 
         values = {
             'auto_assign_ribbons': lazy(
@@ -485,14 +485,13 @@ class WebsiteSale(payment_portal.PaymentPortal):
             'categories': categs,
             'attributes': attributes,
             'keep': keep,
-            'selected_attributes_hash': selected_attributes_hash,
             'search_categories_ids': search_categories.ids,
             'layout_mode': layout_mode,
             'products_prices': products_prices,
             'get_product_prices': lambda product: lazy(lambda: products_prices[product.id]),
             'float_round': float_round,
             'shop_path': SHOP_PATH,
-            'product_query_string': self._get_product_query_string(**post),
+            'product_query_string': product_query_string,
             'previewed_attribute_values': lazy(products._get_previewed_attribute_values),
         }
         if filter_by_price_enabled:
@@ -552,7 +551,12 @@ class WebsiteSale(payment_portal.PaymentPortal):
                 f'{self._get_product_path(product, category)}?{query}', code=301
             )
         return request.render(
-            'website_sale.product', self._prepare_product_values(product, category, **kwargs)
+            'website_sale.product',
+            self._prepare_product_values(
+                # request context must be given to ensure context updates in overrides are correctly
+                # forwarded to `_get_combination_info` call
+                product.with_context(request.env.context), category, **kwargs,
+            )
         )
 
     @route(
@@ -766,7 +770,7 @@ class WebsiteSale(payment_portal.PaymentPortal):
         ProductCategory = request.env['product.public.category']
         product_markup_data = [product._to_markup_data(request.website)]
         category = (
-            category and ProductCategory.browse(int(category)).exists()
+            (category and ProductCategory.browse(int(category)).exists())
             or product.public_categ_ids[:1]
         )
         if category:
@@ -774,23 +778,70 @@ class WebsiteSale(payment_portal.PaymentPortal):
             product_markup_data.append(self._prepare_breadcrumb_markup_data(
                 request.website.get_base_url(), category, product.name
             ))
-        keep = QueryURL(
-            self._get_shop_path(category),
-            attribute_values=request.session.get('attribute_values', [])
-        )
+
+        attributes_mapping = {}
+        if (last_attributes_search := request.session.get('attribute_values', [])):
+            # 1-12,13  3-28,29
+            for attribute_search in last_attributes_search:
+                attribute_id, value_ids = attribute_search.split('-')
+                attributes_mapping[int(attribute_id)] = [
+                    int(i) for i in value_ids.split(',')
+                ]
+
+            keep = QueryURL(
+                self._get_shop_path(category),
+                attribute_values=last_attributes_search
+            )
+            combination = product.attribute_line_ids.mapped(
+                lambda ptal: (
+                    ptal.attribute_id.id in attributes_mapping
+                    and ptal.product_template_value_ids.filtered(
+                        lambda ptav:
+                            ptav.product_attribute_value_id.id in attributes_mapping[ptal.attribute_id.id]
+                    )[:1]
+                ) or ptal.product_template_value_ids[:1]
+            )
+        else:
+            keep = QueryURL(self._get_shop_path(category))
+
+        if attribute_values := kwargs.get('attribute_values', '') or attributes_mapping:
+            attribute_value_ids = {int(i) for i in attribute_values.split(',')}
+            combination = product.attribute_line_ids.mapped(
+                lambda ptal: (
+                    ptal.product_template_value_ids.filtered(
+                        lambda ptav: ptav.ptav_active and (
+                            (
+                                # requested attributes takes precedence
+                                attribute_value_ids
+                                and ptav.product_attribute_value_id.id in attribute_value_ids
+                            )
+                            or
+                            (
+                                # over attributes selected from last search (stored in the session)
+                                attributes_mapping
+                                and ptav.product_attribute_value_id.id in attributes_mapping[ptal.attribute_id.id]
+                            )
+                        )
+                    )[:1]
+                ) or ptal.product_template_value_ids[:1]
+            )
+            combination_info = product._get_combination_info(
+                combination=request.env['product.template.attribute.value'].concat(combination)
+            )
+        else:
+            combination_info = product._get_combination_info()
 
         # Needed to trigger the recently viewed product rpc
         view_track = request.website.viewref("website_sale.product").track
 
         return {
-            'category': category,
-            'keep': keep,
             'categories': ProductCategory.search([('parent_id', '=', False)]),
+            'category': category,
+            'combination_info': combination_info,
+            'keep': keep,
             'main_object': product,
-            'optional_product_ids': [
-                p.with_context(active_id=p.id) for p in product.optional_product_ids
-            ],
             'product': product,
+            'product_variant': request.env['product.product'].browse(combination_info['product_id']),
             'view_track': view_track,
             'product_markup_data': json_scriptsafe.dumps(product_markup_data, indent=2),
             'shop_path': SHOP_PATH,

@@ -118,22 +118,33 @@ export const WebsiteSale = publicWidget.Widget.extend(VariantMixin, {
         }
     },
     _applyHash: function () {
-        const params = new URLSearchParams(window.location.hash.substring(1));
-        if (params.get("attribute_values")) {
-            const attributeValueIds = params.get("attribute_values").split(',');
+        let params = new URLSearchParams(window.location.search.substring(1));
+        let attribute_values = params.get("attribute_values")
+        if (!attribute_values) {
+            // TODO remove in 20 (or later): hash support of attribute values
+            params = new URLSearchParams(window.location.hash.substring(1));
+            attribute_values = params.get("attribute_values")
+        }
+        if (attribute_values) {
+            const attributeValueIds = attribute_values.split(',');
             const inputs = document.querySelectorAll(
                 'input.js_variant_change, select.js_variant_change option'
             );
+            let combination_changed = false;
             inputs.forEach((element) => {
                 if (attributeValueIds.includes(element.dataset.attributeValueId)) {
-                    if (element.tagName === "INPUT") {
+                    if (element.tagName === "INPUT" && !element.checked) {
                         element.checked = true;
-                    } else if (element.tagName === "OPTION") {
+                        combination_changed = true;
+                    } else if (element.tagName === "OPTION" && !element.selected) {
                         element.selected = true;
+                        combination_changed = true;
                     }
                 }
             });
-            this._changeAttribute(['.css_attribute_color', '[name="o_wsale_attribute_image_selector"]', '.o_variant_pills']);
+            if (combination_changed) {
+                this._changeAttribute(['.css_attribute_color', '[name="o_wsale_attribute_image_selector"]', '.o_variant_pills']);
+            }
         }
     },
 
@@ -149,8 +160,10 @@ export const WebsiteSale = publicWidget.Widget.extend(VariantMixin, {
         let attributeIds = [];
         inputs.forEach((element) => attributeIds.push(element.dataset.attributeValueId));
         if (attributeIds.length > 0) {
+            const params = new URLSearchParams(window.location.search.substring(1));
+            params.set('attribute_values', attributeIds.join(','))
             // Avoid adding new entries in session history by replacing the current one
-            history.replaceState(null, '', '#attribute_values=' + attributeIds.join(','));
+            history.replaceState(null, '', window.location.origin + window.location.pathname + '?' + params.toString());
         }
     },
     /**
