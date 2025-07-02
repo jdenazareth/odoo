@@ -167,10 +167,12 @@
                                                 <i class="oi oi-fw o_button_icon oi-arrow-right"/> Configure Alias Domain
                                             </a>
                                         </div>
-                                        <div class="o_row" colspan="2" dir="ltr" invisible="not display_alias_fields">
+                                        <div colspan="2" dir="ltr" invisible="not display_alias_fields">
                                             <label string="Email Alias" for="alias_name"/>
-                                            <field name="alias_name" placeholder="alias"/>@
-                                            <field name="alias_domain_id" placeholder="e.g. mycompany.com" options="{'no_create': True, 'no_open': True}"/>
+                                            <field class="w-25" name="alias_name" placeholder="alias"/>@
+                                            <field class="w-25" name="alias_domain_id" placeholder="e.g. mycompany.com" options="{'no_create': True, 'no_open': True}"/>
+                                            <field class="w-auto" name="alias_email" widget="EmailAliasCopyClipboardButtonField"
+                                                options="{'btn_class': 'link'}" string="" invisible="not alias_email"/>
                                         </div>
                                         <field name="incoming_einvoice_notification_email" invisible="type != 'purchase'" placeholder="Enter an email to get notified"/>
                                     </group>

@@ -20,6 +20,13 @@ class ProjectTemplateCreateWizard(models.TransientModel):
     template_id = fields.Many2one("project.project", default=lambda self: self.env.context.get('template_id'))
     template_has_dates = fields.Boolean(compute="_compute_template_has_dates")
     role_to_users_ids = fields.One2many('project.template.role.to.users.map', 'wizard_id', default=_default_role_to_users_ids)
+    alias_email = fields.Char('Email Alias', compute='_compute_alias_email')  # This field is replica of alias_email field used in mail.alias.mixin.optional.
+
+    @api.depends('alias_domain_id', 'alias_name')
+    def _compute_alias_email(self):
+        self.alias_email = False
+        for record in self.filtered(lambda rec: rec.alias_name and rec.alias_domain_id):
+            record.alias_email = f"{record.alias_name}@{record.alias_domain_id.name}"
 
     @api.depends("template_id")
     def _compute_template_has_dates(self):
