@@ -1512,15 +1512,18 @@ describe("toolbar open and close on user interaction", () => {
 
             const overlay = queryOne(".o-we-toolbar").parentElement;
             const position = {
-                top: overlay.style.top,
-                left: overlay.style.left,
+                top: parseInt(overlay.style.top),
+                left: parseInt(overlay.style.left),
             };
 
             await contains(".o-we-toolbar button[name='bold']").click();
             expect(getContent(el)).toBe(
                 `<p style="padding-top: 100px">aaaaaaaaaaaaa <strong>[test]</strong> bbbbbbbbbbbbb</p>`
             );
-            expect({ top: overlay.style.top, left: overlay.style.left }).toEqual(position);
+            expect({
+                top: parseInt(overlay.style.top),
+                left: parseInt(overlay.style.left),
+            }).toEqual(position);
             expect(overlay.style.visibility).toBe("visible");
         });
     });
