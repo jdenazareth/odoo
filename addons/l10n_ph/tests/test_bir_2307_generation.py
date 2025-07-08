@@ -53,7 +53,6 @@ class TestBIR2307Generation(TestPhCommon):
             'city': "Manila",
             'country_id': cls.env.ref('base.ph').id,
             'zip': "+900–1-096",
-            'is_company': True,
         })
 
         cls.other_currency = cls.setup_other_currency('EUR', rates=[('2017-01-01', 2)])
