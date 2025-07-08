@@ -45,9 +45,6 @@ patch(PosOrder.prototype, {
         return computeSAQRCode(name, vat, date_isostring, amount_total, amount_tax);
     },
     get isSimplified() {
-        return (
-            (this?.partner_id?.company_type === "person" || !this?.partner_id) &&
-            this.company_id.country_id?.code === "SA"
-        );
+        return !this?.partner_id?.vat && this.company_id.country_id?.code === "SA";
     },
 });
