@@ -185,6 +185,10 @@ registerWebsitePreviewTour("website_form_editor_tour", {
         content: "Verify that the form editor appeared",
         trigger: '.o_we_customize_panel .snippet-option-WebsiteFormEditor',
     },
+    {
+        content: "Verify that 'Send a Copy' option is on by default",
+        trigger: ":iframe .s_website_form form.o_website_form_copy_enabled .s_website_form_field.s_website_form_copy_email[data-type='email']",
+    },
     goBackToBlocks(),
     {
         trigger: ":iframe .s_website_form_field",
