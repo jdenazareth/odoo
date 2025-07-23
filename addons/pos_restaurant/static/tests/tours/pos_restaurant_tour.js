@@ -896,3 +896,72 @@ registry.category("web_tour.tours").add("test_delete_line_release_table", {
             negateStep(...Order.hasLine({ productName: "Coca-Cola" })),
         ].flat(),
 });
+<<<<<<< 6879abbd76aabb89bec258b093bf17c6ec051f19
+||||||| ac2ffc6bec065449f646a2be3f7f948910e196ab
+
+registry.category("web_tour.tours").add("test_preset_timing_restaurant_dialog", {
+    steps: () =>
+        [
+            Chrome.startPoS(),
+            FloorScreen.clickTable("5"),
+            ProductScreen.clickDisplayedProduct("Coca-Cola"),
+            ProductScreen.selectPreset("Eat in", "Takeaway"),
+            ProductScreen.clickPayButton(),
+            PaymentScreen.clickPaymentMethod("Bank"),
+            PaymentScreen.clickValidate(),
+            Dialog.bodyIs("Please add a valid customer to the order."),
+            Dialog.confirm(),
+            PaymentScreen.clickPartnerButton(),
+            PaymentScreen.clickCustomer("A simple PoS man!"),
+            PaymentScreen.clickValidate(),
+            Dialog.bodyIs("Please select a time slot before proceeding."),
+            Dialog.confirm(),
+        ].flat(),
+});
+=======
+
+registry.category("web_tour.tours").add("test_preset_timing_restaurant_dialog", {
+    steps: () =>
+        [
+            Chrome.startPoS(),
+            FloorScreen.clickTable("5"),
+            ProductScreen.clickDisplayedProduct("Coca-Cola"),
+            ProductScreen.selectPreset("Eat in", "Takeaway"),
+            ProductScreen.clickPayButton(),
+            PaymentScreen.clickPaymentMethod("Bank"),
+            PaymentScreen.clickValidate(),
+            Dialog.bodyIs("Please add a valid customer to the order."),
+            Dialog.confirm(),
+            PaymentScreen.clickPartnerButton(),
+            PaymentScreen.clickCustomer("A simple PoS man!"),
+            PaymentScreen.clickValidate(),
+            Dialog.bodyIs("Please select a time slot before proceeding."),
+            Dialog.confirm(),
+        ].flat(),
+});
+
+registry.category("web_tour.tours").add("test_combo_synchronisation", {
+    steps: () =>
+        [
+            Chrome.startPoS(),
+            Dialog.confirm("Open Register"),
+            FloorScreen.clickTable("5"),
+            ProductScreen.clickDisplayedProduct("Office Combo"),
+            combo.select("Combo Product 2"),
+            combo.select("Combo Product 4"),
+            combo.select("Combo Product 6"),
+            Dialog.confirm(),
+            Chrome.clickPlanButton(),
+            FloorScreen.clickTable("5"),
+            ProductScreen.clickPartnerButton(),
+            ProductScreen.clickCustomer("A"),
+            Chrome.clickPlanButton(),
+            FloorScreen.hasTable("5"),
+            FloorScreen.clickTable("5"),
+            {
+                content: "Check if there still has combo lines",
+                trigger: ".orderline-combo",
+            },
+        ].flat(),
+});
+>>>>>>> 5f8e786a68f6413dca4b1e562f1b44fca5536e4e
