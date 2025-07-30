@@ -139,6 +139,8 @@ export class WebsiteConfigFooterAction extends BuilderAction {
             rpc("/website/update_footer_template", {
                 template_key: view,
                 possible_values: [...possibleValues],
+            }).then((r) => {
+                localStorage.setItem("website-footer-data-rollback", JSON.stringify(r));
             }),
         ]);
     }

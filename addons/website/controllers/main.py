@@ -1018,6 +1018,22 @@ class Website(Home):
         records = self._get_customize_data(keys, is_view_data)
         return records.filtered('active').mapped('key')
 
+    @http.route(['/website/revert_changes'], type='jsonrpc', auth='user', website=True)
+    def revert_changes(self, theme_data=None, footer_data=None, scss_data=None):
+        """
+        Groups multiple calls to allow reverting with a single rpc
+        """
+        if (theme_data):
+            for value in theme_data:
+                self.theme_customize_data(value['is_view_data'], value['enable'], value['disable'], value['reset_view_arch'])
+
+        if (footer_data):
+            self.update_footer_template(footer_data['template_key'], footer_data['possible_values'])
+
+        if (scss_data):
+            for value in scss_data:
+                self.env['web_editor.assets'].make_scss_customization(value['url'], value['data'])
+
     @http.route(['/website/theme_customize_data'], type='jsonrpc', auth='user', website=True)
     def theme_customize_data(self, is_view_data, enable=None, disable=None, reset_view_arch=False):
         """
@@ -1028,15 +1044,30 @@ class Website(Home):
         :param disable: list of views/assets keys to disable
         :param reset_view_arch: restore the default template after disabling
         """
+        rollback_disable = []
+        rollback_enable = []
+
         if disable:
             records = self._get_customize_data(disable, is_view_data).filtered('active')
+            for record in records:
+                rollback_disable.append(record.key)
             if reset_view_arch:
                 records.reset_arch(mode='hard')
             records.write({'active': False})
 
         if enable:
             records = self._get_customize_data(enable, is_view_data)
+            for record in records.filtered(lambda x: not x.active):
+                rollback_enable.append(record.key)
             records.filtered(lambda x: not x.active).write({'active': True})
+
+        return {
+            'enable': rollback_disable,
+            'disable': rollback_enable,
+            'is_view_data': is_view_data,
+            'reset_view_arch': reset_view_arch,
+            'all': sorted(enable + disable)
+        }
 
     @http.route(['/website/theme_customize_bundle_reload'], type='jsonrpc', auth='user', website=True, readonly=True)
     def theme_customize_bundle_reload(self):
@@ -1089,6 +1120,11 @@ class Website(Home):
                                   enable=views_enable,
                                   disable=views_disable,
                                   reset_view_arch=False)
+
+        return {
+            'template_key': views_disable[0],
+            'possible_values': possible_values,
+        }
 
     # ------------------------------------------------------
     # Server actions
