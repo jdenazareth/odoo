@@ -138,7 +138,7 @@ export class PortalComposer extends Interaction {
                                                 "Could not save file %s",
                                                 markup`<strong>${file.name}</strong>`
                                             ),
-                                            { type: "warning", sticky: true }
+                                            { type: "warning", autocloseDelay: 0 }
                                         );
                                         resolve();
                                     }

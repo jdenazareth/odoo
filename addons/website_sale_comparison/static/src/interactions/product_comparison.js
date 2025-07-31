@@ -110,7 +110,6 @@ export class ProductComparison extends Interaction {
                 _t("You can compare up to 4 products at a time."),
                 {
                     type: 'warning',
-                    sticky: false,
                     title: _t("Too many products to compare"),
                 },
             );
@@ -129,7 +128,7 @@ export class ProductComparison extends Interaction {
         if (comparisonUtils.getComparisonProductIds().includes(productId)) {
             this.services.notification.add(
                 _t("This product has already been added to the comparison."),
-                { type: 'warning', sticky: false },
+                { type: 'warning' },
             );
             return true;
         }

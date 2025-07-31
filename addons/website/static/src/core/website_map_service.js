@@ -71,7 +71,7 @@ registry.category("services").add("website_map", {
                                         <span>${message}</span><br/>
                                         <a href="/odoo/action-website.action_website_configuration">${urlTitle}</a>
                                     </div>`,
-                                    { type: 'warning', sticky: true }
+                                    { type: 'warning', autocloseDelay: 0 }
                                 );
                             }
                             resolve(false);

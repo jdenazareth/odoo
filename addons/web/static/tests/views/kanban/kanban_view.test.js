@@ -2496,7 +2496,8 @@ test("quick create record validation: stays open when invalid", async () => {
     expect(".o_kanban_group:first-child .o_kanban_quick_create").toHaveCount(1);
     expect("[name=display_name]").toHaveClass("o_field_invalid");
     expect(".o_notification_manager .o_notification").toHaveCount(1);
-    expect(".o_notification").toHaveText("Invalid fields:\nDisplay Name");
+    expect(".o_notification_title").toHaveText("Invalid fields:");
+    expect(".o_notification_content").toHaveText("Display Name");
 });
 
 test.tags("desktop");

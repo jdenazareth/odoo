@@ -6191,7 +6191,7 @@ test(`display a notificaton if onchange result is a warning with type notificati
             message: "You must first select a partner",
             type: "notification",
             className: "abc",
-            sticky: true,
+            autocloseDelay: 0,
         },
     }));
     await mountView({

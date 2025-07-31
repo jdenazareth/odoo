@@ -7,13 +7,11 @@ export class Notification extends Component {
     static template = "web.NotificationWowl";
     static props = {
         message: {
-            validate: (m) => {
-                return (
-                    typeof m === "string" ||
-                    (typeof m === "object" && typeof m.toString === "function")
-                );
-            },
+            validate: (m) =>
+                typeof m === "string" ||
+                (typeof m === "object" && typeof m.toString === "function"),
         },
+        title: { type: [String, Boolean, { toString: Function }], optional: true },
         type: {
             type: String,
             optional: true,
@@ -47,7 +45,7 @@ export class Notification extends Component {
         this.startNotificationTimer();
     }
 
-    freeze () {
+    freeze() {
         browser.clearTimeout(this.timeout);
         browser.clearInterval(this.intervalId);
         this.autocloseProgress.el.style.width = 0;
@@ -65,16 +63,18 @@ export class Notification extends Component {
 
     startNotificationTimer() {
         if (this.props.autocloseDelay === 0) {
-            return
+            return;
         }
 
         this.autocloseDelay = this.props.autocloseDelay;
         this.intervalId = browser.setInterval(() => {
             this.autocloseDelay -= 11;
             if (this.autocloseProgress.el) {
-                this.autocloseProgress.el.style.width = `${(this.autocloseDelay / this.props.autocloseDelay) * 100}%`;
+                this.autocloseProgress.el.style.width = `${
+                    (this.autocloseDelay / this.props.autocloseDelay) * 100
+                }%`;
             }
-        }, 10)
+        }, 10);
         this.timeout = browser.setTimeout(() => {
             this.close();
         }, this.props.autocloseDelay);

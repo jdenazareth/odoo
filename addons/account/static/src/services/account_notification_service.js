@@ -6,7 +6,7 @@ export const accountNotificationService = {
     dependencies: ["bus_service", "notification", "action"],
 
     start(env, { bus_service, notification, action }) {
-        bus_service.subscribe("account_notification", ({ message, sticky, title, type, action_button}) => {
+        bus_service.subscribe("account_notification", ({ message, autocloseDelay, title, type, action_button}) => {
             const buttons = [{
                 name: action_button.name,
                 primary: false,
@@ -21,7 +21,7 @@ export const accountNotificationService = {
                     });
                 },
             }];
-            notification.add(message, { sticky, title, type, buttons });
+            notification.add(message, { autocloseDelay, title, type, buttons });
         });
     }
 };

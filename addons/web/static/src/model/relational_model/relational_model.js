@@ -709,13 +709,13 @@ export class RelationalModel extends Model {
         }
         if (response.warning) {
             Promise.resolve(this.hooks.onWillDisplayOnchangeWarning(response.warning)).then(() => {
-                const { type, title, message, className, sticky } = response.warning;
+                const { type, title, message, className, autocloseDelay } = response.warning;
                 if (type === "dialog") {
                     this.dialog.add(WarningDialog, { title, message });
                 } else {
                     this.notification.add(message, {
                         className,
-                        sticky,
+                        autocloseDelay,
                         title,
                         type: "warning",
                     });

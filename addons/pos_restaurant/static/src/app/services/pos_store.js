@@ -697,7 +697,7 @@ patch(PosStore.prototype, {
             _t("You are currently transferring the order %s", orderName),
             {
                 type: "warning",
-                sticky: true,
+                autocloseDelay: 0,
                 onClose: () => {
                     this.isOrderTransferMode = false;
                 },
