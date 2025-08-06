@@ -1,0 +1,60 @@
+[1mdiff --git a/addons/account/wizard/account_payment_register.py b/addons/account/wizard/account_payment_register.py[m
+[1mindex 8c7e279e636b..ae99a16e7e29 100644[m
+[1m--- a/addons/account/wizard/account_payment_register.py[m
+[1m+++ b/addons/account/wizard/account_payment_register.py[m
+[36m@@ -46,6 +46,7 @@[m [mclass AccountPaymentRegister(models.TransientModel):[m
+         comodel_name='res.partner.bank',[m
+         string="Recipient Bank Account",[m
+         readonly=False,[m
+[32m+[m[32m        store=True,[m
+         compute='_compute_partner_bank_id',[m
+         domain="[('id', 'in', available_partner_bank_ids)]",[m
+     )[m
+[36m@@ -67,7 +68,7 @@[m [mclass AccountPaymentRegister(models.TransientModel):[m
+         compute='_compute_installments_mode',[m
+         readonly=False,[m
+         store=True,[m
+[31m-        export_string_translation=False[m
+[32m+[m[32m        export_string_translation=False,[m
+     )[m
+     installments_switch_html = fields.Html([m
+         compute='_compute_installments_switch_values',[m
+[36m@@ -81,7 +82,7 @@[m [mclass AccountPaymentRegister(models.TransientModel):[m
+ [m
+     # == Fields given through the context ==[m
+     line_ids = fields.Many2many('account.move.line', 'account_payment_register_move_line_rel', 'wizard_id', 'line_id',[m
+[31m-        string="Journal items", readonly=True, copy=False,)[m
+[32m+[m[32m        string="Journal items", readonly=True, copy=False)[m
+     payment_type = fields.Selection([[m
+         ('outbound', 'Send Money'),[m
+         ('inbound', 'Receive Money'),[m
+[36m@@ -110,7 +111,7 @@[m [mclass AccountPaymentRegister(models.TransientModel):[m
+     company_id = fields.Many2one('res.company', store=True, copy=False,[m
+         compute='_compute_from_lines')[m
+     partner_id = fields.Many2one('res.partner',[m
+[31m-        string="Customer/Vendor", store=True, copy=False, ondelete='restrict',[m
+[32m+[m[32m        string="Customer/Vendor", store=True, copy=False, ondelete='restrict', readonly=False,[m
+         compute='_compute_from_lines')[m
+ [m
+     # == Payment methods fields ==[m
+[36m@@ -269,7 +270,7 @@[m [mclass AccountPaymentRegister(models.TransientModel):[m
+         partner_bank_account = self.env['res.partner.bank'][m
+         if move.is_invoice(include_receipts=True):[m
+             partner_bank_account = move.partner_bank_id._origin[m
+[31m-        elif line.partner_id and line.partner_id.is_company:[m
+[32m+[m[32m        elif line.partner_id:[m
+             if len(line.partner_id.bank_ids) == 0:[m
+                 raise UserError(_("The contact '%(partner)s' must possess at least 1 bank account.",[m
+                     partner=line.partner_id.name))[m
+[1mdiff --git a/addons/account/wizard/account_payment_register_views.xml b/addons/account/wizard/account_payment_register_views.xml[m
+[1mindex aea7ab0e93f4..f33c57fc94a9 100644[m
+[1m--- a/addons/account/wizard/account_payment_register_views.xml[m
+[1m+++ b/addons/account/wizard/account_payment_register_views.xml[m
+[36m@@ -26,6 +26,7 @@[m
+                     <field name="currency_id" invisible="1" />[m
+                     <field name="custom_user_amount" invisible="1" />[m
+                     <field name="custom_user_currency_id" invisible="1" />[m
+[32m+[m[32m                    <field name="partner_bank_id" invisible="1" />[m
+ [m
+                     <field name="show_partner_bank_account" invisible="1"/>[m
+                     <field name="require_partner_bank_account" invisible="1"/>[m

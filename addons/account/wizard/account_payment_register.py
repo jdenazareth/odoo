@@ -68,7 +68,7 @@ class AccountPaymentRegister(models.TransientModel):
         compute='_compute_installments_mode',
         readonly=False,
         store=True,
-        export_string_translation=False
+        export_string_translation=False,
     )
     installments_switch_html = fields.Html(
         compute='_compute_installments_switch_values',
@@ -82,7 +82,7 @@ class AccountPaymentRegister(models.TransientModel):
 
     # == Fields given through the context ==
     line_ids = fields.Many2many('account.move.line', 'account_payment_register_move_line_rel', 'wizard_id', 'line_id',
-        string="Journal items", readonly=True, copy=False,)
+        string="Journal items", readonly=True, copy=False)
     payment_type = fields.Selection([
         ('outbound', 'Send Money'),
         ('inbound', 'Receive Money'),
@@ -254,10 +254,10 @@ class AccountPaymentRegister(models.TransientModel):
         if payment_values['payment_type'] == 'inbound':
             # Receiving money on a bank account linked to the journal.
             return journal.bank_account_id
-        else:
-            company = min(batch_result['lines'].company_id, key=lambda c: len(c.sudo().parent_ids))
-            # Sending money to a bank account owned by a partner.
-            return batch_result['lines'].partner_id.bank_ids.filtered(lambda x: x.company_id.id in (False, company.id))._origin
+
+        company = min(batch_result['lines'].company_id, key=lambda c: len(c.sudo().parent_ids))
+        # Sending money to a bank account owned by a partner.
+        return batch_result['lines'].partner_id.bank_ids.filtered(lambda x: x.company_id.id in (False, company.id))._origin
 
     @api.model
     def _get_line_batch_key(self, line):
@@ -270,6 +270,17 @@ class AccountPaymentRegister(models.TransientModel):
         partner_bank_account = self.env['res.partner.bank']
         if move.is_invoice(include_receipts=True):
             partner_bank_account = move.partner_bank_id._origin
+        elif line.partner_id and line.partner_id.is_company:
+            if len(line.partner_id.bank_ids) == 0:
+                raise UserError(_("The contact '%(partner)s' must possess at least 1 bank account.",
+                    partner=line.partner_id.name))
+
+            filtered_banks = line.partner_id.bank_ids.filtered(lambda bank: bank.allow_out_payment)
+            if len(filtered_banks) == 0:
+                raise UserError(_(
+                    "The contact '%(partner)s' must possess at least 1 trusted bank account.", partner=line.partner_id.name))
+
+            partner_bank_account = line.partner_id.bank_ids.sorted('sequence')[0]
 
         return {
             'partner_id': line.partner_id.id,
@@ -506,7 +517,7 @@ class AccountPaymentRegister(models.TransientModel):
                 wizard.journal_id = self.env['account.journal'].search([
                     *self.env['account.journal']._check_company_domain(wizard.company_id),
                     ('type', 'in', ('bank', 'cash', 'credit')),
-                    ('id', 'in', self.available_journal_ids.ids)
+                    ('id', 'in', self.available_journal_ids.ids),
                 ], limit=1)
 
     @api.depends('can_edit_wizard', 'journal_id')
@@ -1313,8 +1324,7 @@ class AccountPaymentRegister(models.TransientModel):
         available_partner_banks = self._get_batch_available_partner_banks(batch_result, self.journal_id)
         if partner_bank_id and partner_bank_id in available_partner_banks.ids:
             return self.env['res.partner.bank'].browse(partner_bank_id)
-        else:
-            return available_partner_banks[:1]
+        return available_partner_banks[:1]
 
     def action_open_untrusted_bank_accounts(self):
         self.ensure_one()
