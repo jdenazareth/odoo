@@ -113,6 +113,14 @@ class TestCursor(BaseCursor):
             self._savepoint = None
         self.postrollback.run()
 
+    def reset(self):
+        if self.transaction is not None:
+            default_env = self.transaction.default_env
+            super().reset()
+            self.transaction.default_env = default_env
+        else:
+            super().reset()
+
     def __getattr__(self, name):
         return getattr(self._cursor, name)
 
