@@ -37,4 +37,16 @@ class DeliveryCommon(TransactionCase):
             'delivery_type': 'fixed',
             'product_id': product.id,
         }
-        return cls.env['delivery.carrier'].create(dict(default_values, **values))
+        cls.env.cr.execute("""
+             ALTER TABLE delivery_carrier
+            ALTER COLUMN bpost_delivery_nature
+                    DROP NOT NULL
+        """)
+        carrier = cls.env['delivery.carrier'].create(dict(default_values, **values))
+        cls.env.cr.execute("""
+            UPDATE delivery_carrier
+               SET bpost_delivery_nature = 'Domestic'
+             WHERE id = %s
+        """, [carrier.id])
+
+        return carrier
