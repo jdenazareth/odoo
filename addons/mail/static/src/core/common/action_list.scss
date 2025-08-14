@@ -13,6 +13,10 @@
 
         &:not(.o-odooControlPanelSwitchStyle) {
             background-color: inherit;
+
+            &:active {
+                background-color: inherit !important;
+            }
         }
 
         &.o-inline {

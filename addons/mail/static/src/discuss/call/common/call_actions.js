@@ -1,3 +1,4 @@
+import { Action } from "@mail/core/common/action";
 import { useComponent, useState } from "@odoo/owl";
 import { isBrowserSafari, isMobileOS } from "@web/core/browser/feature_detection";
 import { _t } from "@web/core/l10n/translation";
@@ -11,11 +12,21 @@ callActionsRegistry
         name: (component) => (component.rtc.selfSession.isMute ? _t("Unmute") : _t("Mute")),
         isActive: (component) => component.rtc.selfSession?.isMute,
         isTracked: true,
-        inactiveIcon: "fa-microphone",
-        icon: "fa-microphone-slash",
+        icon() {
+            if (this.isActive) {
+                return "fa fa-microphone-slash";
+            }
+            return "fa fa-microphone";
+        },
+        iconLarge() {
+            if (this.isActive) {
+                return "fa fa-lg fa-microphone-slash";
+            }
+            return "fa fa-lg fa-microphone";
+        },
         activeClass: "text-danger",
         hotkey: "shift+m",
-        select: (component) => component.rtc.toggleMicrophone(),
+        onSelected: (component) => component.rtc.toggleMicrophone(),
         sequence: 10,
     })
     .add("deafen", {
@@ -23,16 +34,26 @@ callActionsRegistry
         name: (component) => (component.rtc.selfSession.is_deaf ? _t("Undeafen") : _t("Deafen")),
         isActive: (component) => component.rtc.selfSession?.is_deaf,
         isTracked: true,
-        inactiveIcon: "fa-headphones",
-        icon: "fa-deaf",
+        icon() {
+            if (this.isActive) {
+                return "fa fa-deaf";
+            }
+            return "fa fa-headphones";
+        },
+        iconLarge() {
+            if (this.isActive) {
+                return "fa fa-lg fa-deaf";
+            }
+            return "fa fa-lg fa-headphones";
+        },
         activeClass: "text-danger",
         hotkey: "shift+d",
-        select: (component) => component.rtc.toggleDeafen(),
+        onSelected: (component) => component.rtc.toggleDeafen(),
         sequence: 20,
     })
     .add("camera-on", {
         condition: (component) => component.rtc,
-        available: (component) => !component.rtc?.isRemote,
+        disabledCondition: (component) => component.rtc?.isRemote,
         name: (component) => {
             if (component.rtc?.isRemote) {
                 return _t("Camera is unavailable outside the call tab.");
@@ -43,17 +64,19 @@ callActionsRegistry
         },
         isActive: (component) => component.rtc.selfSession?.is_camera_on,
         isTracked: true,
-        icon: "fa-video-camera",
+        icon: "fa fa-video-camera",
+        iconLarge: "fa fa-lg fa-video-camera",
         activeClass: "text-success",
-        select: (component) => component.rtc.toggleVideo("camera", { env: component.env }),
+        onSelected: (component) => component.rtc.toggleVideo("camera", { env: component.env }),
         sequence: 30,
     })
     .add("switch-camera", {
         condition: (component) => isMobileOS() && component.rtc.selfSession?.is_camera_on,
         name: _t("Switch Camera"),
         isActive: () => false,
-        icon: "fa-refresh",
-        select: (component) => component.rtc.toggleCameraFacingMode(),
+        icon: "fa fa-refresh",
+        iconLarge: "fa fa-lg fa-refresh",
+        onSelected: (component) => component.rtc.toggleCameraFacingMode(),
         sequence: 40,
     })
     .add("raise-hand", {
@@ -62,13 +85,14 @@ callActionsRegistry
             component.rtc.selfSession.raisingHand ? _t("Lower Hand") : _t("Raise Hand"),
         isActive: (component) => component.rtc.selfSession?.raisingHand,
         isTracked: true,
-        icon: "fa-hand-paper-o",
-        select: (component) => component.rtc.raiseHand(!component.rtc.selfSession.raisingHand),
+        icon: "fa fa-hand-paper-o",
+        iconLarge: "fa fa-lg fa-hand-paper-o",
+        onSelected: (component) => component.rtc.raiseHand(!component.rtc.selfSession.raisingHand),
         sequence: 50,
     })
     .add("share-screen", {
         condition: (component) => component.rtc && !isMobileOS(),
-        available: (component) => !component.rtc?.isRemote,
+        disabledCondition: (component) => component.rtc?.isRemote,
         name: (component) => {
             if (component.rtc?.isRemote) {
                 return _t("Screen sharing is unavailable outside the call tab.");
@@ -79,9 +103,10 @@ callActionsRegistry
         },
         isTracked: true,
         isActive: (component) => component.rtc.selfSession?.is_screen_sharing_on,
-        icon: "fa-desktop",
+        icon: "fa fa-desktop",
+        iconLarge: "fa fa-lg fa-desktop",
         activeClass: "text-success",
-        select: (component) => component.rtc.toggleVideo("screen", { env: component.env }),
+        onSelected: (component) => component.rtc.toggleVideo("screen", { env: component.env }),
         sequence: 40,
     })
     .add("auto-focus", {
@@ -91,9 +116,19 @@ callActionsRegistry
                 ? _t("Disable speaker autofocus")
                 : _t("Autofocus speaker"),
         isActive: (component) => component.store?.settings?.useCallAutoFocus,
-        inactiveIcon: "fa-eye",
-        icon: "fa-eye-slash",
-        select: (component) => {
+        icon() {
+            if (this.isActive) {
+                return "fa fa-eye";
+            }
+            return "fa fa-eye-slash";
+        },
+        iconLarge() {
+            if (this.isActive) {
+                return "fa fa-lg fa-eye";
+            }
+            return "fa fa-lg fa-eye-slash";
+        },
+        onSelected: (component) => {
             component.store.settings.useCallAutoFocus = !component.store.settings.useCallAutoFocus;
         },
         sequence: 50,
@@ -107,8 +142,9 @@ callActionsRegistry
         name: (component) =>
             component.store.settings.useBlur ? _t("Remove Blur") : _t("Blur Background"),
         isActive: (component) => component.store?.settings?.useBlur,
-        icon: "fa-photo",
-        select: (component) => {
+        icon: "fa fa-photo",
+        iconLarge: "fa fa-lg fa-photo",
+        onSelected: (component) => {
             component.store.settings.useBlur = !component.store.settings.useBlur;
         },
         sequence: 60,
@@ -118,9 +154,19 @@ callActionsRegistry
         name: (component) =>
             component.rtc.state.isFullscreen ? _t("Exit Fullscreen") : _t("Fullscreen"),
         isActive: (component) => component.rtc.state.isFullscreen,
-        inactiveIcon: "fa-arrows-alt",
-        icon: "fa-compress",
-        select: (component) => {
+        icon() {
+            if (this.isActive) {
+                return "fa arrows-alt";
+            }
+            return "fa fa-compress";
+        },
+        iconLarge() {
+            if (this.isActive) {
+                return "fa fa-lg arrows-alt";
+            }
+            return "fa fa-lg fa-compress";
+        },
+        onSelected: (component) => {
             if (component.rtc.state.isFullscreen) {
                 component.rtc.exitFullscreen();
             } else {
@@ -132,7 +178,7 @@ callActionsRegistry
     })
     .add("picture-in-picture", {
         condition: (component) => component.pipService && component.rtc && !component.env?.isSmall,
-        available: (component) => !component.rtc?.isRemote,
+        disabledCondition: (component) => component.rtc?.isRemote,
         name: (component) => {
             if (component.rtc?.state.isPipMode) {
                 return _t("Exit Picture in Picture");
@@ -141,8 +187,9 @@ callActionsRegistry
             }
         },
         isActive: (component) => component.rtc?.state.isPipMode,
-        icon: "oi-launch",
-        select: (component) => {
+        icon: "oi oi-launch",
+        iconLarge: "oi fa-lg oi-launch",
+        onSelected: (component) => {
             const isPipMode = component.rtc?.state.isPipMode;
             if (isPipMode) {
                 component.rtc.closePip();
@@ -153,43 +200,14 @@ callActionsRegistry
         sequence: 80,
     });
 
-function transformAction(component, id, action) {
-    return {
-        id,
-        /** Condition to display this action */
-        get condition() {
-            return action.condition(component);
-        },
-        get available() {
-            return action.available?.(component) ?? true;
-        },
-        /** Name of this action, displayed to the user */
-        get name() {
-            return typeof action.name === "function" ? action.name(component) : action.name;
-        },
-        get hotkey() {
-            return typeof action.hotkey === "function" ? action.hotkey(component) : action.hotkey;
-        },
-        get isActive() {
-            return action.isActive(component);
-        },
-        inactiveIcon: action.inactiveIcon,
-        /** Icon for the button of this action */
-        get icon() {
-            return typeof action.icon === "function" ? action.icon(component) : action.icon;
-        },
-        activeClass: action.activeClass,
-        /**  Action to execute when this action is selected */
-        select() {
-            action.select(component);
-        },
-        /** Determines the order of this action (smaller first) */
-        get sequence() {
-            return typeof action.sequence === "function"
-                ? action.sequence(component)
-                : action.sequence;
-        },
-    };
+class CallAction extends Action {
+    get activeClass() {
+        return this.explicitDefinition.activeClass;
+    }
+
+    get condition() {
+        return this.explicitDefinition.condition(this._component, this.id, this.explicitDefinition);
+    }
 }
 
 export function useCallActions() {
@@ -197,7 +215,7 @@ export function useCallActions() {
     const state = useState({ actions: [] });
     state.actions = callActionsRegistry
         .getEntries()
-        .map(([id, action]) => transformAction(component, id, action));
+        .map(([id, action]) => new CallAction(component, id, action));
     return {
         get actions() {
             return state.actions

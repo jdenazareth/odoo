@@ -15,9 +15,11 @@ export class CallMenu extends Component {
     }
 
     get icon() {
-        return (
-            callActionsRegistry.get(this.rtc.lastSelfCallAction, undefined)?.icon ?? "fa-microphone"
-        );
+        const res = callActionsRegistry.get(this.rtc.lastSelfCallAction, undefined)?.icon;
+        if (typeof res === "function") {
+            return res.call({ isActive: true }) ?? "fa fa-microphone";
+        }
+        return res ?? "fa fa-microphone";
     }
 }
 

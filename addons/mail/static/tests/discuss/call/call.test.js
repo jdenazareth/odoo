@@ -58,8 +58,8 @@ test("basic rendering", async () => {
     await contains("[title='More']");
     await contains(".o-discuss-CallActionList button[aria-label='Disconnect']");
     await click("[title='More']");
-    await contains("[title='Raise Hand']");
-    await contains("[title='Fullscreen']");
+    await contains(".o-dropdown-item:contains('Raise Hand')");
+    await contains(".o-dropdown-item:contains('Fullscreen')");
 });
 
 test("mobile UI", async () => {
@@ -84,7 +84,7 @@ test("keep the `more` popover active when hovering it", async () => {
     await contains(".o-discuss-Call");
     await contains(".o-discuss-CallActionList");
     await click("[title='More']");
-    const enterFullScreenSelector = ".o-discuss-CallActionList-dropdownItem[title='Fullscreen']";
+    const enterFullScreenSelector = ".o-dropdown-item:contains('Fullscreen')";
     await contains(enterFullScreenSelector);
     await hover(queryFirst(enterFullScreenSelector));
     await contains(enterFullScreenSelector);
@@ -356,9 +356,9 @@ test("Systray icon shows latest action", async () => {
     await openDiscuss(channelId);
     await click("[title='Start Call']");
     await contains(".o-discuss-CallMenu-buttonContent .fa-microphone");
-    await click("[title='Mute (shift+m)']");
+    await click("[title='Mute']");
     await contains(".o-discuss-CallMenu-buttonContent .fa-microphone-slash");
-    await click("[title='Deafen (shift+d)']");
+    await click("[title='Deafen']");
     await contains(".o-discuss-CallMenu-buttonContent .fa-deaf");
     await click("[title='Turn camera on']");
     await contains(".o-discuss-CallMenu-buttonContent .fa-video-camera");
@@ -367,7 +367,7 @@ test("Systray icon shows latest action", async () => {
     await contains(".o-discuss-CallMenu-buttonContent .fa-desktop");
     await triggerEvents(".o-discuss-Call-mainCards", ["mousemove"]); // show overlay
     await click("[title='More']");
-    await click("[title='Raise Hand']");
+    await click(".o-dropdown-item:contains('Raise Hand')");
     await contains(".o-discuss-CallMenu-buttonContent .fa-hand-paper-o");
 });
 
@@ -386,10 +386,10 @@ test("Systray icon keeps track of earlier actions", async () => {
     await click("[title='Turn camera on']");
     // stack: ["video", "share-screen"]
     await contains(".o-discuss-CallMenu-buttonContent .fa-video-camera");
-    await click("[title='Mute (shift+m)']");
+    await click("[title='Mute']");
     // stack: ["mute", "video", "share-screen"]
     await contains(".o-discuss-CallMenu-buttonContent .fa-microphone-slash");
-    await click("[title='Unmute (shift+m)']");
+    await click("[title='Unmute']");
     // stack: ["video", "share-screen"]
     await contains(".o-discuss-CallMenu-buttonContent .fa-video-camera");
     await click("[title='Stop camera']");
@@ -605,8 +605,8 @@ test("Cross tab calls: tabs can interact with calls remotely", async () => {
     await start();
     await openDiscuss(channelId);
     expect("[title='Disconnect']").not.toHaveCount();
-    expect("[title='Mute (shift+m)']").not.toHaveCount();
-    expect("[title='Deafen (shift+d)']").not.toHaveCount();
+    expect("[title='Mute']").not.toHaveCount();
+    expect("[title='Deafen']").not.toHaveCount();
     broadcastChannel.postMessage({
         type: CROSS_TAB_HOST_MESSAGE.UPDATE_REMOTE,
         hostedChannelId: channelId,
@@ -619,14 +619,14 @@ test("Cross tab calls: tabs can interact with calls remotely", async () => {
         },
     });
     await contains("[title='Disconnect']");
-    await contains("[title='Deafen (shift+d)']");
+    await contains("[title='Deafen']");
 
     broadcastChannel.onmessage = (event) => {
         if (event.data.type === CROSS_TAB_CLIENT_MESSAGE.REQUEST_ACTION) {
             asyncStep(`is_muted:${event.data.changes["is_muted"]}`);
         }
     };
-    await click("[title='Mute (shift+m)']");
+    await click("[title='Mute']");
     await waitForSteps(["is_muted:true"]);
 });
 
@@ -693,7 +693,7 @@ test("shows warning on infinite mirror effect (screen-sharing then fullscreen)",
     await contains("video");
     await triggerEvents(".o-discuss-Call-mainCards", ["mousemove"]); // show overlay
     await click("[title='More']");
-    await click("[title='Fullscreen']");
+    await click(".o-dropdown-item:contains('Fullscreen')");
     await contains(".o-discuss-CallInfiniteMirroringWarning");
     await contains(
         ".o-discuss-CallInfiniteMirroringWarning:contains('To avoid the infinite mirror effect, please share a specific window or tab or another monitor.')"
@@ -795,8 +795,8 @@ test("dynamic focus switches to talking participant", async () => {
     rtc.updateSessionInfo({ [aliceSessionId]: { isTalking: false } });
     await contains(".o-discuss-CallParticipantCard[title='Bob']");
     await click("[title='More']");
-    await click(".o-discuss-CallActionList-dropdownItem:contains('Disable speaker autofocus')");
-    await contains(".o-discuss-CallActionList-dropdownItem", { count: 0 });
+    await click(".o-dropdown-item:contains('Disable speaker autofocus')");
+    await contains(".o-dropdown-item", { count: 0 });
     await click("[title='More']");
-    await contains(".o-discuss-CallActionList-dropdownItem:contains('Autofocus speaker')");
+    await contains(".o-dropdown-item:contains('Autofocus speaker')");
 });

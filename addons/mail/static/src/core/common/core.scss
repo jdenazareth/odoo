@@ -55,6 +55,10 @@ $o-discuss-talkingColor: lighten($success, 10%);
 .o-discuss-dropdownMenu {
     --Dropdown_menu-margin-y: 0;
 
+    .o-discuss-Call & {
+        background-color: $gray-800;
+    }
+
     .o_bottom_sheet_sheet:has(&) {
         background-color: $gray-100;
         box-shadow: unset !important;

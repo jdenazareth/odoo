@@ -19,5 +19,5 @@ test("Call has Picture-in-picture feature", async () => {
     await click("[title='Start Call']");
     await contains(".o-discuss-Call");
     await click("[title='More']");
-    await contains("[title='Picture in Picture']");
+    await contains(".o-dropdown-item:contains('Picture in Picture')");
 });

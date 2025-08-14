@@ -1,17 +1,17 @@
 import { Component, useRef } from "@odoo/owl";
 
 import { isMobileOS } from "@web/core/browser/feature_detection";
-import { CallPopover } from "@mail/discuss/call/common/call_popover";
+import { CallDropdown } from "@mail/discuss/call/common/call_dropdown";
 import { _t } from "@web/core/l10n/translation";
 import { useService } from "@web/core/utils/hooks";
 import { useCallActions } from "@mail/discuss/call/common/call_actions";
-import { CallActionButton } from "@mail/discuss/call/common/call_action_button";
 import { usePopover } from "@web/core/popover/popover_hook";
 import { Tooltip } from "@web/core/tooltip/tooltip";
 import { CALL_PROMOTE_FULLSCREEN } from "@mail/discuss/call/common/thread_model_patch";
+import { ActionList } from "@mail/core/common/action_list";
 
 export class CallActionList extends Component {
-    static components = { CallPopover, CallActionButton };
+    static components = { ActionList, CallDropdown };
     static props = ["thread", "compact?"];
     static template = "discuss.CallActionList";
 
