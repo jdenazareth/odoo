@@ -25,6 +25,7 @@ class AccountMoveSend(models.AbstractModel):
 
     def _get_alerts(self, moves, moves_data):
         alerts = super()._get_alerts(moves, moves_data)
+<<<<<<< 308e75bd5c03da4c0ba1e45731515b75cdd22bf0
 
         # Filter for moves that have 'tr_nilvera' in their EDI data
         tr_nilvera_moves = moves.filtered(lambda m: 'tr_nilvera' in moves_data[m]['extra_edis'])
@@ -34,6 +35,35 @@ class AccountMoveSend(models.AbstractModel):
             alerts['l10n_tr_nilvera_einvoice_test_mode'] = {
                 'level': 'info',
                 'message': _("Testing mode is enabled."),
+||||||| 79b07d61c59bbf8605728de25055113f72950828
+        moves_to_check = moves.filtered(self._is_tr_nilvera_applicable)
+        if tr_partners_missing_address := moves_to_check.filtered(
+                lambda m: 'tr_nilvera' in moves_data[m]['extra_edis'] and (m.partner_id.country_code != 'TR' or not m.partner_id.city or not m.partner_id.state_id or not m.partner_id.street)
+        ).partner_id:
+            alerts["partner_data_missing"] = {
+                "message": _("The following partner(s) are either not Turkish or are missing one of those fields: city, state and street."),
+                "action_text": _("View Partner(s)"),
+                "action": tr_partners_missing_address._get_records_action(name=_("Check data on Partner(s)")),
+=======
+        moves_to_check = moves.filtered(self._is_tr_nilvera_applicable)
+        if tr_companies_missing_required_codes := moves_to_check.company_id.filtered(
+            lambda c: c.country_code == 'TR' and not (c.partner_id.category_id.parent_id and self.env["res.partner.category"]._get_l10n_tr_official_mandatory_categories())
+        ):
+            alerts["tr_companies_missing_required_codes"] = {
+                "message": _("Please ensure that your company contact has either the 'MERSISNO' or 'TICARETSICILNO' tag with a value assigned."),
+                "action_text": _("View Company(s)"),
+                "action": tr_companies_missing_required_codes.partner_id._get_records_action(name=_("Check tags on company(s)")),
+                "level": "danger",
+            }
+
+        if tr_partners_missing_address := moves_to_check.filtered(
+                lambda m: 'tr_nilvera' in moves_data[m]['extra_edis'] and (m.partner_id.country_code != 'TR' or not m.partner_id.city or not m.partner_id.state_id or not m.partner_id.street)
+        ).partner_id:
+            alerts["partner_data_missing"] = {
+                "message": _("The following partner(s) are either not Turkish or are missing one of those fields: city, state and street."),
+                "action_text": _("View Partner(s)"),
+                "action": tr_partners_missing_address._get_records_action(name=_("Check data on Partner(s)")),
+>>>>>>> 63d8124c9aaf0bdb6e592936d30272aa76ef1cb3
             }
 
         # Alert if company is missing required data (country = TR, and tax ID, city, state, street)
@@ -126,14 +156,29 @@ class AccountMoveSend(models.AbstractModel):
         if tr_einvoice_partners_missing_ref := moves.partner_id.filtered(
             lambda p: p.l10n_tr_nilvera_customer_status == "einvoice" and not p.ref
         ):
+<<<<<<< 308e75bd5c03da4c0ba1e45731515b75cdd22bf0
             alerts["critical_partner_missing_reference_field"] = {
                 "message": _(
                     "The following E-Invoice partner(s) must have the reference field set to the tax office name."
                 ),
+||||||| 79b07d61c59bbf8605728de25055113f72950828
+            alerts["critical_partner_data_missing"] = {
+                "message": _("The following E-Invoice partner(s) must have the reference field set to the tax office name."),
+=======
+            alerts["critical_partner_data_missing"] = {
+                "message": _("The following partner(s) are either not Turkish or are missing one of those fields: city, state and street."),
+>>>>>>> 63d8124c9aaf0bdb6e592936d30272aa76ef1cb3
                 "action_text": _("View Partner(s)"),
+<<<<<<< 308e75bd5c03da4c0ba1e45731515b75cdd22bf0
                 "action": tr_einvoice_partners_missing_ref._get_records_action(
                     name=_("Check reference on Partner(s)")
                 ),
+||||||| 79b07d61c59bbf8605728de25055113f72950828
+                "action": tr_einvoice_partners_missing_ref._get_records_action(name=_("Check reference on Partner(s)")
+                ),
+=======
+                "action": tr_einvoice_partners_missing_ref._get_records_action(name=_("Check reference on Partner(s)")),
+>>>>>>> 63d8124c9aaf0bdb6e592936d30272aa76ef1cb3
                 "level": "danger",
             }
 
