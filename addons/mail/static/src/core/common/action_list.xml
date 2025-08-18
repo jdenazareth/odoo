@@ -3,7 +3,7 @@
 
 <t t-name="mail.ActionList">
     <div class="o-mail-ActionList flex-shrink-0 d-flex" t-att-class="{ 'align-items-center': props.inline,'flex-column': !props.inline }">
-        <t t-set="groupAttClass" t-value="{ 'flex-column w-100': !props.inline, 'o-inline': props.inline, 'o-rounded-bubble': props.inline and !props.odooControlPanelSwitchStyle, 'o-odooControlPanelSwitchStyle': props.odooControlPanelSwitchStyle }"/>
+        <t t-set="groupAttClass" t-value="{ 'flex-column w-100 bg-transparent': !props.inline, 'o-inline': props.inline, 'o-rounded-bubble': props.inline and !props.odooControlPanelSwitchStyle, 'bg-800': env.inDiscussCallView and store.isOdooWhiteTheme }"/>
         <t t-foreach="groups" t-as="group" t-key="group_index">
             <span t-if="group.length" class="o-mail-ActionList-group btn-group" t-att-class="groupAttClass">
                 <t t-foreach="group" t-as="action" t-key="action.id" t-call="mail.ActionList.action">
@@ -23,7 +23,7 @@
 
 <t t-name="mail.ActionList.action">
     <t t-if="action.dropdown">
-        <Dropdown menuClass="(action.dropdown.menuClass || ' ') + ' o-discuss-dropdownMenu'">
+        <Dropdown menuClass="(action.dropdown.menuClass || ' ') + store.discussDropdownMenuClass(this)">
             <t t-call="mail.ActionList.actionMain"/>
             <t t-set-slot="content">
                 <t t-call="{{ action.dropdown.template }}">
@@ -55,9 +55,10 @@
         'px-3 py-2': props.dropdown and ui.isSmall,
         'py-1': props.dropdown and !ui.isSmall,
         'text-start px-2': !props.inline and !ui.isSmall,
-        'active': action.isActive,
+        [`${action.activeClass} active`]: action.isActive,
         'btn-danger': action.danger,
         'btn-success': action.success,
+        'o-text-white bg-700 border-0 o-simulateDarkTheme': env.inDiscussCallView and store.isOdooWhiteTheme,
     }).filter(([_, val]) => val).map(([key, _]) => key).join(' ')"/>
     <t t-set="attrs" t-value="{ 'aria-label': action.name, 'disabled': action.disabledCondition, 'name': action.id }"/>
     <t t-if="action.component and action.componentCondition" t-component="action.component" t-props="action.componentProps"/>

@@ -6,7 +6,14 @@ import { useService } from "@web/core/utils/hooks";
 
 export class ActionList extends Component {
     static components = { Dropdown, DropdownItem };
-    static props = ["actions", "inline?", "dropdown?", "odooControlPanelSwitchStyle?", "thread?"];
+    static props = [
+        "actions",
+        "inline?",
+        "dropdown?",
+        "hasBtnBg?",
+        "odooControlPanelSwitchStyle?",
+        "thread?",
+    ];
     static template = "mail.ActionList";
 
     setup() {
@@ -23,5 +30,9 @@ export class ActionList extends Component {
             groups = [this.props.actions];
         }
         return groups.filter((group) => group.length); // don't show empty groups
+    }
+
+    get hasBtnBg() {
+        return this.props.odooControlPanelSwitchStyle || this.props.hasBtnBg;
     }
 }

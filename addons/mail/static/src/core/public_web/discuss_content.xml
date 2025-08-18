@@ -45,7 +45,7 @@
                     </t>
                     <div class="ms-1 flex-grow-1"/>
                     <div class="pe-1">
-                        <ActionList actions="[partitionedActions.quick, partitionedActions.other, ...partitionedActions.group.slice().reverse()]" inline="true" odooControlPanelSwitchStyle="true" thread="thread"/>
+                        <ActionList actions="[partitionedActions.quick, partitionedActions.other, ...partitionedActions.group.slice().reverse()]" inline="1" odooControlPanelSwitchStyle="1" thread="thread"/>
                     </div>
                 </div>
                 <div t-if="store.inPublicPage and !ui.isSmall" class="d-flex align-items-center">

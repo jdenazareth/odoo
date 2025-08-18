@@ -39,6 +39,15 @@
             &.o-odooControlPanelSwitchStyle i {
                 opacity: var(--mail-ActionList-buttonInlineIconOpacity);
             }
+
+            &.o-hasBtnBg {
+                i {
+                    opacity: var(--mail-ActionList-buttonInlineIconOpacity, 65%);
+                }
+                &.active i {
+                    opacity: 85%;
+                }
+            }
         }
 
         &:not(.o-inline) > i {
@@ -46,6 +55,42 @@
             .o_bottom_sheet_sheet:has(&) {
                 opacity: 100%;
             }
+        }
+
+        .o-mail-ActionList-actionLabel {
+            opacity: 65%;
+            .o_bottom_sheet_sheet:has(&) {
+                opacity: 100%;
+            }
+        }
+
+        &:hover:not(.o-dropdown-item), &.o-isActive, &.o-active, &.focus, &.show, &.active {
+            .o-mail-ActionList-actionLabel {
+                opacity: 100%;
+            }
+
+            color: var(--mail-ActionList-activeItemColor, black);
+            &:not(.o-inline) {
+                background-color: $dropdown-link-hover-bg !important;
+            }
+            &.o-danger {
+                background-color: var(--mail-ActionList-dangerBgColor, mix($danger, $white, 75%)) !important;
+
+                &.o-simulateDarkTheme {
+                    background-color: saturate(lighten($danger, 5%), 20%) !important;
+                }
+
+                color: white !important;
+            }
+            &.o-success {
+                background-color: var(--mail-ActionList-successBgColor, mix($success, $o-view-background-color, 65%)) !important;
+                color: white !important;
+
+                &.o-simulateDarkTheme {
+                    background-color: saturate($success, 20%) !important;
+                }
+            }
+            z-index: 2 !important;
         }
 
         &.o-dropdown-item.btn-success, .o-mail-ChatWindow &.btn-success {

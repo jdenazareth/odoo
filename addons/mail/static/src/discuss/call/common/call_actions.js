@@ -24,7 +24,7 @@ callActionsRegistry
             }
             return "fa fa-lg fa-microphone";
         },
-        activeClass: "text-danger",
+        activeClass: "o-danger",
         hotkey: "shift+m",
         onSelected: (component) => component.rtc.toggleMicrophone(),
         sequence: 10,
@@ -46,7 +46,7 @@ callActionsRegistry
             }
             return "fa fa-lg fa-headphones";
         },
-        activeClass: "text-danger",
+        activeClass: "o-danger",
         hotkey: "shift+d",
         onSelected: (component) => component.rtc.toggleDeafen(),
         sequence: 20,
@@ -66,7 +66,7 @@ callActionsRegistry
         isTracked: true,
         icon: "fa fa-video-camera",
         iconLarge: "fa fa-lg fa-video-camera",
-        activeClass: "text-success",
+        activeClass: "o-success",
         onSelected: (component) => component.rtc.toggleVideo("camera", { env: component.env }),
         sequence: 30,
     })
@@ -105,7 +105,7 @@ callActionsRegistry
         isActive: (component) => component.rtc.selfSession?.is_screen_sharing_on,
         icon: "fa fa-desktop",
         iconLarge: "fa fa-lg fa-desktop",
-        activeClass: "text-success",
+        activeClass: "o-success",
         onSelected: (component) => component.rtc.toggleVideo("screen", { env: component.env }),
         sequence: 40,
     })

@@ -35,7 +35,6 @@ import { useService } from "@web/core/utils/hooks";
 import { createElementWithContent } from "@web/core/utils/html";
 import { getOrigin, url } from "@web/core/utils/urls";
 import { useMessageActions } from "./message_actions";
-import { cookie } from "@web/core/browser/cookie";
 import { rpc } from "@web/core/network/rpc";
 import { discussComponentRegistry } from "./discuss_component_registry";
 import { NotificationMessage } from "./notification_message";
@@ -137,7 +136,7 @@ export class Message extends Component {
         onMounted(() => {
             if (this.shadowBody.el) {
                 this.shadowRoot = this.shadowBody.el.attachShadow({ mode: "open" });
-                const color = cookie.get("color_scheme") === "dark" ? "white" : "black";
+                const color = this.store.isOdooWhiteTheme ? "dark" : "white";
                 const shadowStyle = document.createElement("style");
                 shadowStyle.textContent = `
                     * {
@@ -154,7 +153,7 @@ export class Message extends Component {
                         background: ${this.constructor.SHADOW_HIGHLIGHT_COLOR} !important;
                     }
                 `;
-                if (cookie.get("color_scheme") === "dark") {
+                if (!this.store.isOdooWhiteTheme) {
                     this.shadowRoot.appendChild(shadowStyle);
                 }
                 const ellipsisStyle = document.createElement("style");

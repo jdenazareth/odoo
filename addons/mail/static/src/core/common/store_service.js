@@ -16,6 +16,7 @@ import { loader } from "@web/core/emoji_picker/emoji_picker";
 import { patch } from "@web/core/utils/patch";
 import { isMobileOS } from "@web/core/browser/feature_detection";
 import { getOrigin } from "@web/core/utils/urls";
+import { cookie } from "@web/core/browser/cookie";
 
 /**
  * @typedef {{isSpecial: boolean, channel_types: string[], label: string, displayName: string, description: string}} SpecialMention
@@ -194,6 +195,14 @@ export class Store extends BaseStore {
             return thread2.localId > thread1.localId ? 1 : -1;
         },
     });
+
+    discussDropdownMenuClass(ctx) {
+        const res = ["o-discuss-dropdownMenu", "d-flex", "flex-column", "border-secondary"];
+        if (ctx?.env?.inDiscussCallView && this.isOdooWhiteTheme) {
+            res.push("o-simulateDarkTheme");
+        }
+        return res.join(" ");
+    }
 
     /**
      * @param {Object} params post message data
@@ -435,6 +444,7 @@ export class Store extends BaseStore {
 
     /** Provides an override point for when the store service has started. */
     onStarted() {
+        this.isOdooWhiteTheme = cookie.get("color_scheme") !== "dark";
         navigator.serviceWorker?.addEventListener("message", ({ data = {} }) => {
             const { type, payload } = data;
             if (type === "notification-display-request") {

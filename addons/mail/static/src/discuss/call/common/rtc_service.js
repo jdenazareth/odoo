@@ -323,7 +323,11 @@ export class Rtc extends Record {
                 .category("discuss.call/actions")
                 .getEntries()
                 .filter(([key, action]) => action.condition({ rtc: this }))
-                .map(([key, action]) => [key, action.isActive({ rtc: this }), action.isTracked]);
+                .map(([key, action]) => [
+                    key,
+                    action.isActive?.({ rtc: this }) ?? true,
+                    action.isTracked,
+                ]);
         },
         onUpdate() {
             for (const [key, isActive, isTracked] of this.callActions) {

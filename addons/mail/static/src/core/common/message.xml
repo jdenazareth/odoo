@@ -166,10 +166,10 @@
     >
         <t t-if="isMobileOS">
             <t t-call="mail.Message.emptyQuickAction"/>
-            <Dropdown state="optionsDropdown" menuClass="'o-discuss-dropdownMenu'">
+            <Dropdown state="optionsDropdown" menuClass="store.discussDropdownMenuClass(this)">
                 <button class="d-none"/>
                 <t t-set-slot="content">
-                    <ActionList actions="messageActions.actions" dropdown="true"/>
+                    <ActionList actions="messageActions.actions" dropdown="1"/>
                 </t>
             </Dropdown>
         </t>
@@ -177,12 +177,12 @@
             <t t-set="isReverse" t-value="env.inChatWindow and isAlignedRight"/>
             <div class="d-flex rounded-1 overflow-hidden gap-1" t-att-class="{ 'flex-row-reverse': isReverse }">
                 <t t-set="quickActions" t-value="messageActions.actions.slice(0, messageActions.actions.length gt quickActionCount ? quickActionCount - 1 : quickActionCount)"/>
-                <ActionList actions="quickActions" inline="true"/>
+                <ActionList actions="quickActions" inline="1"/>
                 <div t-if="messageActions.actions.length gt quickActionCount" class="d-flex rounded-0">
-                    <Dropdown state="optionsDropdown" position="isAlignedRight ? (message.threadAsNewest ? 'left-end' : 'left-start') : (message.threadAsNewest ? 'right-end' : 'right-start')" menuClass="'d-flex flex-column o-mail-Message-moreMenu o-discuss-dropdownMenu border-secondary'" >
+                    <Dropdown state="optionsDropdown" position="isAlignedRight ? (message.threadAsNewest ? 'left-end' : 'left-start') : (message.threadAsNewest ? 'right-end' : 'right-start')" menuClass="'o-mail-Message-moreMenu ' + store.discussDropdownMenuClass(this)" >
                         <t t-call="mail.Message.expandAction"/>
                         <t t-set-slot="content">
-                            <ActionList actions="messageActions.actions.slice(quickActionCount - 1)" dropdown="true"/>
+                            <ActionList actions="messageActions.actions.slice(quickActionCount - 1)" dropdown="1"/>
                         </t>
                     </Dropdown>
                 </div>
