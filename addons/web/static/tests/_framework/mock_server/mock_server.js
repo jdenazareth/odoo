@@ -490,6 +490,9 @@ export class MockServer {
                 this._onRpc(...args);
             }
         }
+        if (params.rpcCache) {
+            rpc.setCache(params.rpcCache);
+        }
 
         return this;
     }
@@ -1323,6 +1326,15 @@ export function defineActions(actions, options) {
  */
 export function defineMenus(menus, options) {
     before(() => _defineParams({ menus }, { mode: "add", ...options }));
+}
+
+/**
+ * @param {PersistentCache} rpcCache
+ * @param {DefineOptions<"replace">} [options]
+ */
+export function defineRpcCache(rpcCache, options) {
+    console.log("defineRpcCache");
+    before(() => _defineParams({ rpcCache }, { mode: "replace", ...options }));
 }
 
 /**

@@ -17,8 +17,10 @@ import {
 
 import { registry } from "@web/core/registry";
 import { pick } from "@web/core/utils/objects";
+import { PersistentCache } from "@web/core/utils/persistent_cache";
 import { View } from "@web/views/view";
 import { CallbackRecorder } from "@web/search/action_hook";
+import { defineRpcCache } from "../_framework/mock_server/mock_server";
 
 const viewRegistry = registry.category("views");
 
@@ -1146,4 +1148,53 @@ test("react to prop 'domain' changes", async function () {
     const parent = await mountWithCleanup(Parent);
     parent.state.domain = [["type", "=", "herbivorous"]];
     await animationFrame();
+});
+
+////////////////////////////////////////////////////////////////////////////
+// cache
+////////////////////////////////////////////////////////////////////////////
+
+test.debug("Cache: refresh with debug mode", async () => {
+    const p = new PersistentCache("mockRpcTest", 1);
+    defineRpcCache(p);
+    const env = await makeMockEnv();
+
+    onRpc("get_views", (test) => {
+        console.log(test, env.debug);
+        expect.step("Fetch, debug = " + !!env.debug);
+        return {
+            models: {
+                "res.partner": {
+                    fields: {},
+                },
+            },
+            views: {},
+        };
+    });
+
+    const services = env.services;
+
+    const context = {
+        context: {},
+        resModel: "res.partner",
+        views: [],
+    };
+
+    const expected = {
+        fields: {},
+        relatedModels: {
+            "res.partner": {
+                fields: {},
+            },
+        },
+        views: {},
+    };
+
+    env.debug = "";
+    expect(await services.view.loadViews(context)).toEqual(expected);
+    console.log(p.ramCache.ram);
+    env.debug = "1";
+    expect(await services.view.loadViews(context)).toEqual(expected);
+    console.log(p.ramCache.ram);
+    expect.verifySteps(["Fetch, debug = false", "Fetch, debug = true"]);
 });
