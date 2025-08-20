@@ -1,4 +1,4 @@
-import { Action } from "@mail/core/common/action";
+import { Action, UseActions } from "@mail/core/common/action";
 import { useComponent, useState } from "@odoo/owl";
 import { isBrowserSafari, isMobileOS } from "@web/core/browser/feature_detection";
 import { _t } from "@web/core/l10n/translation";
@@ -214,17 +214,18 @@ export class CallAction extends Action {
     }
 }
 
+class UseCallActions extends UseActions {
+    get actions() {
+        return this.transformedActions
+            .filter((action) => action.condition)
+            .sort((a1, a2) => a1.sequence - a2.sequence);
+    }
+}
+
 export function useCallActions() {
     const component = useComponent();
-    const state = useState({ actions: [] });
-    state.actions = callActionsRegistry
+    const transformedActions = callActionsRegistry
         .getEntries()
         .map(([id, action]) => new CallAction(component, id, action));
-    return {
-        get actions() {
-            return state.actions
-                .filter((action) => action.condition)
-                .sort((a1, a2) => a1.sequence - a2.sequence);
-        },
-    };
+    return useState(new UseCallActions(component, transformedActions));
 }

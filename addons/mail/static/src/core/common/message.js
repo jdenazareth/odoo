@@ -98,6 +98,7 @@ export class Message extends Component {
 
     setup() {
         super.setup();
+        this.store = useService("mail.store");
         this.popover = usePopover(this.constructor.components.Popover, { position: "top" });
         this.state = useState({
             isHovered: false,
@@ -124,7 +125,6 @@ export class Message extends Component {
         this.hasTouch = hasTouch;
         this.messageBody = useRef("body");
         this.messageActions = useMessageActions();
-        this.store = useService("mail.store");
         this.shadowBody = useRef("shadowBody");
         this.dialog = useService("dialog");
         this.ui = useService("ui");

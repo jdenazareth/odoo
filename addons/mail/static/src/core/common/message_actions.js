@@ -236,30 +236,6 @@ export const messageActionsInternal = {
 
 class UseMessageActions extends UseActions {
     ActionClass = MessageAction;
-    moreActions = new Map();
-
-    /**
-     * @typedef {Object} MessageMoreActionSpecificDefinition
-     * @property {MessageAction[]|Array<MessageAction[]>} actions
-     */
-    /** @typedef {MessageActionDefinition & MessageMoreActionSpecificDefinition} MoreActionDefinition */
-    /** @param {MoreActionDefinition} [data] */
-    more(data = {}) {
-        let moreAction = this.moreActions.get(data.id);
-        if (moreAction) {
-            moreAction.explicitDefinition.actions = data.actions;
-        } else {
-            moreAction = new MessageAction(this.component, `more-action:${data.id}`, {
-                ...data,
-                dropdown: 1,
-                icon: data?.icon ?? "oi oi-ellipsis-v",
-                iconLarge: data?.iconLarge ?? "oi oi-ellipsis-v fa-lg",
-                isMoreAction: true,
-            });
-            toRaw(this.moreActions).set(data.id, moreAction);
-        }
-        return moreAction;
-    }
 }
 
 export function useMessageActions() {
