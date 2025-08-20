@@ -28,10 +28,9 @@ registerThreadAction("livechat-status", {
             !component.isDiscussContent
         );
     },
-    dropdown: {
-        template: "im_livechat.LivechatStatusAction",
-        menuClass: "p-0",
-    },
+    dropdown: 1,
+    dropdownMenuClass: "p-0",
+    dropdownTemplate: "im_livechat.LivechatStatusAction",
     panelOuterClass: "o-livechat-ChannelInfoList bg-inherit",
     icon: (component) => {
         const btn = component.store.livechatStatusButtons.find(

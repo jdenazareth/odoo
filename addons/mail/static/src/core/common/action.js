@@ -12,6 +12,10 @@ import { Reactive } from "@web/core/utils/reactive";
  * @property {boolean|(comp: Component) => boolean} [danger]
  * @property {boolean|(comp: Component) => boolean} [disabledCondition]
  * @property {boolean} [dropdown]
+ * @property {string|(comp: Component) => string} [dropdownMenuClass]
+ * @property {string|(comp: Component) => string} [dropdownPosition]
+ * @property {string|(comp: Component) => string} [dropdownTemplate]
+ * @property {Object|(comp: Component) => Object} [dropdownTemplateParams]
  * @property {string|(comp: Component) => string} [hotkey]
  * @property {string|(comp: Component) => string} [icon]
  * @property {string|(comp: Component) => string} [iconLarge]
@@ -77,6 +81,38 @@ export class Action {
     /** Determines whether this action opens a dropdown on selection. Value is shaped { template, menuClass } */
     get dropdown() {
         return this.explicitDefinition.dropdown;
+    }
+
+    /** When action is a dropdown @see dropdown, this determines an optional menu class for the dropdown, in addition to default dropdown menu classes */
+    get dropdownMenuClass() {
+        return typeof this.explicitDefinition.dropdownMenuClass === "function"
+            ? this.explicitDefinition.dropdownMenuClass.call(this, this._component)
+            : this.explicitDefinition.dropdownMenuClass;
+    }
+
+    /** When action is a dropdown @see dropdown, this determines the preferred position of the dropdown */
+    get dropdownPosition() {
+        return typeof this.explicitDefinition.dropdownPosition === "function"
+            ? this.explicitDefinition.dropdownPosition.call(this, this._component)
+            : this.explicitDefinition.dropdownPosition;
+    }
+
+    /** When action is a dropdown @see dropdown, this determines an optional template to use for the content slot */
+    get dropdownTemplate() {
+        return typeof this.explicitDefinition.dropdownTemplate === "function"
+            ? this.explicitDefinition.dropdownTemplate.call(this, this._component)
+            : this.explicitDefinition.dropdownTemplate;
+    }
+
+    /**
+     * When action is a dropdown @see dropdown, this determines optional params to pass to template of the content slot of dropdown.
+     * The params are provided to template in object `templateParams` with named parameters as given by explicit definition.
+     * For example: `{ myParam1: 1 }` is retrieved in template with `templateParams.myParam1`.
+     */
+    get dropdownTemplateParams() {
+        return typeof this.explicitDefinition.dropdownTemplateParams === "function"
+            ? this.explicitDefinition.dropdownTemplateParams.call(this, this._component)
+            : this.explicitDefinition.dropdownTemplateParams;
     }
 
     /** Determines whether this action has a keyboard hotkey to trigger the onSelected */

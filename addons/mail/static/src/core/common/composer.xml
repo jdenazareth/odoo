@@ -162,7 +162,6 @@
                 'iconLarge': 'fa fa-lg fa-plus-circle',
                 'id': 'more-actions',
                 'name': moreName,
-                'onSelected': () => {},
             }]"/> 
         </div>
     </div>

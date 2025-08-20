@@ -17,6 +17,7 @@ import {
     onMounted,
     onPatched,
     onWillDestroy,
+    onWillRender,
     onWillUpdateProps,
     toRaw,
     useChildSubEnv,
@@ -129,6 +130,41 @@ export class Message extends Component {
         this.ui = useService("ui");
         this.openReactionMenu = this.openReactionMenu.bind(this);
         this.optionsDropdown = useDropdownState();
+        onWillRender(() => {
+            this.quickActions = this.messageActions.actions.slice(
+                0,
+                this.messageActions.actions.length > this.quickActionCount
+                    ? this.quickActionCount - 1
+                    : this.quickActionCount
+            );
+            const moreActions =
+                this.messageActions.actions.length > this.quickActionCount
+                    ? this.messageActions.actions.slice(this.quickActionCount - 1)
+                    : false;
+            const actions = moreActions?.length
+                ? [
+                      ...this.quickActions,
+                      this.messageActions.more({
+                          actions: moreActions,
+                          dropdownMenuClass: "o-mail-Message-moreMenu",
+                          dropdownPosition: this.isAlignedRight
+                              ? this.message.threadAsNewest
+                                  ? "left-end"
+                                  : "left-start"
+                              : this.message.threadAsNewest
+                              ? "right-end"
+                              : "right-start",
+                          icon: "oi oi-ellipsis-v",
+                          iconLarge: "oi oi-large oi-ellipsis-v",
+                          name: this.expandText,
+                      }),
+                  ]
+                : this.quickActions;
+            if (this.isAlignedRight) {
+                actions.reverse();
+            }
+            this.actions = actions;
+        });
         useChildSubEnv({
             message: this.props.message,
             alignedRight: this.isAlignedRight,
@@ -307,7 +343,13 @@ export class Message extends Component {
             this.state.isHovered ||
             this.state.isClicked ||
             this.emojiPicker?.isOpen ||
-            this.optionsDropdown.isOpen
+            Boolean(
+                this.actions.find(
+                    (action) =>
+                        action.explicitDefinition?.isMoreAction &&
+                        action.explicitDefinition.isActive
+                )
+            )
         );
     }
 

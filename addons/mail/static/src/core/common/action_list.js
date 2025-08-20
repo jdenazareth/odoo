@@ -1,25 +1,87 @@
-import { Component } from "@odoo/owl";
+import { Component, onWillUnmount, useEffect } from "@odoo/owl";
 import { Dropdown } from "@web/core/dropdown/dropdown";
+import { useDropdownState } from "@web/core/dropdown/dropdown_hooks";
 import { DropdownItem } from "@web/core/dropdown/dropdown_item";
 
 import { useService } from "@web/core/utils/hooks";
 
-export class ActionList extends Component {
-    static components = { Dropdown, DropdownItem };
-    static props = [
-        "actions",
-        "inline?",
-        "dropdown?",
-        "hasBtnBg?",
-        "odooControlPanelSwitchStyle?",
-        "thread?",
-    ];
-    static template = "mail.ActionList";
+const actionListProps = [
+    "inline?",
+    "dropdown?",
+    "fw?",
+    "hasBtnBg?",
+    "odooControlPanelSwitchStyle?",
+    "thread?",
+];
+
+class Action extends Component {
+    static props = ["action", "group", "isFirstInGroup?", "isLastInGroup?", ...actionListProps];
+    static defaultProps = { fw: true };
+    static components = { Action, Dropdown, DropdownItem };
+    static template = "mail.Action";
+
+    get ActionList() {
+        return ActionList;
+    }
 
     setup() {
         super.setup();
         this.store = useService("mail.store");
         this.ui = useService("ui");
+        if (this.props.action.explicitDefinition?.isMoreAction) {
+            this.dropdownState = useDropdownState();
+            useEffect(
+                () => {
+                    this.props.action.explicitDefinition.isActive = this.dropdownState.isOpen;
+                },
+                () => [this.dropdownState?.isOpen]
+            );
+            onWillUnmount(() => {
+                this.props.action.explicitDefinition.isActive = false;
+            });
+        }
+    }
+
+    get action() {
+        return this.props.action;
+    }
+
+    get groupSize() {
+        return this.props.group.length;
+    }
+
+    get hasBtnBg() {
+        return this.props.odooControlPanelSwitchStyle || this.props.hasBtnBg;
+    }
+}
+
+export class ActionList extends Component {
+    static components = { Action };
+    static props = ["actions", "groupClass?", ...actionListProps];
+    static template = "mail.ActionList";
+
+    getActionProps(action, group, { isFirstInGroup, isLastInGroup } = {}) {
+        return {
+            action,
+            group,
+            isFirstInGroup,
+            isLastInGroup,
+            ...Object.fromEntries(
+                actionListProps.map((propName) => {
+                    const actualPropName = propName.endsWith("?")
+                        ? propName.substring(0, propName.length - 1)
+                        : propName;
+                    return [actualPropName, this.props[actualPropName]];
+                })
+            ),
+        };
+    }
+
+    setup() {
+        super.setup();
+        this.store = useService("mail.store");
+        this.ui = useService("ui");
+        this.actionListProps = actionListProps;
     }
 
     get groups() {

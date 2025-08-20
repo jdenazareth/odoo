@@ -200,13 +200,17 @@ callActionsRegistry
         sequence: 80,
     });
 
-class CallAction extends Action {
+export class CallAction extends Action {
     get activeClass() {
         return this.explicitDefinition.activeClass;
     }
 
     get condition() {
         return this.explicitDefinition.condition(this._component, this.id, this.explicitDefinition);
+    }
+
+    get isTracked() {
+        return this.explicitDefinition.isTracked;
     }
 }
 
