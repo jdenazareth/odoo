@@ -1,4 +1,4 @@
-import { Component, useRef, useState, useExternalListener } from "@odoo/owl";
+import { Component, useRef, useState, useExternalListener, useSubEnv } from "@odoo/owl";
 import { useNavigation } from "@web/core/navigation/navigation";
 import { usePosition } from "@web/core/position/position_hook";
 
@@ -14,6 +14,7 @@ export class CallDropdown extends Component {
         menuClass: { type: String, optional: true },
         slots: { optional: true },
         openByDefault: { type: Boolean, optional: true },
+        state: { type: Object, optional: true },
     };
     static defaultProps = {
         position: "bottom",
@@ -34,6 +35,7 @@ export class CallDropdown extends Component {
         });
         useExternalListener(this.window, "click", this.onClickAway, { capture: true });
         useExternalListener(this.window, "keydown", this.onKeydown);
+        useSubEnv({ inCallDropdown: { close: () => this.close() } });
         this.navigation = useNavigation(this.menuRef, {
             isNavigationAvailable: () => this.state.isOpen,
             getItems: () => {

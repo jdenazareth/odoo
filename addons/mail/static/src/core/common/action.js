@@ -5,6 +5,7 @@ import { Reactive } from "@web/core/utils/reactive";
 
 /**
  * @typedef {Object} ActionDefinition
+ * @property {Object|(comp: Component) => Object} [btnAttrs]
  * @property {string|(comp: Component) => string} [btnClass]
  * @property {Component} [component]
  * @property {boolean|(comp: Component) => boolean} [componentCondition=true]
@@ -41,6 +42,12 @@ export class Action {
         this.explicitDefinition = explicitDefinition;
         this.id = id;
         this._component = component;
+    }
+
+    get btnAttrs() {
+        return typeof this.explicitDefinition.btnAttrs === "function"
+            ? this.explicitDefinition.btnAttrs.call(this, this._component)
+            : this.explicitDefinition.btnAttrs;
     }
 
     get btnClass() {
