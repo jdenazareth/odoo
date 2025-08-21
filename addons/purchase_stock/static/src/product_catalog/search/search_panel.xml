@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <templates xml:space="preserve">
 
-    <t t-name="purchase_stock.SearchPanel" t-inherit="web.SearchPanel" t-inherit-mode="primary">
-        <xpath expr="//t[@t-call='web.SearchPanel.Regular']" position="attributes">
-            <attribute name="t-call">purchase_stock.SearchPanelContent</attribute>
+    <t t-name="purchase_stock.ProductCatalogSearchPanel" t-inherit="account.ProductCatalogSearchPanel" t-inherit-mode="primary">
+        <xpath expr="//t[@t-call='account.ProductCatalogSearchPanelContent']" position="attributes">
+            <attribute name="t-call">purchase_stock.ProductCatalogSearchPanelContent</attribute>
         </xpath>
     </t>
-    <t t-name="purchase_stock.SearchPanelContent" t-inherit="web.SearchPanelContent" t-inherit-mode="primary">
-        <xpath expr="//div[hasclass('o_search_panel')]/section" position="before">
+    <t t-name="purchase_stock.ProductCatalogSearchPanelContent" t-inherit="account.ProductCatalogSearchPanelContent" t-inherit-mode="primary">
+        <xpath expr="//section[hasclass('o_search_panel_sections')]" position="after">
             <t t-call="PurchaseSuggest.SearchPanel.Header"/>
             <t t-if="wizard.suggestToggle.isOn">
                 <div class="o_suggest_feature">
