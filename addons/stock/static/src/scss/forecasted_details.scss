@@ -1,7 +1,11 @@
 button[data-bs-toggle="collapse"] i::before {
-  content: "\f077"; /* fa-chevron-up */
+  content: "\f078"; /* fa-chevron-down */
 }
 
 button[data-bs-toggle="collapse"].collapsed i::before {
-  content: "\f078"; /* fa-chevron-down */
+  content: "\f054"; /* fa-chevron-right */
+}
+
+thead.o_forecasted_details_main_header tr th {
+  border: none !important;
 }

@@ -48,7 +48,11 @@ export class ForecastedHeader extends Component {
     }
 
     get leadTimeShort() {
-        return " " + (this.leadTime.total_delay) + " day(s) (" + this.leadTime.earliestPossibleArrival + ")";
+        let short = " " + (this.leadTime.total_delay) + " day(s)";
+        if (this.leadTime.total_delay != 0) {
+            short += " (" + this.leadTime.earliestPossibleArrival + ")";
+        }
+        return short;
     }
 
     get quantityOnHand() {

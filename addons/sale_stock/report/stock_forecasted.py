@@ -34,7 +34,7 @@ class StockForecasted_Product_Product(models.AbstractModel):
         res = super()._get_report_header(product_template_ids, product_ids, wh_location_ids)
         domain = self._product_sale_domain(product_template_ids, product_ids)
         so_lines = self.env['sale.order.line'].sudo().search(domain).grouped('product_id')
-        out_qty = {k.id: sum(v.mapped('product_uom_qty')) for k, v in so_lines.items()}
+        out_qty = {k.id: sum(v.mapped(lambda line: line.product_uom_id._compute_quantity(line.product_uom_qty, line.product_id.uom_id))) for k, v in so_lines.items()}
         res['product'] = self._get_product_quantities(res, product_template_ids, product_ids, qty_out=out_qty, var_name='draft_sale_qty')
         for product in self._get_products(product_template_ids, product_ids):
             if product not in so_lines:

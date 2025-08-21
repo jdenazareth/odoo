@@ -33,11 +33,6 @@ class StockForecasted_Product_Product(models.AbstractModel):
             res["removal_date"] = removal_date if removal_date == -1 else format_date(self.env, removal_date)
         return res
 
-    def _get_products_to_always_include(self, products, product_templates):
-        if not products:
-            return self.env['product.template'].browse(product_templates).product_variant_ids.filtered(lambda p: p.use_expiration_date)
-        return self.env['product.product'].browse(products).filtered(lambda p: p.use_expiration_date)
-
     def _free_stock_lines(self, product, free_stock, moves_data, wh_location_ids, read):
         res = []
         if product.use_expiration_date:

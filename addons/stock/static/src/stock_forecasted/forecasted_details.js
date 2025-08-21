@@ -10,26 +10,44 @@ export class ForecastedDetails extends Component {
     setup() {
         this.orm = useService("orm");
 
-        this.onHandCondition =
-            this.props.docs.lines.length &&
-            !this.props.docs.lines.some((line) => line.document_in || line.replenishment_filled);
-
-        // TO Clean, Extend & Simplify : write directly on the line : rowspan = x, skip = true, tot_qty = y, ...
-        // We need to apply rowspan logic on reservedOnHand lines too
-        this.splittedIncomingLines = {};
-        this.reservedOnHand = this.props.docs.lines.filter((line => !line.document_in && !line.reservation && !line.in_transit && line.replenishment_filled && line.document_out));
-        this.reservedOnHandTotalQty = this.reservedOnHand.reduce((sum, line) => sum + line.quantity, 0);
-
         if (this.multipleProducts) {
             this.props.docs.lines.sort((a, b) => (a.product.id || 0) - (b.product.id || 0));
         }
+        let lines = this.props.docs.lines;
+        this.onHandCondition = lines.length && !lines.some((line) => line.document_in || line.replenishment_filled);
+        // TODO : Extract following as a method
+        // TO Clean, Extend & Simplify : write directly on the line : rowspan = x, skip = true, tot_qty = y, ...
+
+        this.splittedIncomingLines = {};
+        // this.reservedOnHand = lines.filter(line => !line.document_in && !line.in_transit && line.replenishment_filled && line.document_out);
+        // Group reservedOnHand lines per product
+        this.reservedOnHandPerProduct = {};
+        for (const line of lines) {
+            if (!line.document_in && !line.in_transit && line.replenishment_filled && line.document_out) {
+                const productId = line.product.id;
+                if (!this.reservedOnHandPerProduct[productId]) {
+                    this.reservedOnHandPerProduct[productId] = [];
+                }
+                this.reservedOnHandPerProduct[productId].push(line);
+            }
+        }
+
+        // Calculate total quantity per product using reservedOnHandPerProduct
+        this.reservedOnHandTotalQty = Object.fromEntries(
+            Object.entries(this.reservedOnHandPerProduct).map(([id, lines]) => [
+                id,
+                lines.reduce((sum, line) => sum + line.quantity, 0),
+            ])
+        );
+
         let j = 0;
-        for(let i = 0; i < this.props.docs.lines.length-1; i++){
+        for(let i = 0; i < lines.length-1; i++){
             const index = i-j;
-            const line = this.props.docs.lines[index];
-            const nextLine = this.props.docs.lines[i + 1];
+            const line = lines[index];
+            const nextLine = lines[i + 1];
+            const reservedOnHand = this.reservedOnHandPerProduct[line.product.id] || [];
             // this.splittedIncomingLines[i]= {tot_qty: (-i-1)*1000};
-            if (line.product.id != nextLine.product.id || !((line.document_in && nextLine.document_in && line.document_in.id === nextLine.document_in.id && line.document_in._name === nextLine.document_in._name) || (this.reservedOnHand.includes(line) && this.reservedOnHand.includes(nextLine)))) {
+            if (line.product.id != nextLine.product.id || !((line.document_in && nextLine.document_in && line.document_in.id === nextLine.document_in.id && line.document_in._name === nextLine.document_in._name) || (reservedOnHand.includes(line) && reservedOnHand.includes(nextLine)))) {
                 j = 0;
                 continue;
             }
@@ -72,7 +90,7 @@ export class ForecastedDetails extends Component {
     }
 
     displayReserve(line){
-        return this.props.docs.user_can_edit_pickings && !line.in_transit && this.canReserveOperation(line);
+        return this.props.docs.user_can_edit_pickings && !line.in_transit && this.canReserveOperation(line) && !line.document_in;
     }
 
     canReserveOperation(line){

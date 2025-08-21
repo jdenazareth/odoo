@@ -53,11 +53,11 @@
                 </div>
             </div>
         </div>
-        <div class="d-flex flex-wrap pb-1 justify-content-end">
+        <div class="d-flex flex-wrap pb-1 pt-2 justify-content-end">
             <div class="row">
                 <h6>Time to replenish:
                     <span data-tooltip-template="LeadTimeTooltip" t-att-data-tooltip-info="this.toJsonString(this.leadTime)">
-                        <span t-out="this.leadTimeShort"/>
+                        <span class="text-info" t-out="this.leadTimeShort"/>
                     </span>
                 </h6>
             </div>
