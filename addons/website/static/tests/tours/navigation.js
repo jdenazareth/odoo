@@ -8,8 +8,8 @@ registerWebsitePreviewTour(
     },
     () => [
         {
-            content: "Navigate to the 'Contact Us' page",
-            trigger: ":iframe .top_menu a[href='/contactus']:not(:visible)",
+            content: "Navigate to the 'Home' page",
+            trigger: ":iframe .top_menu a[href='/']:not(:visible)",
             run: "click",
         },
         {
