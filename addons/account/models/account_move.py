@@ -5677,6 +5677,38 @@ class AccountMove(models.Model):
             return autopost_bills_wizard
         return False
 
+    def action_validate_moves(self):
+        """
+        If 'restrict_mode_hash_table' is enabled or future-dated moves, open a confirmation wizard;
+        otherwise, validate moves directly.
+        """
+        draft_moves = self.filtered(lambda m: m.state == 'draft' and m.line_ids)
+        if not draft_moves:
+            self.env['validate.account.move'].create({})
+            return False
+
+        today = fields.Date.context_today(self)
+        need_confirmation_moves = draft_moves.filtered('restrict_mode_hash_table') | \
+                                  draft_moves.filtered(lambda move: (move.date or move.invoice_date or today) > today)
+        direct_validate_moves = draft_moves - need_confirmation_moves
+        if direct_validate_moves:
+            self.env['validate.account.move'].create({
+                'move_ids': [Command.set(direct_validate_moves.ids)],
+            }).validate_move()
+        if need_confirmation_moves:
+            wizard = self.env['validate.account.move'].create({
+                'move_ids': [Command.set(need_confirmation_moves.ids)],
+            })
+            return {
+                'name': _("Confirm Entries"),
+                'type': 'ir.actions.act_window',
+                'res_model': 'validate.account.move',
+                'res_id': wizard.id,
+                'view_mode': 'form',
+                'target': 'new',
+            }
+        return False
+
     def js_assign_outstanding_line(self, line_id):
         ''' Called by the 'payment' widget to reconcile a suggested journal item to the present
         invoice.
