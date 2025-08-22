@@ -22,18 +22,13 @@ export class ImagePopUpOptionPlugin extends Plugin {
 class SetPopUpOnClickAction extends BuilderAction {
     static id = "setPopUpOnClick";
     isApplied({ editingElement }) {
-        const imageEl = editingElement.closest("img");
-        return imageEl && imageEl.classList.contains("o_image_popup");
+        return editingElement.classList.contains("o_image_popup");
     }
     apply({ editingElement }) {
         const imageEl = editingElement.closest("img");
         const isPopupEnabled = imageEl.classList.contains("o_image_popup");
         if (imageEl) {
-            if (!isPopupEnabled) {
-                imageEl.classList.add("o_image_popup");
-            } else {
-                imageEl.classList.remove("o_image_popup");
-            }
+            imageEl.classList.toggle("o_image_popup", !isPopupEnabled);
         }
     }
 }

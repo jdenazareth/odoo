@@ -307,7 +307,8 @@ class ImageGalleryOption extends Plugin {
                 "mw-100",
                 "mx-auto",
                 "rounded",
-                "object-fit-cover"
+                "object-fit-cover",
+                "o_image_popup"
             );
             image.dataset.index = ++lastIndex;
         }
