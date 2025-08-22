@@ -140,12 +140,13 @@
         }
     }
 
-    &:not(:has(> .o_hb_collapse_toggler.active)) + .hb-collapse-content {
-        display: none;
-        height: 0;
-    }
-
     & + .hb-collapse-content {
-        transition: height 0.35s ease;
+        transition: max-height 0.35s ease;
+        overflow: hidden;
+        max-height: 0px;
+
+        &.hb-collapse-content-enter-active {
+            max-height: 1000px;
+        }
     }
 }
