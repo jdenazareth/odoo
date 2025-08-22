@@ -25,6 +25,10 @@
             margin: .2rem;
         }
     }
+    /*
+    This rule makes icons inherit the text color of their parent container when no explicit
+    color is set
+    */
     &.no_icon_color {
         a {
             color: inherit !important;

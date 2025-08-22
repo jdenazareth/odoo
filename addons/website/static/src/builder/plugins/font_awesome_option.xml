@@ -6,6 +6,7 @@
         <BuilderColorPicker styleAction="'color'"/>
     </BuilderRow>
 
+    <t t-if="!props.editingElement?.closest('.s_social_media') and !props.editingElement?.closest('.s_share')">
     <BuilderRow label.translate="Background Color">
         <BuilderColorPicker styleAction="'background-color'"/>
     </BuilderRow>
@@ -22,6 +23,7 @@
 
     <!-- TODO: check if that (should?) work in mass mailing -->
     <BorderConfigurator label.translate="Border" withRoundCorner="false"/>
+    </t>
 </t>
 
 </templates>
