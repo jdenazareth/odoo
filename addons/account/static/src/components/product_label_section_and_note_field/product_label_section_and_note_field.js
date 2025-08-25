@@ -14,8 +14,7 @@ export class ProductLabelSectionAndNoteField extends ProductNameAndDescriptionFi
 
     get sectionAndNoteClasses() {
         return {
-            "fw-bolder": this.isTopSection(),
-            "fw-bold": this.isSection() && !this.isTopSection(),
+            "fw-bold": this.isTopSection() || this.isSection() && !this.isTopSection(),
             "fst-italic": this.isNote(),
             "text-warning": this.shouldShowWarning(),
         };
