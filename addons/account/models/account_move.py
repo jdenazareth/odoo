@@ -6810,6 +6810,16 @@ class AccountMove(models.Model):
         # TO OVERRIDE
         return []
 
+    def _get_move_lines_to_report(self):
+        def show_line(line):
+            return (
+                line.display_type == 'line_section'
+                or (line.display_type == 'line_subsection' and (not line.parent_id.collapse_composition and not line.parent_id.collapse_prices))
+                or (not line.collapse_composition and not line.collapse_prices)
+            )
+
+        return self.invoice_line_ids.filtered(show_line).sorted('sequence')
+
     @staticmethod
     def _can_commit():
         """ Helper to know if we can commit the current transaction or not.
