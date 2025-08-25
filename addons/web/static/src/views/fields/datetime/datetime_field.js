@@ -207,9 +207,12 @@ export class DateTimeField extends Component {
     }
 
     /**
+     *
      * @param {number} valueIndex
+     * @param {boolean} forceNumeric
+     * @returns formatted date string
      */
-    getFormattedValue(valueIndex) {
+    getFormattedValue(valueIndex, forceNumeric = false) {
         const values = this.values;
         const value = values[valueIndex];
         if (!value) {
@@ -217,11 +220,16 @@ export class DateTimeField extends Component {
         }
         const { numeric, showSeconds, showTime } = this.props;
         if (this.field.type === "date") {
-            return formatDate(value, { numeric });
+            return formatDate(value, { numeric: numeric || forceNumeric });
         } else {
             const showDate =
                 !showTime || valueIndex !== 1 || !values[0] || !values[0].hasSame(value, "day");
-            return formatDateTime(value, { numeric, showSeconds, showTime, showDate });
+            return formatDateTime(value, {
+                numeric: numeric || forceNumeric,
+                showSeconds,
+                showTime,
+                showDate,
+            });
         }
     }
 
