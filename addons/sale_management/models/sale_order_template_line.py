@@ -64,14 +64,16 @@ class SaleOrderTemplateLine(models.Model):
         string="Parent Section Line",
         comodel_name='sale.order.template.line',
         compute='_compute_parent_id',
+        copy=False,
         store=True,
+        readonly=False,
     )
     is_optional = fields.Boolean(
         string="Optional Line",
         compute='_compute_is_optional',
         store=True,
-        readonly=False,
         copy=True,
+        readonly=False,
         recursive=True,
     )
 
@@ -87,32 +89,31 @@ class SaleOrderTemplateLine(models.Model):
         for option in self:
             option.product_uom_id = option.product_id.uom_id
 
-    @api.depends('sale_order_template_id.sale_order_template_line_ids', 'sale_order_template_id')
+    @api.depends('sale_order_template_id')
     def _compute_parent_id(self):
-        for option in self:
-            if not option.display_type:
-                parent_types = ['line_section', 'line_subsection']
-            elif option.display_type == 'line_subsection':
-                parent_types = ['line_section']
-            else:
-                parent_types = []
+        for options in self.grouped('sale_order_template_id').values():
+            last_section = False
+            last_sub = False
+            for option in options.sorted('sequence'):
+                if option.display_type == 'line_section':
+                    last_section = option
+                    option.parent_id = False
+                    last_sub = False
+                elif option.display_type == 'line_subsection':
+                    option.parent_id = last_section
+                    last_sub = option
+                else:
+                    option.parent_id = last_sub or last_section or False
 
-            if parent_types:
-                qualified_lines = option.sale_order_template_id.sale_order_template_line_ids.filtered(
-                    lambda l: l.display_type in parent_types and l.sequence < option.sequence,
-                )
-                option.parent_id = max(qualified_lines, key=lambda l: l.sequence, default=False)
-            else:
-                option.parent_id = False
-
-    @api.depends('parent_id.is_optional')
+    @api.depends('sale_order_template_id.sale_order_template_line_ids.is_optional')
     def _compute_is_optional(self):
         for option in self:
-            if option.display_type == 'line_section':
-                continue # We want to retain the original(user-selected) value.
-            elif (
-                option.display_type != 'line_subsection'
-                or not option.is_optional
+            if (
+                option.display_type != 'line_section'
+                and (
+                    option.display_type != 'line_subsection'
+                    or not option.is_optional
+                )
             ):
                 option.is_optional = option.parent_id.is_optional
 
