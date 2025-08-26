@@ -165,8 +165,8 @@ class TestReports(TestReportsCommon):
             [('product_id', '=', product.id), ('date', '=', date.today() - timedelta(days=1))],
             [], ['product_qty:sum'])
         self.assertEqual(report_records_today[0][0], 50.0)
-        self.assertEqual(report_records_tomorrow[0][0], False)
-        self.assertEqual(report_records_yesterday[0][0], False)
+        self.assertEqual(report_records_tomorrow[0][0], 50.0)
+        self.assertEqual(report_records_yesterday[0][0], 0.0)
 
         # Delivery of 20.0 units tomorrow
         move_out = self.env['stock.move'].create({
@@ -181,7 +181,7 @@ class TestReports(TestReportsCommon):
         report_records_tomorrow = self.env['report.stock.quantity']._read_group(
             [('product_id', '=', product.id), ('date', '=', date.today() + timedelta(days=1))],
             [], ['product_qty:sum'])
-        self.assertEqual(report_records_tomorrow[0][0], False)
+        self.assertEqual(report_records_tomorrow[0][0], 50.0)
         move_out._action_confirm()
         self.env.flush_all()
         report_records_tomorrow = self.env['report.stock.quantity']._read_group(
@@ -428,7 +428,7 @@ class TestReports(TestReportsCommon):
         """
         report_values, docs, lines = self.get_report_forecast(product_template_ids=self.product_template.ids)
         draft_picking_qty = self.sum_dicts(docs['product'], 'draft_picking_qty')
-        self.assertEqual(len(lines), 0, "Must have 0 line.")
+        self.assertEqual(len(lines), 1, "Must have 1 line.")  # Free Stock line
         self.assertEqual(draft_picking_qty['in'], 0)
         self.assertEqual(draft_picking_qty['out'], 0)
 
@@ -444,7 +444,7 @@ class TestReports(TestReportsCommon):
 
         report_values, docs, lines = self.get_report_forecast(product_template_ids=self.product_template.ids)
         draft_picking_qty = self.sum_dicts(docs['product'], 'draft_picking_qty')
-        self.assertEqual(len(lines), 0, "Must have 0 line.")
+        self.assertEqual(len(lines), 1, "Must have 1 line.")
         self.assertEqual(draft_picking_qty['in'], 2)
         self.assertEqual(draft_picking_qty['out'], 0)
 
@@ -460,7 +460,7 @@ class TestReports(TestReportsCommon):
 
         report_values, docs, lines = self.get_report_forecast(product_template_ids=self.product_template.ids)
         draft_picking_qty = self.sum_dicts(docs['product'], 'draft_picking_qty')
-        self.assertEqual(len(lines), 0, "Must have 0 line.")
+        self.assertEqual(len(lines), 1, "Must have 1 line.")
         self.assertEqual(draft_picking_qty['in'], 2)
         self.assertEqual(draft_picking_qty['out'], 5)
 
@@ -742,10 +742,10 @@ class TestReports(TestReportsCommon):
         receipt = pickings.filtered(lambda p: p.picking_type_id.id == self.picking_type_in.id)
 
         # The Forecasted Report don't show intermediate moves, it must display only ingoing/outgoing documents.
-        self.assertEqual(len(lines), 1, "The report must have only 1 line.")
-        self.assertEqual(lines[0]['document_in']['id'], receipt.id, "The report must only show the receipt.")
-        self.assertEqual(lines[0]['document_out'], False)
-        self.assertEqual(lines[0]['quantity'], reordering_rule.product_max_qty)
+        self.assertEqual(len(lines), 2, "The report must have only 2 lines.")
+        self.assertEqual(lines[1]['document_in']['id'], receipt.id, "The report must only show the receipt.")
+        self.assertEqual(lines[1]['document_out'], False)
+        self.assertEqual(lines[1]['quantity'], reordering_rule.product_max_qty)
 
     def test_report_forecast_5_multi_warehouse(self):
         """ Create some transfer for two different warehouses and check the
@@ -770,7 +770,7 @@ class TestReports(TestReportsCommon):
 
         report_values, docs, lines = self.get_report_forecast(product_template_ids=self.product_template.ids)
         draft_picking_qty = self.sum_dicts(docs['product'], 'draft_picking_qty')
-        self.assertEqual(len(lines), 0, "Must have 0 line.")
+        self.assertEqual(len(lines), 1, "Must have 1 line.")
         self.assertEqual(draft_picking_qty['out'], 5)
 
         report_values, docs, lines = self.get_report_forecast(
@@ -778,10 +778,10 @@ class TestReports(TestReportsCommon):
             context={'warehouse_id': wh_2.id},
         )
         draft_picking_qty = self.sum_dicts(docs['product'], 'draft_picking_qty')
-        self.assertEqual(len(lines), 0)
+        self.assertEqual(len(lines), 1)
         self.assertEqual(draft_picking_qty['out'], 0)
 
-        # Confirm the delivery -> The report must now have 1 line.
+        # Confirm the delivery -> The report still have 1 line.
         delivery.action_confirm()
         report_values, docs, lines = self.get_report_forecast(product_template_ids=self.product_template.ids)
         draft_picking_qty = self.sum_dicts(docs['product'], 'draft_picking_qty')
@@ -795,7 +795,7 @@ class TestReports(TestReportsCommon):
             context={'warehouse_id': wh_2.id},
         )
         draft_picking_qty = self.sum_dicts(docs['product'], 'draft_picking_qty')
-        self.assertEqual(len(lines), 0)
+        self.assertEqual(len(lines), 1)
         self.assertEqual(draft_picking_qty['out'], 0)
 
         # Creates a delivery for the second warehouse.
@@ -820,7 +820,7 @@ class TestReports(TestReportsCommon):
             context={'warehouse_id': wh_2.id},
         )
         draft_picking_qty = self.sum_dicts(docs['product'], 'draft_picking_qty')
-        self.assertEqual(len(lines), 0)
+        self.assertEqual(len(lines), 1)
         self.assertEqual(draft_picking_qty['out'], 8)
         # Confirm the second delivery -> The report must now have 1 line.
         delivery_2.action_confirm()
@@ -926,7 +926,7 @@ class TestReports(TestReportsCommon):
 
         report_values, docs, lines = self.get_report_forecast(product_template_ids=self.product_template.ids)
         draft_picking_qty = self.sum_dicts(docs['product'], 'draft_picking_qty')
-        self.assertEqual(len(lines), 0, "Must have 0 line.")
+        self.assertEqual(len(lines), 1, "Must have 1 line.")
         self.assertEqual(draft_picking_qty['in'], 2)
         self.assertEqual(draft_picking_qty['out'], 0)
 
@@ -935,7 +935,7 @@ class TestReports(TestReportsCommon):
             context={'warehouse_id': wh_2.id},
         )
         draft_picking_qty = self.sum_dicts(docs['product'], 'draft_picking_qty')
-        self.assertEqual(len(lines), 0, "Must have 0 line.")
+        self.assertEqual(len(lines), 1, "Must have 1 line.")
         self.assertEqual(draft_picking_qty['in'], 5)
         self.assertEqual(draft_picking_qty['out'], 0)
 
@@ -944,17 +944,17 @@ class TestReports(TestReportsCommon):
         wh_2_receipt.action_confirm()
 
         report_values, docs, lines = self.get_report_forecast(product_template_ids=self.product_template.ids)
-        self.assertEqual(len(lines), 1, "Must have 1 line.")
-        self.assertEqual(lines[0]['document_in']['id'], wh_1_receipt.id)
-        self.assertEqual(lines[0]['quantity'], 2)
+        self.assertEqual(len(lines), 2, "Must have 2 lines.")
+        self.assertEqual(lines[1]['document_in']['id'], wh_1_receipt.id)
+        self.assertEqual(lines[1]['quantity'], 2)
 
         report_values, docs, lines = self.get_report_forecast(
             product_template_ids=self.product_template.ids,
             context={'warehouse_id': wh_2.id},
         )
-        self.assertEqual(len(lines), 1, "Must have 1 line.")
-        self.assertEqual(lines[0]['document_in']['id'], wh_2_receipt.id)
-        self.assertEqual(lines[0]['quantity'], 5)
+        self.assertEqual(len(lines), 2, "Must have 2 lines.")
+        self.assertEqual(lines[1]['document_in']['id'], wh_2_receipt.id)
+        self.assertEqual(lines[1]['quantity'], 5)
 
     def test_report_forecast_7_multiple_variants(self):
         """ Create receipts for different variant products and check the report
@@ -1030,7 +1030,7 @@ class TestReports(TestReportsCommon):
         receipt_2.action_confirm()
 
         report_values, docs, lines = self.get_report_forecast(product_template_ids=product_template.ids)
-        self.assertEqual(len(lines), 5, "Must have 5 lines.")
+        self.assertEqual(len(lines), 9, "Must have 9 lines.")  # variants are handled separately
         self.assertTrue(all(product_variant['id'] in product_template.product_variant_ids.ids for product_variant in docs['product_variants']))
 
         # Create a delivery for one of these products and check the report lines
@@ -1045,9 +1045,9 @@ class TestReports(TestReportsCommon):
         delivery.action_confirm()
 
         report_values, docs, lines = self.get_report_forecast(product_template_ids=product_template.ids)
-        self.assertEqual(len(lines), 5, "Still must have 5 lines.")
+        self.assertEqual(len(lines), 8, "Still must have 8 lines.")
         self.assertEqual(docs['product_variants_ids'], product_template.product_variant_ids.ids)
-        # First and second lines should be about the "Game Joy Pocket (gray)"
+        # 2 lines should be about the "Game Joy Pocket (gray)"
         # and must link the delivery with the two receipt lines.
         line_1 = lines[0]
         line_2 = lines[1]

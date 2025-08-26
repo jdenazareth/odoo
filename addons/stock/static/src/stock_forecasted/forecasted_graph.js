@@ -11,12 +11,31 @@ export class StockForecastedGraphRenderer extends GraphRenderer {
         data.datasets.forEach((dataset) => {
             dataset.stepped = true;
             dataset.spanGaps = true;
-            for(let i = 0; i < dataset.data.length; i++) {
-                if (dataset.data[i] === false) {
-                    dataset.data[i] = null; // Convert false to null for the graph
+        });
+        // let index_to_remove = [];
+        if (data.datasets.length) {
+            const dataset_length = data.datasets[0].data.length;
+            // for(let i = 1; i < dataset_length-1; i++) { // i=0 and i=last are always preserved
+                // let skipData = data.datasets.every(d => d.data[i] == d.data[i-1]);
+                // if (skipData){
+                    // index_to_remove.push(i);
+                // }
+            // }
+            // for (let i of index_to_remove){
+                // data.datasets.forEach((dataset) => {
+                    // dataset.data[i] = null; // Mark as null to indicate it can be skipped
+                // });
+            // }
+
+            for(let i = dataset_length-2; i > 0; i--) { // i=0 and i=last are always preserved
+                let skipData = data.datasets.every(d => d.data[i] == d.data[i-1]);
+                if (skipData){
+                    data.datasets.forEach((dataset) => {
+                        dataset.data[i] = null; // Mark as null to indicate it can be skipped
+                    });
                 }
             }
-        });
+        }
         return data;
     }
 };

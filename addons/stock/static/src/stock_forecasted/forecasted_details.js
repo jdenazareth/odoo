@@ -9,56 +9,12 @@ export class ForecastedDetails extends Component {
 
     setup() {
         this.orm = useService("orm");
+        this.OnHandPerProduct = {};
 
-        if (this.multipleProducts) {
-            this.props.docs.lines.sort((a, b) => (a.product.id || 0) - (b.product.id || 0));
-        }
-        let lines = this.props.docs.lines;
-        this.onHandCondition = lines.length && !lines.some((line) => line.document_in || line.replenishment_filled);
-        // TODO : Extract following as a method
-        // TO Clean, Extend & Simplify : write directly on the line : rowspan = x, skip = true, tot_qty = y, ...
+        this._prepareLines();
+        this._prepareOnHandData();
+        this._mergeLines();
 
-        this.splittedIncomingLines = {};
-        // this.reservedOnHand = lines.filter(line => !line.document_in && !line.in_transit && line.replenishment_filled && line.document_out);
-        // Group reservedOnHand lines per product
-        this.reservedOnHandPerProduct = {};
-        for (const line of lines) {
-            if (!line.document_in && !line.in_transit && line.replenishment_filled && line.document_out) {
-                const productId = line.product.id;
-                if (!this.reservedOnHandPerProduct[productId]) {
-                    this.reservedOnHandPerProduct[productId] = [];
-                }
-                this.reservedOnHandPerProduct[productId].push(line);
-            }
-        }
-
-        // Calculate total quantity per product using reservedOnHandPerProduct
-        this.reservedOnHandTotalQty = Object.fromEntries(
-            Object.entries(this.reservedOnHandPerProduct).map(([id, lines]) => [
-                id,
-                lines.reduce((sum, line) => sum + line.quantity, 0),
-            ])
-        );
-
-        let j = 0;
-        for(let i = 0; i < lines.length-1; i++){
-            const index = i-j;
-            const line = lines[index];
-            const nextLine = lines[i + 1];
-            const reservedOnHand = this.reservedOnHandPerProduct[line.product.id] || [];
-            // this.splittedIncomingLines[i]= {tot_qty: (-i-1)*1000};
-            if (line.product.id != nextLine.product.id || !((line.document_in && nextLine.document_in && line.document_in.id === nextLine.document_in.id && line.document_in._name === nextLine.document_in._name) || (reservedOnHand.includes(line) && reservedOnHand.includes(nextLine)))) {
-                j = 0;
-                continue;
-            }
-            this.splittedIncomingLines[index] = this.splittedIncomingLines[index] || {
-                rowcount: 1,
-                tot_qty: line.quantity,
-            };
-            this.splittedIncomingLines[index].rowcount += 1;
-            this.splittedIncomingLines[index].tot_qty += nextLine.quantity;
-            j++;
-        }
         this._formatFloat = (num) => {
             return formatFloat(num, { digits: this.props.docs.precision });
         };
@@ -89,16 +45,71 @@ export class ForecastedDetails extends Component {
         this.props.reloadReport();
     }
 
+    _prepareLines(){
+        if (this.multipleProducts) {
+            this.props.docs.lines.sort((a, b) => (a.product.id || 0) - (b.product.id || 0));
+        }
+    }
+
+    _prepareOnHandData(){
+        let lines = this.lines;
+        this.onHandCondition = lines.length && !lines.some((line) => line.document_in || line.replenishment_filled);
+
+        this.OnHandPerProduct = {};
+        for (const line of lines) {
+            if (!line.document_in && !line.in_transit && line.replenishment_filled && line.document_out) {
+                const productId = line.product.id;
+                if (!this.OnHandPerProduct[productId]) {
+                    this.OnHandPerProduct[productId] = [];
+                }
+                this.OnHandPerProduct[productId].push(line);
+            }
+        }
+
+        this.OnHandTotalQty = Object.fromEntries(
+            Object.entries(this.OnHandPerProduct).map(([id, lines]) => [
+                id,
+                lines.reduce((sum, line) => sum + line.quantity, 0),
+            ])
+        );
+        this.FreeOnHandTotalQty = Object.fromEntries(
+            Object.entries(this.OnHandPerProduct).map(([id, lines]) => [
+                id,
+                lines.reduce((sum, line) => sum + (line.reservation ? 0 : line.quantity), 0),
+            ])
+        );
+    }
+
+    _mergeLines(){
+        let lines = this.lines;
+        this.mergesLinesData = {};
+        let j = 0;
+        for(let i = 0; i < lines.length-1; i++){
+            const index = i-j;
+            const line = lines[index];
+            const nextLine = lines[i + 1];
+            const OnHand = this.OnHandPerProduct[line.product.id] || [];
+            if (line.product.id != nextLine.product.id || !((line.document_in && nextLine.document_in && line.document_in.id === nextLine.document_in.id && line.document_in._name === nextLine.document_in._name) || (OnHand.includes(line) && OnHand.includes(nextLine)))) {
+                j = 0;
+                continue;
+            }
+            this.mergesLinesData[index] = this.mergesLinesData[index] || {
+                rowcount: 1,
+                tot_qty: line.quantity,
+            };
+            this.mergesLinesData[index].rowcount += 1;
+            this.mergesLinesData[index].tot_qty += nextLine.quantity;
+            j++;
+        }
+    }
+
     displayReserve(line){
-        return this.props.docs.user_can_edit_pickings && !line.in_transit && this.canReserveOperation(line) && !line.document_in;
+        let isOnHandSplittedLine = this.OnHandPerProduct[line.product.id] && !this.isOnHand(this.line_index) && this.OnHandPerProduct[line.product.id].some(l => this.sameDocumentOut(l, line))
+        return this.props.docs.user_can_edit_pickings && !line.in_transit && this.canReserveOperation(line) && !line.document_in && !isOnHandSplittedLine;
     }
 
     canReserveOperation(line){
         return line.move_out?.picking_id;
-    }
-
-    get multipleProducts() {
-        return this.props.docs.multiple_product;
     }
 
     futureVirtualAvailable(line) {
@@ -106,8 +117,25 @@ export class ForecastedDetails extends Component {
         return product.virtual_available + product.qty.in - product.qty.out;
     }
 
+    sameDocumentOut(line1, line2){
+        return line1.document_out && line2.document_out && line1.document_out.id == line2.document_out.id && line1.document_out._name == line2.document_out._name;
+    }
+
+    isOnHand(line_index){
+        const line = this.lines[line_index];
+        return this.OnHandPerProduct[line.product.id] && this.OnHandPerProduct[line.product.id].hasOwnProperty(line_index)
+    }
+
+    get lines() {
+        return this.props.docs.lines;
+    }
+
     get freeStockLabel() {
         return _t('Free Stock');
+    }
+
+    get multipleProducts() {
+        return this.props.docs.multiple_product;
     }
 
     classForLine(line) {

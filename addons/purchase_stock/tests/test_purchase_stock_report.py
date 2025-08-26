@@ -22,7 +22,7 @@ class TestPurchaseStockReports(TestReportsCommon):
         draft_picking_qty_in = self.sum_dicts(docs['product'], 'draft_picking_qty')['in']
         draft_purchase_qty = self.sum_dicts(docs['product'], 'draft_purchase_qty')['in']
         pending_qty_in = self.sum_dicts(docs['product'], 'qty')['in']
-        self.assertEqual(len(lines), 0, "Must have 0 line for now.")
+        self.assertEqual(len(lines), 1, "Must have 1 line for now.")
         self.assertEqual(draft_picking_qty_in, 0)
         self.assertEqual(draft_purchase_qty, 5)
         self.assertEqual(pending_qty_in, 5)
@@ -33,10 +33,10 @@ class TestPurchaseStockReports(TestReportsCommon):
         draft_picking_qty_in = self.sum_dicts(docs['product'], 'draft_picking_qty')['in']
         draft_purchase_qty = self.sum_dicts(docs['product'], 'draft_purchase_qty')['in']
         pending_qty_in = self.sum_dicts(docs['product'], 'qty')['in']
-        self.assertEqual(len(lines), 1)
-        self.assertEqual(lines[0]['document_in']['id'], po.id)
-        self.assertEqual(lines[0]['quantity'], 5)
-        self.assertEqual(lines[0]['document_out'], False)
+        self.assertEqual(len(lines), 2)
+        self.assertEqual(lines[1]['document_in']['id'], po.id)
+        self.assertEqual(lines[1]['quantity'], 5)
+        self.assertEqual(lines[1]['document_out'], False)
         self.assertEqual(draft_picking_qty_in, 0)
         self.assertEqual(draft_purchase_qty, 0)
         self.assertEqual(pending_qty_in, 0)
@@ -48,7 +48,7 @@ class TestPurchaseStockReports(TestReportsCommon):
         draft_picking_qty_in = self.sum_dicts(docs['product'], 'draft_picking_qty')['in']
         draft_purchase_qty = self.sum_dicts(docs['product'], 'draft_purchase_qty')['in']
         pending_qty_in = self.sum_dicts(docs['product'], 'qty')['in']
-        self.assertEqual(len(lines), 0)
+        self.assertEqual(len(lines), 1)
         self.assertEqual(draft_picking_qty_in, 0)
         self.assertEqual(draft_purchase_qty, 0)
         self.assertEqual(pending_qty_in, 0)
@@ -63,9 +63,9 @@ class TestPurchaseStockReports(TestReportsCommon):
         draft_picking_qty_in = self.sum_dicts(docs['product'], 'draft_picking_qty')['in']
         draft_purchase_qty = self.sum_dicts(docs['product'], 'draft_purchase_qty')['in']
         pending_qty_in = self.sum_dicts(docs['product'], 'qty')['in']
-        self.assertEqual(len(lines), 1, "Must have 1 line for now.")
-        self.assertEqual(lines[0]['document_in']['id'], po.id)
-        self.assertEqual(lines[0]['quantity'], 5)
+        self.assertEqual(len(lines), 2, "Must have 2 line for now.")
+        self.assertEqual(lines[1]['document_in']['id'], po.id)
+        self.assertEqual(lines[1]['quantity'], 5)
         self.assertEqual(draft_picking_qty_in, 0)
         self.assertEqual(draft_purchase_qty, 0)
         self.assertEqual(pending_qty_in, 0)
@@ -94,7 +94,7 @@ class TestPurchaseStockReports(TestReportsCommon):
         draft_picking_qty_in = self.sum_dicts(docs['product'], 'draft_picking_qty')['in']
         draft_purchase_qty = self.sum_dicts(docs['product'], 'draft_purchase_qty')['in']
         pending_qty_in = self.sum_dicts(docs['product'], 'qty')['in']
-        self.assertEqual(len(lines), 0, "Must have 0 line for now.")
+        self.assertEqual(len(lines), 1, "Must have 1 line for now.")
         self.assertEqual(draft_picking_qty_in, 0)
         self.assertEqual(draft_purchase_qty, 4)
         self.assertEqual(pending_qty_in, 4)
@@ -105,10 +105,10 @@ class TestPurchaseStockReports(TestReportsCommon):
         draft_picking_qty_in = self.sum_dicts(docs['product'], 'draft_picking_qty')['in']
         draft_purchase_qty = self.sum_dicts(docs['product'], 'draft_purchase_qty')['in']
         pending_qty_in = self.sum_dicts(docs['product'], 'qty')['in']
-        self.assertEqual(len(lines), 1)
-        self.assertEqual(lines[0]['document_in']['id'], po.id)
-        self.assertEqual(lines[0]['quantity'], 4)
-        self.assertEqual(lines[0]['document_out'], False)
+        self.assertEqual(len(lines), 2)
+        self.assertEqual(lines[1]['document_in']['id'], po.id)
+        self.assertEqual(lines[1]['quantity'], 4)
+        self.assertEqual(lines[1]['document_out'], False)
         self.assertEqual(draft_picking_qty_in, 0)
         self.assertEqual(draft_purchase_qty, 0)
         self.assertEqual(pending_qty_in, 0)
@@ -121,7 +121,7 @@ class TestPurchaseStockReports(TestReportsCommon):
         draft_picking_qty_in = self.sum_dicts(docs['product'], 'draft_picking_qty')['in']
         draft_purchase_qty = self.sum_dicts(docs['product'], 'draft_purchase_qty')['in']
         pending_qty_in = self.sum_dicts(docs['product'], 'qty')['in']
-        self.assertEqual(len(lines), 0)
+        self.assertEqual(len(lines), 1)
         self.assertEqual(draft_picking_qty_in, 0)
         self.assertEqual(draft_purchase_qty, 0)
         self.assertEqual(pending_qty_in, 0)
@@ -136,9 +136,9 @@ class TestPurchaseStockReports(TestReportsCommon):
         draft_picking_qty_in = self.sum_dicts(docs['product'], 'draft_picking_qty')['in']
         draft_purchase_qty = self.sum_dicts(docs['product'], 'draft_purchase_qty')['in']
         pending_qty_in = self.sum_dicts(docs['product'], 'qty')['in']
-        self.assertEqual(len(lines), 1)
-        self.assertEqual(lines[0]['document_in']['id'], po.id)
-        self.assertEqual(lines[0]['quantity'], 6)
+        self.assertEqual(len(lines), 2)
+        self.assertEqual(lines[1]['document_in']['id'], po.id)
+        self.assertEqual(lines[1]['quantity'], 6)
         self.assertEqual(draft_picking_qty_in, 0)
         self.assertEqual(draft_purchase_qty, 0)
         self.assertEqual(pending_qty_in, 0)
@@ -161,7 +161,7 @@ class TestPurchaseStockReports(TestReportsCommon):
         for po in [po1, po2]:
             context = po.order_line[0].action_product_forecast_report()['context']
             _, _, lines = self.get_report_forecast(product_template_ids=self.product_template.ids, context=context)
-            for line in lines:
+            for line in lines[1:]:
                 if line['document_in']['id'] == po.id:
                     self.assertTrue(line['is_matched'], "The corresponding PO line should be matched in the forecast report.")
                 else:

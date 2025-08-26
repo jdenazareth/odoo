@@ -86,112 +86,90 @@ WITH
         FROM
             GENERATE_SERIES(0, 1, 1) is_duplicated,
             existing_sm sm
-    ),
-    forecast_qty AS (
-        SELECT
-            MIN(id) as id,
-            product_id,
-            product_tmpl_id,
-            state,
-            date,
-            sum(product_qty) as product_qty,
-            company_id,
-            warehouse_id
-        FROM (SELECT
-            m.id,
-            m.product_id,
-            m.tmpl_id as product_tmpl_id,
-            CASE
-                WHEN m.whs_id IS NOT NULL AND m.whd_id IS NULL THEN 'out'
-                WHEN m.whd_id IS NOT NULL AND m.whs_id IS NULL THEN 'in'
-            END AS state,
-            m.date::date AS date,
-            CASE
-                WHEN m.whs_id IS NOT NULL AND m.whd_id IS NULL THEN -m.product_qty
-                WHEN m.whd_id IS NOT NULL AND m.whs_id IS NULL THEN m.product_qty
-            END AS product_qty,
-            m.company_id,
-            CASE
-                WHEN m.whs_id IS NOT NULL AND m.whd_id IS NULL THEN m.whs_id
-                WHEN m.whd_id IS NOT NULL AND m.whs_id IS NULL THEN m.whd_id
-            END AS warehouse_id
-        FROM
-            all_sm m
-        WHERE
-            m.product_qty != 0 AND
-            m.state != 'done'
-        UNION ALL
-        SELECT
-            -q.id as id,
-            q.product_id,
-            pp.product_tmpl_id,
-            'forecast' as state,
-            date.*::date,
-            {self._get_product_qty_col()} as product_qty,
-            q.company_id,
-            wh.id as warehouse_id
-        FROM
-            GENERATE_SERIES((now() at time zone 'utc')::date - interval '%(report_period)s month',
-            (now() at time zone 'utc')::date + interval '%(report_period)s month', '1 day'::interval) date,
-            stock_quant q
-        LEFT JOIN stock_location l on (l.id=q.location_id)
-        LEFT JOIN stock_warehouse wh ON l.parent_path like concat('%%/', wh.view_location_id, '/%%')
-        LEFT JOIN product_product pp on pp.id=q.product_id
-        WHERE
-            (l.usage = 'internal' AND wh.id IS NOT NULL) OR
-            l.usage = 'transit'
-        UNION ALL
-        SELECT
-            m.id,
-            m.product_id,
-            m.tmpl_id as product_tmpl_id,
-            'forecast' as state,
-            GENERATE_SERIES(
-            CASE
-                WHEN m.state = 'done' THEN (now() at time zone 'utc')::date - interval '%(report_period)s month'
-                ELSE GREATEST(m.date::date, (now() at time zone 'utc')::date - interval '%(report_period)s month')
-            END,
-            CASE
-                WHEN m.state != 'done' THEN (now() at time zone 'utc')::date + interval '%(report_period)s month'
-                ELSE m.date::date - interval '1 day'
-            END, '1 day'::interval)::date date,
-            CASE
-                WHEN m.whs_id IS NOT NULL AND m.whd_id IS NULL AND m.state = 'done' THEN m.product_qty
-                WHEN m.whd_id IS NOT NULL AND m.whs_id IS NULL AND m.state = 'done' THEN -m.product_qty
-                WHEN m.whs_id IS NOT NULL AND m.whd_id IS NULL THEN -m.product_qty
-                WHEN m.whd_id IS NOT NULL AND m.whs_id IS NULL THEN m.product_qty
-            END AS product_qty,
-            m.company_id,
-            CASE
-                WHEN m.whs_id IS NOT NULL AND m.whd_id IS NULL THEN m.whs_id
-                WHEN m.whd_id IS NOT NULL AND m.whs_id IS NULL THEN m.whd_id
-            END AS warehouse_id
-        FROM
-            all_sm m
-        WHERE
-            m.product_qty != 0) AS forecast_qty
-    GROUP BY product_id, product_tmpl_id, state, date, company_id, warehouse_id
-    ),
-    ranked_qty AS (
-    SELECT *,
-        LAG(product_qty) OVER (
-        PARTITION BY product_id, product_tmpl_id, state, company_id, warehouse_id
-        ORDER BY date
-        ) AS prev_qty,
-        LEAD(product_qty) OVER (
-        PARTITION BY product_id, product_tmpl_id, state, company_id, warehouse_id
-        ORDER BY date
-        ) AS next_qty
-    FROM forecast_qty
     )
-SELECT id, product_id, product_tmpl_id, state, date,
-    CASE
-    WHEN prev_qty = product_qty AND next_qty IS NOT NULL THEN NULL
-    ELSE product_qty
-    END as product_qty,
-    company_id, warehouse_id
-FROM ranked_qty
-ORDER BY product_id, product_tmpl_id, state, company_id, warehouse_id, date
+SELECT
+    MIN(id) as id,
+    product_id,
+    product_tmpl_id,
+    state,
+    date,
+    sum(product_qty) as product_qty,
+    company_id,
+    warehouse_id
+FROM (SELECT
+        m.id,
+        m.product_id,
+        m.tmpl_id as product_tmpl_id,
+        CASE
+            WHEN m.whs_id IS NOT NULL AND m.whd_id IS NULL THEN 'out'
+            WHEN m.whd_id IS NOT NULL AND m.whs_id IS NULL THEN 'in'
+        END AS state,
+        m.date::date AS date,
+        CASE
+            WHEN m.whs_id IS NOT NULL AND m.whd_id IS NULL THEN -m.product_qty
+            WHEN m.whd_id IS NOT NULL AND m.whs_id IS NULL THEN m.product_qty
+        END AS product_qty,
+        m.company_id,
+        CASE
+            WHEN m.whs_id IS NOT NULL AND m.whd_id IS NULL THEN m.whs_id
+            WHEN m.whd_id IS NOT NULL AND m.whs_id IS NULL THEN m.whd_id
+        END AS warehouse_id
+    FROM
+        all_sm m
+    WHERE
+        m.product_qty != 0 AND
+        m.state != 'done'
+    UNION ALL
+    SELECT
+        -q.id as id,
+        q.product_id,
+        pp.product_tmpl_id,
+        'forecast' as state,
+        date.*::date,
+        {self._get_product_qty_col()} as product_qty,
+        q.company_id,
+        wh.id as warehouse_id
+    FROM
+        GENERATE_SERIES((now() at time zone 'utc')::date - interval '%(report_period)s month',
+        (now() at time zone 'utc')::date + interval '%(report_period)s month', '1 day'::interval) date,
+        stock_quant q
+    LEFT JOIN stock_location l on (l.id=q.location_id)
+    LEFT JOIN stock_warehouse wh ON l.parent_path like concat('%%/', wh.view_location_id, '/%%')
+    LEFT JOIN product_product pp on pp.id=q.product_id
+    WHERE
+        (l.usage = 'internal' AND wh.id IS NOT NULL) OR
+        l.usage = 'transit'
+    UNION ALL
+    SELECT
+        m.id,
+        m.product_id,
+        m.tmpl_id as product_tmpl_id,
+        'forecast' as state,
+        GENERATE_SERIES(
+        CASE
+            WHEN m.state = 'done' THEN (now() at time zone 'utc')::date - interval '%(report_period)s month'
+            ELSE GREATEST(m.date::date, (now() at time zone 'utc')::date - interval '%(report_period)s month')
+        END,
+        CASE
+            WHEN m.state != 'done' THEN (now() at time zone 'utc')::date + interval '%(report_period)s month'
+            ELSE m.date::date - interval '1 day'
+        END, '1 day'::interval)::date date,
+        CASE
+            WHEN m.whs_id IS NOT NULL AND m.whd_id IS NULL AND m.state = 'done' THEN m.product_qty
+            WHEN m.whd_id IS NOT NULL AND m.whs_id IS NULL AND m.state = 'done' THEN -m.product_qty
+            WHEN m.whs_id IS NOT NULL AND m.whd_id IS NULL THEN -m.product_qty
+            WHEN m.whd_id IS NOT NULL AND m.whs_id IS NULL THEN m.product_qty
+        END AS product_qty,
+        m.company_id,
+        CASE
+            WHEN m.whs_id IS NOT NULL AND m.whd_id IS NULL THEN m.whs_id
+            WHEN m.whd_id IS NOT NULL AND m.whs_id IS NULL THEN m.whd_id
+        END AS warehouse_id
+    FROM
+        all_sm m
+    WHERE
+        m.product_qty != 0) AS forecast_qty
+GROUP BY product_id, product_tmpl_id, state, date, company_id, warehouse_id
 );
 """
         report_period = self.env['ir.config_parameter'].sudo().get_param('stock.report_stock_quantity_period', default='3')
