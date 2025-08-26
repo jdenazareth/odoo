@@ -200,6 +200,14 @@ const threadPatch = {
         this.self_member_id = fields.One("discuss.channel.member", {
             inverse: "threadAsSelf",
         });
+        this.readOnly = fields.Attr(false, {
+            compute() {
+                return (
+                    this.channel_type === "announcement" &&
+                    this.self_member_id?.member_type !== "admin"
+                );
+            },
+        });
         this.scrollUnread = true;
         this.toggleBusSubscription = fields.Attr(false, {
             /** @this {import("models").Thread} */
@@ -226,7 +234,7 @@ const threadPatch = {
         return this.member_count === this.channel_member_ids.length;
     },
     get avatarUrl() {
-        if (this.channel_type === "channel" || this.channel_type === "group") {
+        if (["channel", "group", "announcement"].includes(this.channel_type)) {
             return imageUrl("discuss.channel", this.id, "avatar_128", {
                 unique: this.avatar_cache_key,
             });
@@ -250,7 +258,7 @@ const threadPatch = {
     },
     /** @returns {import("models").ChannelMember} */
     computeCorrespondent() {
-        if (this.channel_type === "channel") {
+        if (["channel", "announcement"].includes(this.channel_type)) {
             return undefined;
         }
         const correspondents = this.correspondents;
@@ -331,7 +339,7 @@ const threadPatch = {
         }
     },
     get hasMemberList() {
-        return ["channel", "group"].includes(this.channel_type);
+        return ["channel", "group", "announcement"].includes(this.channel_type);
     },
     get hasSelfAsMember() {
         return Boolean(this.self_member_id);
