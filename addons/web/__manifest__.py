@@ -57,7 +57,7 @@ This module provides the core of the Odoo Web Client.
 
             ('include', 'web._assets_core'),
 
-            'web/static/src/libs/fontawesome/css/font-awesome.css',
+            ('include', 'web.fonts_fontawesome'),
             'web/static/lib/odoo_ui_icons/*',
             'web/static/src/webclient/navbar/navbar.scss',
             'web/static/src/scss/animation.scss',
@@ -176,7 +176,7 @@ This module provides the core of the Odoo Web Client.
 
             ('include', 'web._assets_bootstrap_frontend'),
 
-            'web/static/src/libs/fontawesome/css/font-awesome.css',
+            ('include', 'web.fonts_fontawesome'),
             'web/static/lib/odoo_ui_icons/*',
             'web/static/src/webclient/navbar/navbar.scss',
             'web/static/src/scss/animation.scss',
@@ -300,7 +300,7 @@ This module provides the core of the Odoo Web Client.
             'web/static/lib/bootstrap/js/dist/toast.js',
 
             'base/static/src/css/description.css',
-            'web/static/src/libs/fontawesome/css/font-awesome.css',
+            ('include', 'web.fonts_fontawesome'),
             'web/static/src/scss/fontawesome_overridden.scss',
             'web/static/lib/odoo_ui_icons/*',
             'web/static/fonts/fonts.scss',
@@ -538,6 +538,11 @@ This module provides the core of the Odoo Web Client.
             '/web/static/lib/fullcalendar/luxon3/index.global.js',
             '/web/static/lib/fullcalendar/timegrid/index.global.js',
             '/web/static/lib/fullcalendar/list/index.global.js',
+        ],
+        'web.fonts_fontawesome': [
+            '/web/static/src/libs/fontawesome/fonts/fontawesome-webfont.woff2',
+            '/web/static/src/libs/fontawesome/fonts/fontawesome-webfont.woff',
+            '/web/static/src/libs/fontawesome/css/font-awesome.css',
         ],
     },
     'bootstrap': True,  # load translations for login screen,
