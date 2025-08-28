@@ -1,8 +1,9 @@
-import { useSubEnv, useComponent, useState } from "@odoo/owl";
+import { useSubEnv, useComponent, useState, useChildSubEnv } from "@odoo/owl";
 
 import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
 import { SearchMessagesPanel } from "@mail/core/common/search_messages_panel";
+import { PinnedMessagesPanel } from "@mail/core/common/pinned_messages_panel";
 import { markEventHandled } from "@web/core/utils/misc";
 import { Action, UseActions } from "./action";
 
@@ -72,6 +73,34 @@ registerThreadAction("rename-thread", {
     },
     sequence: 30,
     sequenceGroup: 20,
+});
+registerThreadAction("pinned-messages", {
+    actionPanelComponent: PinnedMessagesPanel,
+    condition(component) {
+        return (
+            (!component.props.chatWindow || component.props.chatWindow.isOpen) && component.thread && component.thread.model !== "mail.box"
+        );
+    },
+    panelOuterClass: "o-discuss-PinnedMessagesPanel bg-inherit",
+    icon: "fa fa-fw fa-thumb-tack",
+    iconLarge: "fa fa-fw fa-lg fa-thumb-tack",
+    name: _t("Pinned Messages"),
+    nameActive: _t("Hide Pinned Messages"),
+    sequence: 20,
+    sequenceGroup: 10,
+    setup() {
+        useChildSubEnv({
+            pinMenu: {
+                open: () => this.open(),
+                close: () => {
+                    if (this.isActive) {
+                        this.close();
+                    }
+                },
+            },
+        });
+    },
+    toggle: true,
 });
 registerThreadAction("close", {
     condition(component) {
