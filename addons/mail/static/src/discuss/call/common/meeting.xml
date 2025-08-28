@@ -26,9 +26,6 @@
                     <button class="btn btn-light rounded-circle smaller d-flex align-items-center m-1 p-0" t-att-class="{'text-success': state.activeSidePanel === 'chat'}" t-att-title="toggleChatPanelTitle" t-on-click="() => this.toggleSidePanel('chat')">
                         <i class="fa fa-fw m-2 fa-lg fa-comments"/>
                     </button>
-                    <button class="btn btn-light rounded-circle smaller d-flex align-items-center m-1 p-0" title="Exit Fullscreen" t-on-click="() => rtc.exitFullscreen()">
-                        <i class="fa fa-fw m-2 fa-lg fa-compress"/>
-                    </button>
                 </div>
             </div>
         </div>

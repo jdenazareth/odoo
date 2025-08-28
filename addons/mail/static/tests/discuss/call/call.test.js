@@ -59,7 +59,7 @@ test("basic rendering", async () => {
     await contains(".o-discuss-CallActionList button[aria-label='Disconnect']");
     await click("[title='More']");
     await contains(".o-dropdown-item:contains('Raise Hand')");
-    await contains(".o-dropdown-item:contains('Fullscreen')");
+    await contains(".o-discuss-Call-layoutActions button[title='Fullscreen']");
 });
 
 test("mobile UI", async () => {
@@ -83,8 +83,7 @@ test("keep the `more` popover active when hovering it", async () => {
     await click("[title='Start Call']");
     await contains(".o-discuss-Call");
     await contains(".o-discuss-CallActionList");
-    await click("[title='More']");
-    const enterFullScreenSelector = ".o-dropdown-item:contains('Fullscreen')";
+    const enterFullScreenSelector = "button[title='Fullscreen']";
     await contains(enterFullScreenSelector);
     await hover(queryFirst(enterFullScreenSelector));
     await contains(enterFullScreenSelector);
@@ -692,8 +691,7 @@ test("shows warning on infinite mirror effect (screen-sharing then fullscreen)",
     await click("[title='Share Screen']");
     await contains("video");
     await triggerEvents(".o-discuss-Call-mainCards", ["mousemove"]); // show overlay
-    await click("[title='More']");
-    await click(".o-dropdown-item:contains('Fullscreen')");
+    await click("button[title='Fullscreen']");
     await contains(".o-discuss-CallInfiniteMirroringWarning");
     await contains(
         ".o-discuss-CallInfiniteMirroringWarning:contains('To avoid the infinite mirror effect, please share a specific window or tab or another monitor.')"

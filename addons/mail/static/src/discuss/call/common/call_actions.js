@@ -6,6 +6,8 @@ import { registry } from "@web/core/registry";
 
 export const callActionsRegistry = registry.category("discuss.call/actions");
 
+export const layoutCallActionIds = ["picture-in-picture", "fullscreen"];
+
 callActionsRegistry
     .add("mute", {
         condition: (component) => component.rtc,
@@ -156,15 +158,15 @@ callActionsRegistry
         isActive: (component) => component.rtc.state.isFullscreen,
         icon() {
             if (this.isActive) {
-                return "fa arrows-alt";
+                return "fa fa-compress";
             }
-            return "fa fa-compress";
+            return "fa fa-expand";
         },
         iconLarge() {
             if (this.isActive) {
-                return "fa fa-lg arrows-alt";
+                return "fa fa-lg fa-compress";
             }
-            return "fa fa-lg fa-compress";
+            return "fa fa-lg fa-expand";
         },
         onSelected: (component) => {
             if (component.rtc.state.isFullscreen) {
@@ -174,10 +176,13 @@ callActionsRegistry
                 component.rtc.enterFullscreen();
             }
         },
-        sequence: 70,
+        sequence: 80,
     })
     .add("picture-in-picture", {
-        condition: (component) => component.pipService && component.rtc && !component.env?.isSmall,
+        condition: (component) =>
+            component.env?.services["discuss.pip_service"] &&
+            component.rtc &&
+            !component.env?.isSmall,
         disabledCondition: (component) => component.rtc?.isRemote,
         name: (component) => {
             if (component.rtc?.state.isPipMode) {
@@ -197,7 +202,7 @@ callActionsRegistry
                 component.rtc.openPip({ context: component });
             }
         },
-        sequence: 80,
+        sequence: 70,
     });
 
 export class CallAction extends Action {

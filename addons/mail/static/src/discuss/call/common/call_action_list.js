@@ -3,7 +3,7 @@ import { Component, onWillRender, useRef } from "@odoo/owl";
 import { isMobileOS } from "@web/core/browser/feature_detection";
 import { _t } from "@web/core/l10n/translation";
 import { useService } from "@web/core/utils/hooks";
-import { useCallActions } from "@mail/discuss/call/common/call_actions";
+import { layoutCallActionIds, useCallActions } from "@mail/discuss/call/common/call_actions";
 import { usePopover } from "@web/core/popover/popover_hook";
 import { Tooltip } from "@web/core/tooltip/tooltip";
 import { CALL_PROMOTE_FULLSCREEN } from "@mail/discuss/call/common/thread_model_patch";
@@ -27,8 +27,11 @@ export class CallActionList extends Component {
             position: "top-middle",
         });
         onWillRender(() => {
-            this.quickActions = this.callActions.actions.slice(0, 4);
-            const moreActions = this.callActions.actions.slice(4);
+            const actions = this.callActions.actions.filter(
+                (action) => !layoutCallActionIds.includes(action.id)
+            );
+            this.quickActions = actions.slice(0, 4);
+            const moreActions = actions.slice(4);
             this.actions = moreActions?.length
                 ? [
                       ...this.quickActions,

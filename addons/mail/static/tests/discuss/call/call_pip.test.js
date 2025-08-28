@@ -18,6 +18,5 @@ test("Call has Picture-in-picture feature", async () => {
     await openDiscuss(channelId);
     await click("[title='Start Call']");
     await contains(".o-discuss-Call");
-    await click("[title='More']");
-    await contains(".o-dropdown-item:contains('Picture in Picture')");
+    await contains(".o-discuss-Call-layoutActions button[title='Picture in Picture']");
 });

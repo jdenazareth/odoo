@@ -19,6 +19,8 @@ import { isMobileOS } from "@web/core/browser/feature_detection";
 import { useHotkey } from "@web/core/hotkeys/hotkey_hook";
 import { useService } from "@web/core/utils/hooks";
 import { isEventHandled, markEventHandled } from "@web/core/utils/misc";
+import { layoutCallActionIds, useCallActions } from "./call_actions";
+import { ActionList } from "@mail/core/common/action_list";
 
 /**
  * @typedef CardData
@@ -36,6 +38,7 @@ import { isEventHandled, markEventHandled } from "@web/core/utils/misc";
  */
 export class Call extends Component {
     static components = {
+        ActionList,
         BlurPerformanceWarning,
         CallActionList,
         CallParticipantCard,
@@ -64,6 +67,7 @@ export class Call extends Component {
             insetCard: undefined,
         });
         this.store = useService("mail.store");
+        this.callActions = useCallActions();
         onMounted(() => {
             this.resizeObserver = new ResizeObserver(() => this.arrangeTiles());
             this.resizeObserver.observe(this.grid.el);
@@ -77,6 +81,13 @@ export class Call extends Component {
         useHotkey("shift+d", () => this.rtc.toggleDeafen());
         useHotkey("shift+m", () => this.rtc.toggleMicrophone());
         useSubEnv({ inDiscussCallView: true });
+    }
+
+    get layoutActions() {
+        if (!this.isActiveCall) {
+            return [];
+        }
+        return this.callActions.actions.filter((action) => layoutCallActionIds.includes(action.id));
     }
 
     get isFullSize() {
