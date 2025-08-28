@@ -64,9 +64,9 @@
         'py-1': props.dropdown and !ui.isSmall,
         'text-start px-2': !props.inline and !ui.isSmall,
         [`${action.activeClass} active`]: action.isActive,
-        'btn-danger': action.danger,
-        'btn-success': action.success,
-        'o-text-white bg-700 border-0 o-simulateDarkTheme': env.inDiscussCallView and store.isOdooWhiteTheme,
+        'o-danger': action.danger,
+        'o-success': action.success,
+        'o-text-white bg-700 border-0 o-simulateDarkTheme': store.shouldSimulateDarkTheme(this),
     })"/>
     <t t-set="attrs" t-value="{ 'aria-label': action.name, 'disabled': action.disabledCondition, 'name': action.id }"/>
     <t t-if="action.component and action.componentCondition" t-component="action.component" t-props="action.componentProps"/>

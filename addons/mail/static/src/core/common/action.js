@@ -222,6 +222,7 @@ export class UseActions extends Reactive {
                 icon: data?.icon ?? "oi oi-ellipsis-v",
                 iconLarge: data?.iconLarge ?? "oi oi-ellipsis-v fa-lg",
                 isMoreAction: true,
+                sequence: data.sequence ?? 1000,
             });
             toRaw(this).moreActions.set(data.id, moreAction);
         }

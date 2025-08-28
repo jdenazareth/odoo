@@ -125,7 +125,7 @@ registerThreadAction("invite-people", {
                     },
                 },
             });
-        } else {
+        } else if (!component.env.inMeetingView) {
             action.popover?.open(component.root.el.querySelector(`[name="${action.id}"]`), {
                 hasSizeConstraints: true,
                 thread: component.thread,
@@ -135,7 +135,7 @@ registerThreadAction("invite-people", {
     sequence: (component) => (component.isDiscussSidebarChannelActions ? 20 : 10),
     sequenceGroup: 20,
     setup(component) {
-        if (!component.props.chatWindow) {
+        if (!component.props.chatWindow && !component.env.inMeetingView) {
             this.popover = usePopover(ChannelInvitation, {
                 onClose: () => this.close(),
                 popoverClass: this.panelOuterClass,

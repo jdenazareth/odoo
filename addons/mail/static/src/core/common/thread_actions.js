@@ -5,6 +5,7 @@ import { registry } from "@web/core/registry";
 import { SearchMessagesPanel } from "@mail/core/common/search_messages_panel";
 import { markEventHandled } from "@web/core/utils/misc";
 import { Action, UseActions } from "./action";
+import { MeetingChat } from "@mail/discuss/call/common/meeting_chat";
 
 export const threadActionsRegistry = registry.category("mail.thread/actions");
 
@@ -114,6 +115,19 @@ registerThreadAction("search-messages", {
             },
         });
     },
+    toggle: true,
+});
+registerThreadAction("meeting-chat", {
+    actionPanelComponent: MeetingChat,
+    actionPanelComponentProps(component, action) {
+        return { close: () => action.close() };
+    },
+    condition: (component) => component.env.inMeetingView,
+    icon: "fa fa-fw fa-comments",
+    iconLarge: "fa fa-fw fa-lg fa-comments",
+    name: _t("Chat"),
+    panelOuterClass: "bg-100 border border-secondary",
+    sequence: 30,
     toggle: true,
 });
 

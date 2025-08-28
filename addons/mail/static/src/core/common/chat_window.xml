@@ -69,11 +69,7 @@
                 </div>
                 <t t-elif="thread">
                     <Thread autofocus="isMobileOS ? props.chatWindow.autofocus : undefined" isInChatWindow="true" thread="thread" t-key="thread.localId" jumpPresent="state.jumpThreadPresent" jumpToNewMessage="props.chatWindow.jumpToNewMessage"/>
-                    <div t-if="thread.hasOtherMembersTyping" class="d-flex bg-inherit position-relative">
-                        <div class="o-mail-ChatWindow-typing d-flex px-3 position-absolute bottom-0 start-0 w-100 bg-inherit align-items-center">
-                            <Typing channel="thread" size="'medium'"/>
-                        </div>
-                    </div>
+                    <t t-call="mail.ChatWindow.memberTyping"/>
                     <Composer composer="thread.composer" autofocus="isMobileOS ? undefined : props.chatWindow.autofocus" mode="'compact'" onPostCallback.bind="() => this.state.jumpThreadPresent++" dropzoneRef="contentRef" type="composerType"/>
                 </t>
             </t>
@@ -98,6 +94,14 @@
     </t>
     <CountryFlag t-if="thread?.showCorrespondentCountry" country="thread.correspondentCountry" class="'o-mail-ChatWindow-country border shadow-sm'"/>
     <div t-if="!state.editingName" class="text-truncate fw-bold border border-transparent o-mx-0_5 my-0 py-1" t-att-title="props.chatWindow.displayName" t-esc="props.chatWindow.displayName" t-att-class="{ 'fs-4': ui.isSmall, 'fs-5': !ui.isSmall }"/>
+</t>
+
+<t t-name="mail.ChatWindow.memberTyping">
+    <div t-if="thread.hasOtherMembersTyping" class="d-flex bg-inherit position-relative">
+        <div class="o-mail-ChatWindow-typing d-flex px-3 position-absolute bottom-0 start-0 w-100 bg-inherit align-items-center">
+            <Typing channel="thread" size="'medium'"/>
+        </div>
+    </div>
 </t>
 
 </templates>

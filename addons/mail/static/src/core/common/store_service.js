@@ -196,9 +196,18 @@ export class Store extends BaseStore {
         },
     });
 
+    shouldSimulateDarkTheme(ctx) {
+        return (
+            (ctx?.env?.inDiscussCallView || ctx?.env?.inMeetingView) &&
+            this.isOdooWhiteTheme &&
+            !ctx?.env.inMeetingSideActions &&
+            !ctx?.env.inDiscussActionPanel
+        );
+    }
+
     discussDropdownMenuClass(ctx) {
         const res = ["o-discuss-dropdownMenu", "d-flex", "flex-column", "border-secondary"];
-        if (ctx?.env?.inDiscussCallView && this.isOdooWhiteTheme) {
+        if (this.shouldSimulateDarkTheme(ctx)) {
             res.push("o-simulateDarkTheme");
         }
         return res.join(" ");
@@ -362,7 +371,7 @@ export class Store extends BaseStore {
         this.ChatWindow.get(thread)?.update({ autofocus: 0 });
         await this.env.services["discuss.rtc"].toggleCall(thread, { camera: true });
         if (this.rtc.selfSession) {
-            this.rtc.enterFullscreen({ initialSidePanel: "invite" });
+            this.rtc.enterFullscreen({ autoOpenAction: "invite-people" });
         }
     }
 
