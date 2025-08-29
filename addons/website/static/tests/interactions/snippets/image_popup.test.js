@@ -1,7 +1,4 @@
-import {
-    startInteractions,
-    setupInteractionWhiteList,
-} from "@web/../tests/public/helpers";
+import { startInteractions, setupInteractionWhiteList } from "@web/../tests/public/helpers";
 
 import { describe, expect, test } from "@odoo/hoot";
 import { animationFrame, click, press, queryAll } from "@odoo/hoot-dom";
@@ -13,7 +10,7 @@ describe.current.tags("interaction_dev");
 
 const defaultImage = `
     <img src="/web/image/website.s_picture_default_image" class="figure-img img-fluid rounded o_image_popup" alt=""/>
-`
+`;
 test("image won't open in pop-up if there is no 'o_image_popup' class in img element", async () => {
     const { core } = await startInteractions(`
         <img src="/web/image/website.s_picture_default_image" class="figure-img img-fluid rounded" alt=""/>

@@ -55,9 +55,9 @@ export class Gallery extends BaseLightbox {
 
         const milliseconds = this.el.dataset.interval || false;
         const lightboxTemplate = this.el.dataset.vcss === "002"
-            ? "website.gallery.s_image_gallery_mirror.lightbox"
+            ? "website.image_mirror.lightbox"
             : "website.gallery.slideshow.lightbox";
-
+        this.hasMultipleImages = imageEls.length > 1;
         this.openLightbox(lightboxTemplate, {
             images: imageEls,
             index: currentImageIndex,
@@ -65,18 +65,8 @@ export class Gallery extends BaseLightbox {
             interval: milliseconds || 0,
             ride: !milliseconds ? "false" : "carousel",
             id: uniqueId("slideshow_"),
-        }, { keyboard: true, backdrop: true });
-    }
-
-    /**
-     * @param {MouseEvent} ev
-     */
-    onModalKeydown(ev) {
-        if (ev.key === "ArrowLeft" || ev.key === "ArrowRight") {
-            const side = ev.key === "ArrowLeft" ? "prev" : "next";
-            this.modalEl.querySelector(`.carousel-control-${side}`).click();
-        }
-        super.onModalKeydown(ev);
+            shouldShowControls: this.hasMultipleImages,
+        });
     }
 }
 

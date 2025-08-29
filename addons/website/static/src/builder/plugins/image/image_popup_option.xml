@@ -3,7 +3,7 @@
 
 <t t-name="website.ImagePopUpOption">
     <BuilderRow label.translate="Pop-up on Click">
-        <BuilderCheckbox preview="false" action="'setPopUpOnClick'"/>
+        <BuilderCheckbox preview="false" classAction="'o_image_popup'"/>
     </BuilderRow>
 </t>
 
