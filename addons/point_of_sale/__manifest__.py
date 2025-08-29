@@ -121,7 +121,7 @@
             ('include', 'web._assets_core'),
             ("remove", "web/static/src/core/browser/router.js"),
             ("remove", "web/static/src/core/debug/**/*"),
-            "web/static/src/libs/fontawesome/css/font-awesome.css",
+            ('include', 'web.fonts_fontawesome'),
             "web/static/src/views/fields/formatters.js",
             "web/static/lib/odoo_ui_icons/*",
             "point_of_sale/static/src/utils.js",

@@ -62,7 +62,7 @@ actions(Check in/Check out) performed by them.
             '/web/static/lib/bootstrap/scss/_functions.scss',
             '/web/static/lib/bootstrap/scss/_mixins.scss',
             '/web/static/lib/bootstrap/scss/utilities/_api.scss',
-            'web/static/src/libs/fontawesome/css/font-awesome.css',
+            ('include', 'web.fonts_fontawesome'),
             ('include', 'web._assets_core'),
 
             # Public Kiosk app and its components

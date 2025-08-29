@@ -124,7 +124,7 @@
             'web/static/lib/bootstrap/scss/_maps.scss',
             ('include', 'web._assets_bootstrap_backend'),
 
-            'web/static/src/libs/fontawesome/css/font-awesome.css',
+            ('include', 'web.fonts_fontawesome'),
             'web/static/lib/odoo_ui_icons/*',
             'web/static/src/webclient/navbar/navbar.scss',
             'web/static/src/scss/animation.scss',
