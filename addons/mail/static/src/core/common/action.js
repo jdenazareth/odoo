@@ -186,6 +186,18 @@ export class Action {
             : this.explicitDefinition.sequence;
     }
 
+    get sequenceGroup() {
+        return typeof this.explicitDefinition.sequenceGroup === "function"
+            ? this.explicitDefinition.sequenceGroup(this._component)
+            : this.explicitDefinition.sequenceGroup;
+    }
+
+    get sequenceQuick() {
+        return typeof this.explicitDefinition.sequenceQuick === "function"
+            ? this.explicitDefinition.sequenceQuick(this._component)
+            : this.explicitDefinition.sequenceQuick;
+    }
+
     /** Component setup to execute when this action is registered. */
     setup() {
         const component = useComponent();

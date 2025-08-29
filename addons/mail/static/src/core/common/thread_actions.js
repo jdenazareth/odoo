@@ -234,18 +234,6 @@ class ThreadAction extends Action {
             : this.explicitDefinition.panelOuterClass;
     }
 
-    get sequenceGroup() {
-        return typeof this.explicitDefinition.sequenceGroup === "function"
-            ? this.explicitDefinition.sequenceGroup(this._component)
-            : this.explicitDefinition.sequenceGroup;
-    }
-
-    get sequenceQuick() {
-        return typeof this.explicitDefinition.sequenceQuick === "function"
-            ? this.explicitDefinition.sequenceQuick(this._component)
-            : this.explicitDefinition.sequenceQuick;
-    }
-
     /** Determines whether this action is a one time effect or can be toggled (on or off). */
     get toggle() {
         return this.explicitDefinition.toggle;
