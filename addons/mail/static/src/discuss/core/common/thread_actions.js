@@ -43,7 +43,7 @@ registerThreadAction("notification-settings", {
         component.store = useService("mail.store");
     },
     open(component, action) {
-        if (component.isDiscussSidebarChannelActions) {
+        if (component.isDiscussSidebarChannelActions || component.env.inMeetingView) {
             action.dialogService?.add(ChannelActionDialog, {
                 title: component.thread.name,
                 contentComponent: NotificationSettings,

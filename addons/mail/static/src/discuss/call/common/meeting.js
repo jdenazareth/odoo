@@ -11,6 +11,7 @@ import { Dropdown } from "@web/core/dropdown/dropdown";
 import { useService } from "@web/core/utils/hooks";
 import { MeetingSideActions } from "./meeting_side_actions";
 import { useThreadActions } from "@mail/core/common/thread_actions";
+import { useMessageSearch } from "@mail/core/common/message_search_hook";
 
 /** @typedef {"chat"|"invite"} MeetingPanel */
 
@@ -43,12 +44,21 @@ export class Meeting extends Component {
                     ?.onSelected();
             }
         });
-        useSubEnv({ inMeetingView: true });
+        useSubEnv({
+            inMeetingView: {
+                openChat: () =>
+                    this.threadActions.actions
+                        .find((action) => action.id === "meeting-chat")
+                        ?.open(),
+            },
+        });
         this.threadActions = useThreadActions();
         this.messageHighlight = useMessageScrolling();
+        this.messageSearch = useMessageSearch(this.thread);
         useChildSubEnv({
             closeActionPanel: () => this.threadActions.activeAction?.close(),
             messageHighlight: this.messageHighlight,
+            messageSearch: this.messageSearch,
         });
         onMounted(() => (this.store.meetingViewOpened = true));
         onWillUnmount(() => (this.store.meetingViewOpened = false));
