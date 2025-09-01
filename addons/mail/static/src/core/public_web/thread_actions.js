@@ -7,7 +7,6 @@ registerThreadAction("leave", {
         (component.thread?.canLeave || component.thread?.canUnpin) && !component.isDiscussContent,
     danger: true,
     icon: "fa fa-fw fa-sign-out",
-    iconLarge: "fa fa-fw fa-lg fa-sign-out",
     name: (component) =>
         component.thread.canLeave ? _t("Leave Channel") : _t("Unpin Conversation"),
     open: (component) =>

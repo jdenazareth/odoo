@@ -38,12 +38,6 @@ registerCallAction("mute", {
         }
         return "fa fa-microphone";
     },
-    iconLarge() {
-        if (this.isActive) {
-            return "fa fa-lg fa-microphone-slash";
-        }
-        return "fa fa-lg fa-microphone";
-    },
     activeClass: "o-danger",
     hotkey: "shift+m",
     onSelected: (component) => component.rtc.toggleMicrophone(),
@@ -59,12 +53,6 @@ registerCallAction("deafen", {
             return "fa fa-deaf";
         }
         return "fa fa-headphones";
-    },
-    iconLarge() {
-        if (this.isActive) {
-            return "fa fa-lg fa-deaf";
-        }
-        return "fa fa-lg fa-headphones";
     },
     activeClass: "o-danger",
     hotkey: "shift+d",
@@ -83,7 +71,6 @@ registerCallAction("camera-on", {
     isActive: (component) => component.rtc.selfSession?.is_camera_on,
     isTracked: true,
     icon: "fa fa-video-camera",
-    iconLarge: "fa fa-lg fa-video-camera",
     activeClass: "o-success",
     onSelected: (component) => component.rtc.toggleVideo("camera", { env: component.env }),
     sequence: 30,
@@ -93,7 +80,6 @@ registerCallAction("switch-camera", {
     name: _t("Switch Camera"),
     isActive: () => false,
     icon: "fa fa-refresh",
-    iconLarge: "fa fa-lg fa-refresh",
     onSelected: (component) => component.rtc.toggleCameraFacingMode(),
     sequence: 40,
 });
@@ -104,7 +90,6 @@ registerCallAction("raise-hand", {
     isActive: (component) => component.rtc.selfSession?.raisingHand,
     isTracked: true,
     icon: "fa fa-hand-paper-o",
-    iconLarge: "fa fa-lg fa-hand-paper-o",
     onSelected: (component) => component.rtc.raiseHand(!component.rtc.selfSession.raisingHand),
     sequence: 50,
 });
@@ -122,7 +107,6 @@ registerCallAction("share-screen", {
     isTracked: true,
     isActive: (component) => component.rtc.selfSession?.is_screen_sharing_on,
     icon: "fa fa-desktop",
-    iconLarge: "fa fa-lg fa-desktop",
     activeClass: "o-success",
     onSelected: (component) => component.rtc.toggleVideo("screen", { env: component.env }),
     sequence: 40,
@@ -140,12 +124,6 @@ registerCallAction("auto-focus", {
         }
         return "fa fa-eye-slash";
     },
-    iconLarge() {
-        if (this.isActive) {
-            return "fa fa-lg fa-eye";
-        }
-        return "fa fa-lg fa-eye-slash";
-    },
     onSelected: (component) => {
         component.store.settings.useCallAutoFocus = !component.store.settings.useCallAutoFocus;
     },
@@ -161,7 +139,6 @@ registerCallAction("blur-background", {
         component.store.settings.useBlur ? _t("Remove Blur") : _t("Blur Background"),
     isActive: (component) => component.store?.settings?.useBlur,
     icon: "fa fa-photo",
-    iconLarge: "fa fa-lg fa-photo",
     onSelected: (component) => {
         component.store.settings.useBlur = !component.store.settings.useBlur;
     },
@@ -177,12 +154,6 @@ registerCallAction("fullscreen", {
             return "fa fa-compress";
         }
         return "fa fa-expand";
-    },
-    iconLarge() {
-        if (this.isActive) {
-            return "fa fa-lg fa-compress";
-        }
-        return "fa fa-lg fa-expand";
     },
     onSelected: (component) => {
         if (component.rtc.state.isFullscreen) {
@@ -207,7 +178,6 @@ registerCallAction("picture-in-picture", {
     },
     isActive: (component) => component.rtc?.state.isPipMode,
     icon: "oi oi-launch",
-    iconLarge: "oi fa-lg oi-launch",
     onSelected: (component) => {
         const isPipMode = component.rtc?.state.isPipMode;
         if (isPipMode) {

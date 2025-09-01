@@ -3,6 +3,7 @@ import { SubChannelList } from "@mail/discuss/core/public_web/sub_channel_list";
 import { useChildSubEnv } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 import { usePopover } from "@web/core/popover/popover_hook";
+import { useService } from "@web/core/utils/hooks";
 
 registerThreadAction("show-threads", {
     actionPanelComponent: SubChannelList,
@@ -17,10 +18,10 @@ registerThreadAction("show-threads", {
             component.thread?.parent_channel_id?.hasSubChannelFeature) &&
         !component.isDiscussSidebarChannelActions,
     icon: "fa fa-fw fa-comments-o",
-    iconLarge: "fa fa-fw fa-lg fa-comments-o",
     name: _t("Threads"),
     setup(component) {
-        if (!component.props.chatWindow) {
+        const ui = useService("ui");
+        if (component.env.inDiscussApp && !ui.isSmall) {
             this.popover = usePopover(SubChannelList, {
                 onClose: () => this.close(),
                 fixedPosition: true,

@@ -19,7 +19,6 @@ registerThreadAction("create-lead", {
     condition: (component) => false, // managed by threadActionsInternal patch
     panelOuterClass: "bg-100",
     icon: "fa fa-handshake-o",
-    iconLarge: "fa-lg fa fa-handshake-o",
     name: _t("Create Lead"),
     sequence: 10,
     sequenceGroup: 25,

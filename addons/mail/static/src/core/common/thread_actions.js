@@ -43,7 +43,6 @@ registerThreadAction("fold-chat-window", {
         return component.props.chatWindow && !component.isDiscussSidebarChannelActions;
     },
     icon: "oi oi-fw oi-minus",
-    iconLarge: "oi oi-fw fa-lg oi-minus",
     name(component) {
         return !component.props.chatWindow?.isOpen ? _t("Open") : _t("Fold");
     },
@@ -66,7 +65,6 @@ registerThreadAction("rename-thread", {
         );
     },
     icon: "fa fa-fw fa-pencil",
-    iconLarge: "fa fa-lg fa-fw fa-pencil",
     name: _t("Rename Thread"),
     open(component) {
         component.state.editingName = true;
@@ -79,7 +77,6 @@ registerThreadAction("close", {
         return component.props.chatWindow && !component.isDiscussSidebarChannelActions;
     },
     icon: "oi fa-fw oi-close",
-    iconLarge: "oi fa-lg fa-fw oi-close",
     name: _t("Close Chat Window (ESC)"),
     open(component) {
         component.close();
@@ -98,7 +95,6 @@ registerThreadAction("search-messages", {
     },
     panelOuterClass: "o-mail-SearchMessagesPanel bg-inherit",
     icon: "oi oi-fw oi-search",
-    iconLarge: "oi oi-fw fa-lg oi-search",
     name: _t("Search Messages"),
     nameActive: _t("Close Search"),
     sequence: 20,
@@ -124,7 +120,6 @@ registerThreadAction("meeting-chat", {
     },
     condition: (component) => component.env.inMeetingView,
     icon: "fa fa-fw fa-comments",
-    iconLarge: "fa fa-fw fa-lg fa-comments",
     name: _t("Chat"),
     panelOuterClass: "bg-100 border border-secondary",
     sequence: 30,

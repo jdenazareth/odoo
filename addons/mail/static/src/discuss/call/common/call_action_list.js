@@ -44,7 +44,6 @@ export class CallActionList extends Component {
                           dropdownMenuClass: "m-0 mb-1",
                           dropdownPosition: "top-end",
                           icon: "oi oi-ellipsis-v",
-                          iconLarge: "oi oi-large oi-ellipsis-v",
                           name: this.MORE,
                       }),
                   ]

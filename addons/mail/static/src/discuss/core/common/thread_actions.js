@@ -66,11 +66,6 @@ registerThreadAction("notification-settings", {
             ? "fa fa-fw text-danger fa-bell-slash"
             : "fa fa-fw fa-bell";
     },
-    iconLarge(component) {
-        return component.thread.self_member_id?.mute_until_dt
-            ? "fa fa-fw fa-lg text-danger fa-bell-slash"
-            : "fa fa-fw fa-lg fa-bell";
-    },
     name: _t("Notification Settings"),
     panelOuterClass: "bg-100 border border-secondary",
     sequence: 10,
@@ -84,7 +79,6 @@ registerThreadAction("attachments", {
         (!component.props.chatWindow || component.props.chatWindow.isOpen) &&
         !component.isDiscussSidebarChannelActions,
     icon: "fa fa-fw fa-paperclip",
-    iconLarge: "fa fa-fw fa-lg fa-paperclip",
     name: _t("Attachments"),
     sequence: 10,
     sequenceGroup: 10,
@@ -110,7 +104,6 @@ registerThreadAction("invite-people", {
         } bg-100 border border-secondary`;
     },
     icon: "oi oi-fw oi-user-plus",
-    iconLarge: "oi oi-fw oi-large oi-user-plus",
     name: _t("Invite People"),
     open(component, action) {
         if (component.isDiscussSidebarChannelActions) {
@@ -165,7 +158,6 @@ registerThreadAction("member-list", {
     },
     panelOuterClass: "o-discuss-ChannelMemberList bg-inherit",
     icon: "oi oi-fw oi-users",
-    iconLarge: "oi oi-fw oi-large oi-users",
     name: _t("Members"),
     close(component) {
         if (component.env.inDiscussApp) {
@@ -189,7 +181,6 @@ registerThreadAction("mark-read", {
         component.isDiscussSidebarChannelActions,
     open: (component) => component.thread.markAsRead(),
     icon: "fa fa-fw fa-check",
-    iconLarge: "fa fa-lg fa-fw fa-check",
     name: _t("Mark Read"),
     sequence: 10,
     sequenceGroup: 20,

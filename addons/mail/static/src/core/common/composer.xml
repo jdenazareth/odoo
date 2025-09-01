@@ -160,7 +160,6 @@
             <ActionList inline="1" actions="[{
                 'disabledCondition': areAllActionsDisabled,
                 'icon': 'fa fa-plus-circle',
-                'iconLarge': 'fa fa-lg fa-plus-circle',
                 'id': 'more-actions',
                 'name': moreName,
             }]"/> 

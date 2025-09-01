@@ -20,7 +20,6 @@ import { Reactive } from "@web/core/utils/reactive";
  * @property {Object|(comp: Component) => Object} [dropdownTemplateParams]
  * @property {string|(comp: Component) => string} [hotkey]
  * @property {string|(comp: Component) => string} [icon]
- * @property {string|(comp: Component) => string} [iconLarge]
  * @property {boolean|(comp: Component) => boolean} [isActive]
  * @property {string|(comp: Component) => string} [name]
  * @property {(component: Component, ev: Event) => void} [onSelected]
@@ -148,18 +147,6 @@ export class Action {
             : this.explicitDefinition.icon;
     }
 
-    /**
-     * Large icon for the button this action.
-     * - When a string, this is considered an icon as classname (.fa and .oi).
-     * - When an object with property `template`, this is an icon rendered in template.
-     *   Template params are provided in `params` and passed to template as a `t-set="templateParams"`
-     */
-    get iconLarge() {
-        return typeof this.explicitDefinition.iconLarge === "function"
-            ? this.explicitDefinition.iconLarge.call(this, this._component)
-            : this.explicitDefinition.iconLarge ?? this.icon;
-    }
-
     /** States whether this action is currently active. */
     get isActive() {
         return typeof this.explicitDefinition.isActive === "function"
@@ -239,7 +226,6 @@ export class UseActions extends Reactive {
                 ...data,
                 dropdown: 1,
                 icon: data?.icon ?? "oi oi-ellipsis-v",
-                iconLarge: data?.iconLarge ?? "oi oi-ellipsis-v fa-lg",
                 isMoreAction: true,
                 sequence: data.sequence ?? 1000,
             });

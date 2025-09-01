@@ -72,7 +72,6 @@ registerComposerAction("send-message", {
         !component.env.inChatter && (!component.props.composer.message || component.ui.isSmall),
     disabledCondition: (component) => component.isSendButtonDisabled,
     icon: "fa fa-paper-plane-o",
-    iconLarge: "fa fa-lg fa-paper-plane-o",
     isActive: (component) => component.sendMessageState.active,
     name(component) {
         if (component.props.composer.message) {
@@ -97,7 +96,6 @@ registerComposerAction("send-message", {
 });
 registerComposerAction("add-emoji", {
     icon: "fa fa-smile-o",
-    iconLarge: "fa fa-lg fa-smile-o",
     isPicker: true,
     pickerName: _t("Emoji"),
     name: _t("Add Emojis"),
@@ -122,7 +120,6 @@ registerComposerAction("add-emoji", {
 registerComposerAction("upload-files", {
     condition: (component) => component.allowUpload,
     icon: "fa fa-paperclip",
-    iconLarge: "fa fa-lg fa-paperclip",
     name: _t("Attach Files"),
     onSelected: (component, action, ev) => {
         component.fileUploaderRef.el?.click();
@@ -143,7 +140,6 @@ registerComposerAction("open-full-composer", {
         !component.env.inFrontendPortalChatter,
     hotkey: "shift+c",
     icon: "fa fa-expand",
-    iconLarge: "fa fa-lg fa-expand",
     name: _t("Open Full Composer"),
     onSelected: (component) => component.onClickFullComposer(),
     sequence: 30,
@@ -156,7 +152,6 @@ registerComposerAction("add-canned-response", {
             .getSupportedDelimiters(component.thread)
             .find(([delimiter]) => delimiter === "::"),
     icon: "fa fa-file-text-o",
-    iconLarge: "fa fa-lg fa-file-text-o",
     name: _t("Insert a Canned response"),
     onSelected: (component, action, ev) => component.onClickInsertCannedResponse(ev),
     sequence: 5,

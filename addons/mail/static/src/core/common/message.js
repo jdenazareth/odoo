@@ -155,7 +155,6 @@ export class Message extends Component {
                               ? "right-end"
                               : "right-start",
                           icon: "oi oi-ellipsis-v",
-                          iconLarge: "oi oi-large oi-ellipsis-v",
                           name: this.expandText,
                       }),
                   ]

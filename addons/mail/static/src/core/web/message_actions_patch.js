@@ -30,7 +30,6 @@ export function messageActionOpenFullComposer(title, context, component) {
 registerMessageAction("reply-all", {
     condition: (component) => component.props.message.canReplyAll(component.props.thread),
     icon: "fa fa-reply",
-    iconLarge: "fa fa-lg fa-reply",
     name: _t("Reply All"),
     onSelected: async (component) => {
         const message = component.props.message;
@@ -67,7 +66,6 @@ registerMessageAction("reply-all", {
 registerMessageAction("forward", {
     condition: (component) => component.props.message.canForward(component.props.thread),
     icon: "fa fa-share",
-    iconLarge: "fa fa-lg fa-share",
     name: _t("Forward"),
     onSelected: async (component) => {
         const message = component.props.message;

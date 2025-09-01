@@ -13,7 +13,6 @@ registerThreadAction("livechat-info", {
     },
     panelOuterClass: "o-livechat-ChannelInfoList bg-inherit",
     icon: "fa fa-fw fa-info",
-    iconLarge: "fa fa-fw fa-lg fa-info",
     name: _t("Information"),
     sequence: 10,
     sequenceGroup: 7,
@@ -45,18 +44,6 @@ registerThreadAction("livechat-status", {
             params: { btn, inThreadActions: true },
         };
     },
-    iconLarge: (component) => {
-        const btn = component.store.livechatStatusButtons.find(
-            (btn) => btn.status === component.thread.livechat_status
-        );
-        if (!btn) {
-            return undefined;
-        }
-        return {
-            template: "im_livechat.LivechatStatusLabel",
-            params: { btn, inThreadActions: true },
-        };
-    },
     name: (component) => component.thread.livechatStatusLabel,
     nameClass: "fst-italic small",
     sequence: (component) => (component.isDiscussSidebarChannelActions ? 10 : 5),
@@ -69,7 +56,6 @@ registerThreadAction("join-livechat-needing-help", {
         !comp.thread?.self_member_id &&
         !comp.isDiscussSidebarChannelActions,
     icon: "fa fa-fw fa-sign-in",
-    iconLarge: "fa fa-fw fa-lg fa-sign-in",
     name: _t("Join Chat"),
     nameClass: "text-success",
     async open(component) {

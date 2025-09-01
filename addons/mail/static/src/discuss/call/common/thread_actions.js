@@ -9,7 +9,6 @@ registerThreadAction("call", {
         return component.thread?.allowCalls && !component.thread?.eq(component.rtc.channel);
     },
     icon: "fa fa-fw fa-phone",
-    iconLarge: "fa fa-fw fa-lg fa-phone",
     name(component) {
         if (component.thread.rtc_session_ids.length > 0) {
             return _t("Join the Call");
@@ -31,7 +30,6 @@ registerThreadAction("camera-call", {
         return component.thread?.allowCalls && !component.thread?.eq(component.rtc.channel);
     },
     icon: "fa fa-fw fa-video-camera",
-    iconLarge: "fa fa-fw fa-lg fa-video-camera",
     name(component) {
         if (component.thread.rtc_session_ids.length > 0) {
             return _t("Join the Call with Camera");
@@ -61,7 +59,6 @@ registerThreadAction("call-settings", {
         );
     },
     icon: "fa fa-fw fa-gear",
-    iconLarge: "fa fa-fw fa-lg fa-gear",
     name: _t("Call Settings"),
     sequence: 20,
     sequenceGroup: 30,
@@ -77,7 +74,6 @@ registerThreadAction("disconnect", {
     danger: true,
     open: (component) => component.rtc.toggleCall(component.thread),
     icon: "fa fa-fw fa-phone",
-    iconLarge: "fa fa-fw fa-lg fa-phone",
     name: _t("Disconnect"),
     sequence: 30,
     sequenceGroup: 10,

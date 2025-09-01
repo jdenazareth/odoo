@@ -9,7 +9,6 @@ registerThreadAction("restart", {
         return component.thread?.chatbot?.canRestart && !component.isDiscussSidebarChannelActions;
     },
     icon: "fa fa-fw fa-refresh",
-    iconLarge: "fa fa-lg fa-fw fa-refresh",
     name: _t("Restart Conversation"),
     open(component) {
         component.thread.chatbot.restart();

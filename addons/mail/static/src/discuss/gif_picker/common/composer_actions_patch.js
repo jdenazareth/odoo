@@ -15,7 +15,6 @@ registerComposerAction("add-gif", {
     isPicker: true,
     pickerName: _t("GIF"),
     icon: "oi oi-gif-picker",
-    iconLarge: "oi fa-lg oi-gif-picker",
     name: _t("Add GIFs"),
     onSelected: (component, action, ev) => {
         pickerOnClick(component, action, ev);

@@ -46,7 +46,6 @@ registerMessageAction("reaction", {
     componentCondition: () => !isMobileOS(),
     condition: (component) => component.props.message.canAddReaction(component.props.thread),
     icon: "oi oi-smile-add",
-    iconLarge: "oi fa-lg oi-smile-add",
     name: _t("Add a Reaction"),
     onSelected: async (component, action) =>
         component.reactionPicker.open({
@@ -70,7 +69,6 @@ registerMessageAction("reaction", {
 registerMessageAction("reply-to", {
     condition: (component) => component.props.message.canReplyTo(component.props.thread),
     icon: "fa fa-reply",
-    iconLarge: "fa fa-lg fa-reply",
     name: _t("Reply"),
     onSelected: (component) => {
         const message = toRaw(component.props.message);
@@ -90,10 +88,6 @@ registerMessageAction("toggle-star", {
     condition: (component) => component.props.message.canToggleStar,
     icon: (component) =>
         component.props.message.starred ? "fa fa-star o-mail-Message-starred" : "fa fa-star-o",
-    iconLarge: (component) =>
-        component.props.message.starred
-            ? "fa fa-lg fa-star o-mail-Message-starred"
-            : "fa fa-lg fa-star-o",
     name: _t("Mark as Todo"),
     onSelected: (component) => component.props.message.toggleStar(),
     sequence: 30,
@@ -101,7 +95,6 @@ registerMessageAction("toggle-star", {
 registerMessageAction("mark-as-read", {
     condition: (component) => component.props.thread?.eq(component.store.inbox),
     icon: "fa fa-check",
-    iconLarge: "fa fa-lg fa-check",
     name: _t("Mark as Read"),
     onSelected: (component) => component.props.message.setDone(),
     sequence: 40,
@@ -109,7 +102,6 @@ registerMessageAction("mark-as-read", {
 registerMessageAction("reactions", {
     condition: (component) => component.message.reactions.length,
     icon: "fa fa-smile-o",
-    iconLarge: "fa fa-lg fa-smile-o",
     name: _t("View Reactions"),
     onSelected: (component) => component.openReactionMenu(),
     sequence: 50,
@@ -117,7 +109,6 @@ registerMessageAction("reactions", {
 registerMessageAction("unfollow", {
     condition: (component) => component.props.message.canUnfollow(component.props.thread),
     icon: "fa fa-user-times",
-    iconLarge: "fa fa-lg fa-user-times",
     name: _t("Unfollow"),
     onSelected: (component) => component.props.message.unfollow(),
     sequence: 60,
@@ -125,7 +116,6 @@ registerMessageAction("unfollow", {
 registerMessageAction("edit", {
     condition: (component) => component.props.message.editable,
     icon: "fa fa-pencil",
-    iconLarge: "fa fa-lg fa-pencil",
     name: _t("Edit"),
     onSelected: (component) => {
         component.props.message.enterEditMode(component.props.thread);
@@ -136,7 +126,6 @@ registerMessageAction("edit", {
 registerMessageAction("delete", {
     condition: (component) => component.props.message.editable,
     icon: "fa fa-trash",
-    iconLarge: "fa fa-lg fa-trash",
     name: _t("Delete"),
     danger: true,
     onSelected: async (component) => {
@@ -168,7 +157,6 @@ registerMessageAction("download_files", {
         component.message.attachment_ids.length > 1 &&
         component.store.self.main_user_id?.share === false,
     icon: "fa fa-download",
-    iconLarge: "fa fa-lg fa-download",
     name: _t("Download Files"),
     onSelected: (component) =>
         download({
@@ -184,10 +172,6 @@ registerMessageAction("toggle-translation", {
     condition: (component) => component.props.message.isTranslatable(component.props.thread),
     icon: (component) =>
         `fa fa-language ${component.state.showTranslation ? "o-mail-Message-translated" : ""}`,
-    iconLarge: (component) =>
-        `fa fa-lg fa-language ${
-            component.state.showTranslation ? "o-mail-Message-translated" : ""
-        }`,
     name: (component) => (component.state.showTranslation ? _t("Revert") : _t("Translate")),
     onSelected: (component) => component.onClickToggleTranslation(),
     sequence: 100,
@@ -197,7 +181,6 @@ registerMessageAction("copy-message", {
     onSelected: (component) => component.message.copyMessageText(),
     name: _t("Copy to Clipboard"),
     icon: "fa fa-copy",
-    iconLarge: "fa fa-lg fa-copy",
     sequence: 30,
 });
 registerMessageAction("copy-link", {
@@ -207,7 +190,6 @@ registerMessageAction("copy-link", {
         component.props.thread &&
         (!component.props.thread.access_token || component.props.thread.hasReadAccess),
     icon: "fa fa-link",
-    iconLarge: "fa fa-lg fa-link",
     name: _t("Copy Link"),
     onSelected: (component) => component.message.copyLink(),
     sequence: 110,

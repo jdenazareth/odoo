@@ -16,7 +16,6 @@ registerThreadAction("pinned-messages", {
     },
     panelOuterClass: "o-discuss-PinnedMessagesPanel bg-inherit",
     icon: "fa fa-fw fa-thumb-tack",
-    iconLarge: "fa fa-fw fa-lg fa-thumb-tack",
     name: _t("Pinned Messages"),
     nameActive: _t("Hide Pinned Messages"),
     sequence: 20,
