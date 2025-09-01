@@ -6,8 +6,6 @@ import { useService } from "@web/core/utils/hooks";
 
 /** @typedef {"chat"|"invite"} MeetingPanel */
 
-const quickThreadActionIds = ["invite-people", "meeting-chat"];
-
 /**
  * @typedef {Object} Props
  * @property {import("@mail/core/common/thread_actions").UseThreadActions} threadActions
@@ -22,6 +20,7 @@ export class MeetingSideActions extends Component {
         this.store = useService("mail.store");
         useSubEnv({ inMeetingSideActions: true });
         onWillRender(() => {
+            const quickThreadActionIds = ["invite-people", "meeting-chat"];
             const { quick, other, group } = this.props.threadActions.partition;
             const partitionedActions = {
                 quick: quick.filter((action) => !quickThreadActionIds.includes(action.id)),
