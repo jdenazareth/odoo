@@ -147,6 +147,16 @@ export class ProductPage extends Component {
         this.router.navigate("product_list");
     }
 
+    scrollUpToRequired() {
+        const selection = this.state.selectedValues[this.productTemplate.id];
+        const missingAttribute = selection?.missingAttribute(
+            this.productTemplate.attribute_line_ids
+        );
+        document
+            .getElementById(missingAttribute?.attribute_id?.id)
+            ?.scrollIntoView({ behavior: "smooth" });
+    }
+
     /*
     // TODO
     get editableProductLine() {

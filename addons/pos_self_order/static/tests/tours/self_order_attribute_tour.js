@@ -3,6 +3,7 @@ import * as Utils from "@pos_self_order/../tests/tours/utils/common";
 import * as CartPage from "@pos_self_order/../tests/tours/utils/cart_page_util";
 import * as ProductPage from "@pos_self_order/../tests/tours/utils/product_page_util";
 import * as LandingPage from "@pos_self_order/../tests/tours/utils/landing_page_util";
+import { negateStep } from "@point_of_sale/../tests/generic_helpers/utils";
 
 registry.category("web_tour.tours").add("self_attribute_selector", {
     steps: () => [
@@ -111,6 +112,25 @@ registry.category("web_tour.tours").add("test_self_order_multi_check_attribute_w
             Utils.clickBtn("Add to Cart"),
             Utils.clickBtn("Checkout"),
             CartPage.checkProduct("Desk Organizer", "11.62", "1"),
+            Utils.clickBtn("Order"),
+            Utils.clickBtn("Ok"),
+            Utils.clickBtn("My Order"),
+        ].flat(),
+});
+
+registry.category("web_tour.tours").add("test_self_order_missing_attributes", {
+    steps: () =>
+        [
+            Utils.clickBtn("Order Now"),
+            ProductPage.clickProduct("Desk Organizer"),
+            Utils.checkMissingRequiredsExists(),
+            ProductPage.setupAttribute([{ name: "Fabric", value: "Leather" }], false),
+            Utils.checkMissingRequiredsExists(),
+            ProductPage.setupAttribute([{ name: "Size", value: "M" }], false),
+            negateStep(Utils.checkMissingRequiredsExists()),
+            Utils.clickBtn("Add to Cart"),
+            Utils.clickBtn("Checkout"),
+            CartPage.checkProduct("Desk Organizer", "5.87", "1"),
             Utils.clickBtn("Order"),
             Utils.clickBtn("Ok"),
             Utils.clickBtn("My Order"),
