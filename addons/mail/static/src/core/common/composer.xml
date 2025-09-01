@@ -162,6 +162,7 @@
                 'icon': 'fa fa-plus-circle',
                 'id': 'more-actions',
                 'name': moreName,
+                'tags': [],
             }]"/> 
         </div>
     </div>

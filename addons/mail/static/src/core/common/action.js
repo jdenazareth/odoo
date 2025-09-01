@@ -2,6 +2,8 @@ import { toRaw, useComponent } from "@odoo/owl";
 import { Reactive } from "@web/core/utils/reactive";
 
 export const ACTION_TAGS = Object.freeze({
+    DANGER: "DANGER",
+    SUCCESS: "SUCCESS",
     CALL_LAYOUT: "CALL_LAYOUT",
     THREAD_CALL: "THREAD_CALL",
 });
@@ -16,7 +18,6 @@ export const ACTION_TAGS = Object.freeze({
  * @property {Component} [component]
  * @property {boolean|(comp: Component) => boolean} [componentCondition=true]
  * @property {(comp: Component) => Component<Props, Env>} [componentProps]
- * @property {boolean|(comp: Component) => boolean} [danger]
  * @property {boolean|(comp: Component) => boolean} [disabledCondition]
  * @property {boolean} [dropdown]
  * @property {string|(comp: Component) => string} [dropdownMenuClass]
@@ -32,7 +33,6 @@ export const ACTION_TAGS = Object.freeze({
  * @property {boolean|(comp: Component) => boolean} [sequenceGroup]
  * @property {boolean|(comp: Component) => boolean} [sequenceQuick]
  * @property {() => void} [setup]
- * @property {boolean|(comp: Component) => boolean} [success]
  * @property {string|string[]|(comp: Component) => string|string[]} [tags]
  */
 
@@ -83,13 +83,6 @@ export class Action {
     /** Props to pass to the component of this action. */
     get componentProps() {
         return this.explicitDefinition.componentProps?.call(this, this._component, this);
-    }
-
-    /** If set, this is considered as a danger (destructive) action. */
-    get danger() {
-        return typeof this.explicitDefinition.danger === "function"
-            ? this.explicitDefinition.danger.call(this, this._component)
-            : this.explicitDefinition.danger;
     }
 
     /** Condition to disable the button of this action (but still display it). */
@@ -195,13 +188,6 @@ export class Action {
     setup() {
         const component = useComponent();
         return this.explicitDefinition.setup?.call(this, component);
-    }
-
-    /** If set, this is considered as a success (high-commitment positive) action. */
-    get success() {
-        return typeof this.explicitDefinition.success === "function"
-            ? this.explicitDefinition.success.call(this, this._component)
-            : this.explicitDefinition.success;
     }
 
     /** If set, list of tags of this action. */

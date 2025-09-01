@@ -9,7 +9,7 @@ import { Deferred } from "@web/core/utils/concurrency";
 import { useEmojiPicker } from "@web/core/emoji_picker/emoji_picker";
 import { QuickReactionMenu } from "@mail/core/common/quick_reaction_menu";
 import { isMobileOS } from "@web/core/browser/feature_detection";
-import { Action, UseActions } from "./action";
+import { Action, ACTION_TAGS, UseActions } from "./action";
 
 const { DateTime } = luxon;
 
@@ -127,7 +127,6 @@ registerMessageAction("delete", {
     condition: (component) => component.props.message.editable,
     icon: "fa fa-trash",
     name: _t("Delete"),
-    danger: true,
     onSelected: async (component) => {
         const message = toRaw(component.message);
         const def = new Deferred();
@@ -151,6 +150,7 @@ registerMessageAction("delete", {
         component.dialog = useService("dialog");
     },
     sequence: 120,
+    tags: ACTION_TAGS.DANGER,
 });
 registerMessageAction("download_files", {
     condition: (component) =>

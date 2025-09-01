@@ -24,8 +24,7 @@ registerThreadAction("call", {
     setup(component) {
         component.rtc = useService("discuss.rtc");
     },
-    success: true,
-    tags: ACTION_TAGS.THREAD_CALL,
+    tags: [ACTION_TAGS.SUCCESS, ACTION_TAGS.THREAD_CALL],
 });
 registerThreadAction("camera-call", {
     condition(component) {
@@ -46,8 +45,7 @@ registerThreadAction("camera-call", {
     setup(component) {
         component.rtc = useService("discuss.rtc");
     },
-    success: true,
-    tags: ACTION_TAGS.THREAD_CALL,
+    tags: [ACTION_TAGS.SUCCESS, ACTION_TAGS.THREAD_CALL],
 });
 registerThreadAction("call-settings", {
     actionPanelComponent: CallSettings,
@@ -74,7 +72,6 @@ registerThreadAction("disconnect", {
     condition: (component) =>
         component.rtc.selfSession?.in(component.thread?.rtc_session_ids) &&
         component.isDiscussSidebarChannelActions,
-    danger: true,
     open: (component) => component.rtc.toggleCall(component.thread),
     icon: "fa fa-fw fa-phone",
     name: _t("Disconnect"),
@@ -83,4 +80,5 @@ registerThreadAction("disconnect", {
     setup(component) {
         component.rtc = useService("discuss.rtc");
     },
+    tags: ACTION_TAGS.DANGER,
 });

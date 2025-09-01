@@ -44,7 +44,7 @@
 
 <t t-name="mail.Action.main">
     <t t-set="isComposerRoundedBtn" t-value="props.inline and !props.odooControlPanelSwitchStyle and env.inComposer"/>
-    <t t-set="isThreadRoundedBtn" t-value="(props.inline and props.odooControlPanelSwitchStyle) and (action.success or action.danger)"/>
+    <t t-set="isThreadRoundedBtn" t-value="(props.inline and props.odooControlPanelSwitchStyle) and (action.tags.includes('SUCCESS') or action.tags.includes('DANGER'))"/>
     <t t-set="btnClass" t-value="attClassObjectToString({
         [action.btnClass ?? '']: true,
         [`${action.activeClass} active`]: action.isActive,
@@ -65,8 +65,8 @@
         'py-1': props.dropdown and !ui.isSmall,
         'text-start px-2': !props.inline and !ui.isSmall,
         'active': action.isActive,
-        'btn-danger': action.danger,
-        'btn-success': action.success,
+        'btn-danger': action.tags.includes('DANGER'),
+        'btn-success': action.tags.includes('SUCCESS'),
         'o-text-white bg-700 border-0 o-simulateDarkTheme': store.shouldSimulateDarkTheme(this),
     })"/>
     <t t-set="attrs" t-value="{ 'aria-label': action.name, 'disabled': action.disabledCondition, 'name': action.id }"/>
