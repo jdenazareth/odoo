@@ -9,10 +9,11 @@ export class ForecastedDetails extends Component {
 
     setup() {
         this.orm = useService("orm");
-        this.OnHandPerProduct = {};
-
+        this.groupingRules = [];
+        this._setGroupingRules()
+        this._groupLinesByKey();
         this._prepareLines();
-        this._prepareOnHandData();
+        this._prepareData();
         this._mergeLines();
 
         this._formatFloat = (num) => {
@@ -45,35 +46,41 @@ export class ForecastedDetails extends Component {
         this.props.reloadReport();
     }
 
+    _setGroupingRules() {
+        this.OnHandLinesPerProduct = {};
+        this.groupingRules.push(
+            {
+                key: (line) => line.product.id,
+                condition: (line) => !line.document_in && !line.in_transit && line.replenishment_filled && line.document_out,
+                target: this.OnHandLinesPerProduct,
+            },
+        );
+    }
+
+    _groupLinesByKey(){
+        const lines = this.props.docs.lines;
+        for (const line of lines) {
+            for (const rule of this.groupingRules) {
+                if (rule.condition(line)) {
+                    const groupKey = rule.key(line);
+                    (rule.target[groupKey] ??= []).push(line);
+                }
+            }
+        }
+    }
+
     _prepareLines(){
         if (this.multipleProducts) {
             this.props.docs.lines.sort((a, b) => (a.product.id || 0) - (b.product.id || 0));
         }
     }
 
-    _prepareOnHandData(){
+    _prepareData(){
         let lines = this.lines;
         this.onHandCondition = lines.length && !lines.some((line) => line.document_in || line.replenishment_filled);
 
-        this.OnHandPerProduct = {};
-        for (const line of lines) {
-            if (!line.document_in && !line.in_transit && line.replenishment_filled && line.document_out) {
-                const productId = line.product.id;
-                if (!this.OnHandPerProduct[productId]) {
-                    this.OnHandPerProduct[productId] = [];
-                }
-                this.OnHandPerProduct[productId].push(line);
-            }
-        }
-
-        this.OnHandTotalQty = Object.fromEntries(
-            Object.entries(this.OnHandPerProduct).map(([id, lines]) => [
-                id,
-                lines.reduce((sum, line) => sum + line.quantity, 0),
-            ])
-        );
-        this.FreeOnHandTotalQty = Object.fromEntries(
-            Object.entries(this.OnHandPerProduct).map(([id, lines]) => [
+        this.AvailableOnHandTotalQty = Object.fromEntries(
+            Object.entries(this.OnHandLinesPerProduct).map(([id, lines]) => [
                 id,
                 lines.reduce((sum, line) => sum + (line.reservation ? 0 : line.quantity), 0),
             ])
@@ -88,8 +95,7 @@ export class ForecastedDetails extends Component {
             const index = i-j;
             const line = lines[index];
             const nextLine = lines[i + 1];
-            const OnHand = this.OnHandPerProduct[line.product.id] || [];
-            if (line.product.id != nextLine.product.id || !((line.document_in && nextLine.document_in && line.document_in.id === nextLine.document_in.id && line.document_in._name === nextLine.document_in._name) || (OnHand.includes(line) && OnHand.includes(nextLine)))) {
+            if (line.product.id != nextLine.product.id || !this._sameLineRule(line, nextLine)) {
                 j = 0;
                 continue;
             }
@@ -103,8 +109,13 @@ export class ForecastedDetails extends Component {
         }
     }
 
+    _sameLineRule(line, nextLine){
+        const OnHand = this.OnHandLinesPerProduct[line.product.id] || [];
+        return  this.sameDocumentIn(line, nextLine) || (OnHand.includes(line) && OnHand.includes(nextLine))
+    }
+
     displayReserve(line){
-        let isOnHandSplittedLine = this.OnHandPerProduct[line.product.id] && !this.isOnHand(this.line_index) && this.OnHandPerProduct[line.product.id].some(l => this.sameDocumentOut(l, line))
+        let isOnHandSplittedLine = this.OnHandLinesPerProduct[line.product.id] && !this.isOnHand(this.line_index) && this.OnHandLinesPerProduct[line.product.id].some(l => this.sameDocumentOut(l, line))
         return this.props.docs.user_can_edit_pickings && !line.in_transit && this.canReserveOperation(line) && !line.document_in && !isOnHandSplittedLine;
     }
 
@@ -117,32 +128,44 @@ export class ForecastedDetails extends Component {
         return product.virtual_available + product.qty.in - product.qty.out;
     }
 
+    sameDocumentIn(line1, line2){
+        return this._sameDocument(line1, line2, 'document_in');
+    }
+
+    sameDocumentOut(line1, line2){
+        return this._sameDocument(line1, line2, 'document_out');
+    }
+
+    _sameDocument(line1, line2, docField) {
+        return (
+            line1[docField] && line2[docField] &&
+            line1[docField].id === line2[docField].id &&
+            line1[docField]._name === line2[docField]._name
+        );
+    }
+
     sameDocumentOut(line1, line2){
         return line1.document_out && line2.document_out && line1.document_out.id == line2.document_out.id && line1.document_out._name == line2.document_out._name;
     }
 
     isOnHand(line_index){
         const line = this.lines[line_index];
-        return this.OnHandPerProduct[line.product.id] && this.OnHandPerProduct[line.product.id].hasOwnProperty(line_index)
-    }
-
-    get lines() {
-        return this.props.docs.lines;
+        return this.OnHandLinesPerProduct[line.product.id] && this.OnHandLinesPerProduct[line.product.id].hasOwnProperty(line_index)
     }
 
     get freeStockLabel() {
         return _t('Free Stock');
     }
 
+    get lines() {
+        return this.props.docs.lines;
+    }
+
     get multipleProducts() {
         return this.props.docs.multiple_product;
     }
 
-    classForLine(line) {
-        const greyBackground = !line.document_in && !line.reservation &&
-            (!line.in_transit && line.replenishment_filled && !line.document_out && !line.removal_date)
-            ||
-            (line.in_transit && !line.move_out);
-        return greyBackground ? 'bg-200' : '';
+    get productIds(){
+        return Object.keys(this.props.docs.product).map(Number);
     }
 }
