@@ -100,7 +100,7 @@ class PublicPageController(http.Controller):
         if guest and not guest_already_known:
             store.add_global_values(shouldDisplayWelcomeViewInitially=True)
             channel = channel.with_context(guest=guest)
-        return self._response_discuss_public_template(store, channel)
+        return self._response_discuss_public_template(store, channel.sudo())
 
     def _response_discuss_public_template(self, store: Store, channel):
         store.add_global_values(
