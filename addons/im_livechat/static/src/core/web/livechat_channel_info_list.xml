@@ -8,7 +8,7 @@
             <div t-if="!props.thread.livechat_end_dt" class="o-livechat-LivechatChannelInfoList d-flex flex-column bg-inherit gap-1">
                 <h6 class="pt-3 mb-1">Status</h6>
                 <t t-call="im_livechat.LivechatStatusSelection">
-                    <t t-set="livechatThread" t-value="props.thread"/>
+                    <t t-set="templateParams" t-value="{ livechatThread: props.thread }"/>
                 </t>
             </div>
             <div t-if="props.thread.livechat_end_dt" class="o-livechat-LivechatChannelInfoList d-flex flex-column bg-inherit gap-1">

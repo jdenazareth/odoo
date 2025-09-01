@@ -311,7 +311,7 @@ export class Message extends Component {
 
     /** Max amount of quick actions, including "..." */
     get quickActionCount() {
-        return this.env.inChatWindow ? 2 : 4;
+        return this.env.inChatWindow || this.env.inMeetingChat ? 2 : 4;
     }
 
     get showSubtypeDescription() {

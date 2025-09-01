@@ -15,7 +15,7 @@
                     'o-extended': extended,
                     'o-isUiSmall': ui.isSmall,
                     'ps-2 pe-4 pb-2': normal and !env.inDiscussApp and !env.inMeetingView,
-                    'ps-0 pe-4 pb-2': normal and env.inMeetingView,
+                    'ps-0 pe-3 pb-2': normal and env.inMeetingView,
                     'o-hasSelfAvatar': showComposerAvatar,
                     'o-focused': props.composer.isFocused,
                     'o-editing': props.composer.message,
