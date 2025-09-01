@@ -1,6 +1,11 @@
 import { toRaw, useComponent } from "@odoo/owl";
 import { Reactive } from "@web/core/utils/reactive";
 
+export const ACTION_TAGS = Object.freeze({
+    CALL_LAYOUT: "CALL_LAYOUT",
+    THREAD_CALL: "THREAD_CALL",
+});
+
 /** @typedef {import("@odoo/owl").Component} Component */
 
 /**
@@ -28,6 +33,7 @@ import { Reactive } from "@web/core/utils/reactive";
  * @property {boolean|(comp: Component) => boolean} [sequenceQuick]
  * @property {() => void} [setup]
  * @property {boolean|(comp: Component) => boolean} [success]
+ * @property {string|string[]|(comp: Component) => string|string[]} [tags]
  */
 
 export class Action {
@@ -196,6 +202,19 @@ export class Action {
         return typeof this.explicitDefinition.success === "function"
             ? this.explicitDefinition.success.call(this, this._component)
             : this.explicitDefinition.success;
+    }
+
+    /** If set, list of tags of this action. */
+    get tags() {
+        const res =
+            typeof this.explicitDefinition.tags === "function"
+                ? this.explicitDefinition.tags.call(this, this._component)
+                : this.explicitDefinition.tags;
+        return Array.isArray(res) ? res : [res];
+    }
+
+    get tagClassNames() {
+        return this.tags.map((tag) => `o-tag-${tag}`).join(" ");
     }
 }
 

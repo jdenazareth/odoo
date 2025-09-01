@@ -19,8 +19,9 @@ import { isMobileOS } from "@web/core/browser/feature_detection";
 import { useHotkey } from "@web/core/hotkeys/hotkey_hook";
 import { useService } from "@web/core/utils/hooks";
 import { isEventHandled, markEventHandled } from "@web/core/utils/misc";
-import { layoutCallActionIds, useCallActions } from "./call_actions";
+import { useCallActions } from "./call_actions";
 import { ActionList } from "@mail/core/common/action_list";
+import { ACTION_TAGS } from "@mail/core/common/action";
 
 /**
  * @typedef CardData
@@ -87,7 +88,9 @@ export class Call extends Component {
         if (!this.isActiveCall) {
             return [];
         }
-        return this.callActions.actions.filter((action) => layoutCallActionIds.includes(action.id));
+        return this.callActions.actions.filter((action) =>
+            action.tags.includes(ACTION_TAGS.CALL_LAYOUT)
+        );
     }
 
     get isFullSize() {

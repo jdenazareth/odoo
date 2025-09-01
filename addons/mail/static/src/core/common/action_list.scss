@@ -44,7 +44,7 @@
             }
         }
 
-        &.o-dropdown-item.btn-success, .o-mail-ChatWindow &.btn-success {
+        &.o-tag-THREAD_CALL {
             i {
                 opacity: 100%;
                 background: var(--btn-bg);
@@ -66,10 +66,10 @@
                 }
             }
         }
-        &.o-dropdown-item.btn-success i {
+        &.o-tag-THREAD_CALL.o-dropdown-item i {
             font-size: 0.7em !important;
         }
-        .o-mail-ChatWindow &.btn-success i {
+        .o-mail-ChatWindow &.o-tag-THREAD_CALL i {
             font-size: 0.9em !important;
         }
         &.o-dropdown-item.btn-danger {

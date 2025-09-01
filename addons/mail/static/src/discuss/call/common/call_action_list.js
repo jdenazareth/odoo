@@ -3,12 +3,13 @@ import { Component, onWillRender, useRef } from "@odoo/owl";
 import { isMobileOS } from "@web/core/browser/feature_detection";
 import { _t } from "@web/core/l10n/translation";
 import { useService } from "@web/core/utils/hooks";
-import { layoutCallActionIds, useCallActions } from "@mail/discuss/call/common/call_actions";
+import { useCallActions } from "@mail/discuss/call/common/call_actions";
 import { usePopover } from "@web/core/popover/popover_hook";
 import { Tooltip } from "@web/core/tooltip/tooltip";
 import { CALL_PROMOTE_FULLSCREEN } from "@mail/discuss/call/common/thread_model_patch";
 import { ActionList } from "@mail/core/common/action_list";
 import { attClassObjectToString } from "@mail/utils/common/format";
+import { ACTION_TAGS } from "@mail/core/common/action";
 
 export class CallActionList extends Component {
     static components = { ActionList };
@@ -28,7 +29,7 @@ export class CallActionList extends Component {
         });
         onWillRender(() => {
             const actions = this.callActions.actions.filter(
-                (action) => !layoutCallActionIds.includes(action.id)
+                (action) => !action.tags.includes(ACTION_TAGS.CALL_LAYOUT)
             );
             this.quickActions = actions.slice(0, 4);
             const moreActions = actions.slice(4);

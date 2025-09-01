@@ -1,12 +1,10 @@
-import { Action, UseActions } from "@mail/core/common/action";
+import { Action, ACTION_TAGS, UseActions } from "@mail/core/common/action";
 import { useComponent, useState } from "@odoo/owl";
 import { isBrowserSafari, isMobileOS } from "@web/core/browser/feature_detection";
 import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
 
 export const callActionsRegistry = registry.category("discuss.call/actions");
-
-export const layoutCallActionIds = ["picture-in-picture", "fullscreen"];
 
 /** @typedef {import("@mail/core/common/action").ActionDefinition} ActionDefinition */
 
@@ -164,6 +162,7 @@ registerCallAction("fullscreen", {
         }
     },
     sequence: 80,
+    tags: ACTION_TAGS.CALL_LAYOUT,
 });
 registerCallAction("picture-in-picture", {
     condition: (component) =>
@@ -187,6 +186,7 @@ registerCallAction("picture-in-picture", {
         }
     },
     sequence: 70,
+    tags: ACTION_TAGS.CALL_LAYOUT,
 });
 
 export class CallAction extends Action {

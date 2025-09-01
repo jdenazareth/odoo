@@ -1,3 +1,4 @@
+import { ACTION_TAGS } from "@mail/core/common/action";
 import { registerThreadAction } from "@mail/core/common/thread_actions";
 import { CallSettings } from "@mail/discuss/call/common/call_settings";
 
@@ -24,6 +25,7 @@ registerThreadAction("call", {
         component.rtc = useService("discuss.rtc");
     },
     success: true,
+    tags: ACTION_TAGS.THREAD_CALL,
 });
 registerThreadAction("camera-call", {
     condition(component) {
@@ -45,6 +47,7 @@ registerThreadAction("camera-call", {
         component.rtc = useService("discuss.rtc");
     },
     success: true,
+    tags: ACTION_TAGS.THREAD_CALL,
 });
 registerThreadAction("call-settings", {
     actionPanelComponent: CallSettings,
