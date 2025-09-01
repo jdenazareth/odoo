@@ -194,14 +194,19 @@ export class Navigator {
         const elements = this._options.getItems();
         this.items = [];
 
+        let didUpdate = elements.length !== oldItems.size;
         for (let index = 0; index < elements.length; index++) {
             const element = elements[index];
 
             let item = oldItems.get(element);
             if (item) {
-                item.index = index;
+                if (item.index !== index) {
+                    item.index = index;
+                    didUpdate = true;
+                }
                 oldItems.delete(element);
             } else {
+                didUpdate = true;
                 item = new NavigationItem({
                     index,
                     el: element,
@@ -216,24 +221,32 @@ export class Navigator {
             item._removeListeners();
         }
 
-        const activeItemIndex =
-            oldActiveItem && oldActiveItem.el.isConnected
-                ? this.items.findIndex((item) => item.el === oldActiveItem.el)
-                : -1;
-        if (activeItemIndex > -1) {
-            this._updateActiveItemIndex(activeItemIndex);
-        } else if (this.activeItemIndex >= 0) {
-            const closest = Math.min(this.activeItemIndex, elements.length - 1);
-            this._updateActiveItemIndex(closest);
-        } else {
-            this._updateActiveItemIndex(-1);
-        }
+        if (didUpdate) {
+            const activeItemIndex =
+                oldActiveItem && oldActiveItem.el.isConnected
+                    ? this.items.findIndex((item) => item.el === oldActiveItem.el)
+                    : -1;
+            if (activeItemIndex > -1) {
+                this._updateActiveItemIndex(activeItemIndex);
+            } else if (this.activeItemIndex >= 0) {
+                const closest = Math.min(this.activeItemIndex, elements.length - 1);
+                this._updateActiveItemIndex(closest);
+            } else {
+                this._updateActiveItemIndex(-1);
+            }
 
+<<<<<<< 8b194fe0c01fece75ece18588d0fc42d234f1cd8
         this._options.onUpdated?.(this);
 
         if (this._options.shouldFocusFirstItem) {
             this.items[0]?.setActive();
         }
+||||||| 8c9fa570b0885838df156c8c521d16245c427268
+        this._options.onUpdated?.(this);
+=======
+            this._options.onUpdated?.(this);
+        }
+>>>>>>> e934e83a923c64b5827a2672bc4d80aeaee59dfd
     }
 
     /**
