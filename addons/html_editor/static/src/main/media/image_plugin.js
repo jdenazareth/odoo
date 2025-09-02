@@ -265,23 +265,28 @@ export class ImagePlugin extends Plugin {
         return targetedImg.style.width || `${targetedImg.naturalWidth}px`;
     }
 
+    /**
+     * @returns {string} icon class name
+     */
     get imageAlignmentIcon() {
         const targetedImg = this.getTargetedImage();
         if (!targetedImg) {
             return "oi-text-inline";
         }
-        const elClasses = targetedImg.classList;
-        const match = IMAGE_ALIGNMENT.find((item) => {
-            if (!item.value) {
-                return false;
-            }
-            const requiredClasses = item.value.split(" ");
-            return requiredClasses.every((cls) => elClasses.contains(cls));
-        });
-
-        return match ? match.name : "oi-text-inline";
+        return (
+            IMAGE_ALIGNMENT.find((item) => {
+                if (!item.value) {
+                    return targetedImg.classList.length === 0;
+                }
+                const requiredClasses = item.value.split(" ");
+                return requiredClasses.every((cls) => targetedImg.classList.contains(cls));
+            })?.name || "oi-text-inline"
+        );
     }
 
+    /**
+     * @param {string} alignment classes separated by space (e.g. "me-auto float-start")
+     */
     setImageAlignment(alignment) {
         const targetedImg = this.getTargetedImage();
         if (!targetedImg) {
@@ -289,9 +294,7 @@ export class ImagePlugin extends Plugin {
         }
         targetedImg.classList.remove("me-auto", "float-start", "d-block");
         if (alignment) {
-            alignment.split(" ").forEach((cls) => {
-                targetedImg.classList.add(cls);
-            });
+            alignment.split(" ").forEach((cls) => targetedImg.classList.add(cls));
         }
         this.imageAlignment.displayIcon = IMAGE_ALIGNMENT.find(
             (item) => item.value === alignment

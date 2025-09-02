@@ -126,9 +126,7 @@ export class OverlayButtonsPlugin extends Plugin {
     }
 
     shouldShowToolbar() {
-        if (this.toolbarTimeout) {
-            clearTimeout(this.toolbarTimeout);
-        }
+        clearTimeout(this.toolbarTimeout);
         this.toolbarTimeout = setTimeout(() => {
             if (this.dependencies.toolbar.getIsToolbarOpen()) {
                 this.hideOverlayButtonsUi();

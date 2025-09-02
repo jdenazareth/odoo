@@ -24,16 +24,16 @@
         <ImageTransformOption t-if="!state.isImageAnimated" />
     </BuilderRow>
     <ImageFilterOption />
-    <t t-if="state.showSize">
-        <BuilderRow label.translate="Size">
-            <BuilderSelect>
-                <BuilderSelectItem styleAction="'width'" styleActionValue="''" title.translate="Resize Default">Default</BuilderSelectItem>
-                <BuilderSelectItem styleAction="'width'" styleActionValue="'25%'" title.translate="Resize Quarter">25%</BuilderSelectItem>
-                <BuilderSelectItem styleAction="'width'" styleActionValue="'50%'" title.translate="Resize Half">50%</BuilderSelectItem>
-                <BuilderSelectItem styleAction="'width'" styleActionValue="'100%'" title.translate="Resize Full">100%</BuilderSelectItem>
-            </BuilderSelect>
-        </BuilderRow>
-    </t>
+    <BuilderRow t-if="state.showSize" label.translate="Size">
+        <BuilderSelect>
+            <BuilderSelectItem styleAction="'width'" styleActionValue="''" title.translate="Resize Default">Default</BuilderSelectItem>
+            <BuilderSelectItem styleAction="'width'" styleActionValue="'100%'" title.translate="Resize Full">100%</BuilderSelectItem>
+            <BuilderSelectItem styleAction="'width'" styleActionValue="'75%'" title.translate="Resize 75%">75%</BuilderSelectItem>
+            <BuilderSelectItem styleAction="'width'" styleActionValue="'50%'" title.translate="Resize Half">50%</BuilderSelectItem>
+            <BuilderSelectItem styleAction="'width'" styleActionValue="'25%'" title.translate="Resize Quarter">25%</BuilderSelectItem>
+            <BuilderSelectItem styleAction="'width'" styleActionValue="'10%'" title.translate="Resize 10%">10%</BuilderSelectItem>
+        </BuilderSelect>
+    </BuilderRow>
     <ImageFormatOption />
 </t>
 

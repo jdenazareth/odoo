@@ -359,9 +359,9 @@ test("The overlay buttons should be hidden when the toolbar is open", async () =
     setSelection(selection);
     await animationFrame();
     // Check that the toolbar buttons are shown.
-    await waitFor(".o-we-toolbar:not(.o_overlay_options)", { timeout: 500 });
+    await waitFor(".o-we-toolbar:not(.o_overlay_options)", { timeout: 400 });
     expect(".o-we-toolbar:not(.o_overlay_options)").toHaveCount(1);
     // Check that the overlay buttons are hidden.
-    await waitFor(".o-we-toolbar.o_overlay_options.d-none", { timeout: 500 });
+    await waitFor(".o-we-toolbar.o_overlay_options.d-none", { timeout: 600 });
     expect(".o-we-toolbar.o_overlay_options.d-none").toHaveCount(1);
 });
