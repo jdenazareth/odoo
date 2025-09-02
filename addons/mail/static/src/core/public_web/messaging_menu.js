@@ -134,7 +134,7 @@ export class MessagingMenu extends Component {
         return [
             {
                 counter: this.store.discuss.chats.threadsWithCounter.length,
-                icon: "oi oi-users",
+                icon: "oi oi-user",
                 id: "chat",
                 label: _t("Chats"),
                 sequence: 20,
