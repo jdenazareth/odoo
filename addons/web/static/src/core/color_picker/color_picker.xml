@@ -65,7 +65,7 @@
             </div>
         </t>
         <t t-if="state.activeTab==='solid'">
-            <div class="d-flex flex-column align-items-center p-1"
+            <div class="d-flex flex-column align-items-center p-2"
                 t-on-click="onColorApply"
                 t-on-mouseover="onColorHover"
                 t-on-mouseout="onColorHoverOut"
@@ -90,7 +90,7 @@
             </div>
         </t>
         <t t-if="state.activeTab==='custom'">
-            <div class="d-flex flex-column align-items-start p-1" t-on-keydown="colorPickerNavigation">
+            <div class="d-flex flex-column align-items-start p-2 pb-0" t-on-keydown="colorPickerNavigation">
                 <div class="o_colorpicker_section" t-on-click="onColorApply" t-on-mouseover="onColorHover" t-on-mouseout="onColorHoverOut" t-on-focusin="onColorFocusin" t-on-focusout="onColorHoverOut">
                     <t t-foreach="this.usedCustomColors" t-as="color" t-key="color_index">
                         <button t-if="color !== this.state.currentCustomColor?.toLowerCase()" class="o_color_button btn p-0" t-att-data-color="color" t-attf-style="background-color: {{color}}"/>
