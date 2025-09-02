@@ -65,7 +65,7 @@
                                 </t>
                                 <t t-elif="line.replenishment_filled">
                                     <t name="onHand_cell" t-if="line.document_out">
-                                        Stock On Hand: <t t-out="_formatFloat(props.docs.product[line.product.id].quantity_on_hand)"/> <t t-out="line.uom_id.display_name"/>
+                                        Stock To Reserve: <t t-out="_formatFloat(OnHandTotalQty[line.product.id])"/> <t t-out="line.uom_id.display_name"/>
                                     </t>
                                     <t name="freeStock_cell" t-else="" t-out="freeStockLabel"/>
                                 </t>

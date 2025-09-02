@@ -2,8 +2,10 @@
 <templates xml:space="preserve">
 
     <t t-name="product_expiry.ForecastedDetails" t-inherit="stock.ForecastedDetails" t-inherit-mode="extension">
-        <xpath expr="//t[@name='onHand_cell']" position="attributes">
-            <attribute name="t-if" add="or line?.removal_date == -1" separator=" "/>
+        <xpath expr="//t[@name='freeStock_cell']" position="before">
+            <t name="expiredStock_cell" t-elif="line?.removal_date === -1">
+                <span class='text-warning'>Expired Stock</span>
+            </t>
         </xpath>
         <xpath expr="//td[@name='quantity_cell']" position="attributes">
             <attribute name="t-attf-class">#{line?.removal_date == -1 and 'text-warning'}</attribute>

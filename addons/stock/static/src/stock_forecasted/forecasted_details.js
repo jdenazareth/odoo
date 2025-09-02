@@ -47,14 +47,34 @@ export class ForecastedDetails extends Component {
     }
 
     _setGroupingRules() {
-        this.OnHandLinesPerProduct = {};
+        this.LinesPerProduct = [];
+        this.OnHandLinesPerProduct = [];
+        this.FreeStockLinesPerProduct = [];
         this.groupingRules.push(
             {
                 key: (line) => line.product.id,
-                condition: (line) => !line.document_in && !line.in_transit && line.replenishment_filled && line.document_out,
+                condition: () => true,
+                target: this.LinesPerProduct,
+            },
+            {
+                key: (line) => line.product.id,
+                condition: this._onHandCondition.bind(this),
                 target: this.OnHandLinesPerProduct,
             },
+            {
+                key: (line) => line.product.id,
+                condition: (line) => this._freeStockCondition(line) && line?.removal_date !== -1,
+                target: this.FreeStockLinesPerProduct,
+            },
         );
+    }
+
+    _onHandCondition(line){
+        return !line.document_in && !line.in_transit && line.replenishment_filled && line.document_out;
+    }
+
+    _freeStockCondition(line){
+        return !line.document_in && !line.in_transit && line.replenishment_filled && !line.document_out;
     }
 
     _groupLinesByKey(){
@@ -79,12 +99,28 @@ export class ForecastedDetails extends Component {
         let lines = this.lines;
         this.onHandCondition = lines.length && !lines.some((line) => line.document_in || line.replenishment_filled);
 
+        this.OnHandTotalQty = Object.fromEntries(
+            Object.entries(this.OnHandLinesPerProduct).map(([id, lines]) => [
+                id,
+                lines.reduce((sum, line) => sum + line.quantity, 0),
+            ])
+        );
         this.AvailableOnHandTotalQty = Object.fromEntries(
             Object.entries(this.OnHandLinesPerProduct).map(([id, lines]) => [
                 id,
                 lines.reduce((sum, line) => sum + (line.reservation ? 0 : line.quantity), 0),
             ])
         );
+        for (const productId of this.productIds){
+            if (!(productId in this.FreeStockLinesPerProduct) || !(productId in this.LinesPerProduct)){
+                continue;
+            }
+            const lines = this.FreeStockLinesPerProduct[productId]
+            if (this.LinesPerProduct[productId].length > 1 && lines.length == 1 && lines[0]?.quantity === 0 ){
+                const removeIndex = this.lines.indexOf(lines[0]);
+                this.lines.splice(removeIndex,1);
+            }
+        }
     }
 
     _mergeLines(){
@@ -144,13 +180,9 @@ export class ForecastedDetails extends Component {
         );
     }
 
-    sameDocumentOut(line1, line2){
-        return line1.document_out && line2.document_out && line1.document_out.id == line2.document_out.id && line1.document_out._name == line2.document_out._name;
-    }
-
     isOnHand(line_index){
         const line = this.lines[line_index];
-        return this.OnHandLinesPerProduct[line.product.id] && this.OnHandLinesPerProduct[line.product.id].hasOwnProperty(line_index)
+        return this.OnHandLinesPerProduct[line.product.id] && this.OnHandLinesPerProduct[line.product.id].includes(this.lines[line_index]);
     }
 
     get freeStockLabel() {

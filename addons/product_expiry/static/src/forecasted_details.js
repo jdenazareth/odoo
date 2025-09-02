@@ -2,16 +2,8 @@ import { patch } from "@web/core/utils/patch";
 import { ForecastedDetails } from "@stock/stock_forecasted/forecasted_details";
 
 patch(ForecastedDetails.prototype, {
-    _setGroupingRules() {
-        super._setGroupingRules();
-        this.FreeStockLinesPerProduct = [];
-        this.groupingRules.push(
-            {
-                key: (line) => line.product.id,
-                condition: (line) => !line.document_in && !line.in_transit && line.replenishment_filled && !line.document_out && line?.removal_date != -1,
-                target: this.FreeStockLinesPerProduct,
-            },
-        );
+    _freeStockCondition(line){
+        return super._freeStockCondition(line) && line?.removal_date != -1;
     },
     _prepareLines() {
         if (this.props.docs.use_expiration_date) {
@@ -33,17 +25,16 @@ patch(ForecastedDetails.prototype, {
             if (noRemovalDateLine && withRemovalDateLines.length) {
                 const sumQty = withRemovalDateLines.reduce((sum, line) => sum + (line.quantity || 0), 0);
                 noRemovalDateLine.quantity = noRemovalDateLine.quantity - sumQty;
-                if (noRemovalDateLine.quantity === 0){
-                    const removeIndex = this.lines.indexOf(noRemovalDateLine);
-                    this.lines.splice(removeIndex,1);
-                }
+            }
+            if (noRemovalDateLine && noRemovalDateLine?.quantity === 0 && withRemovalDateLines?.length){
+                const removeIndex = this.lines.indexOf(noRemovalDateLine);
+                this.lines.splice(removeIndex,1);
             }
         }
     },
     _sameLineRule(line, nextLine){
         const res = super._sameLineRule(line, nextLine);
         const FreeStock = this.FreeStockLinesPerProduct[line.product.id] || [];
-        const OnHand = this.OnHandLinesPerProduct[line.product.id] || [];
-        return res || (FreeStock.includes(line) && FreeStock.includes(nextLine)) || (line?.removal_date == -1 && OnHand.includes(nextLine));
+        return res || (FreeStock.includes(line) && FreeStock.includes(nextLine));
     }
 });
