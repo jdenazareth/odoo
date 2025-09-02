@@ -136,7 +136,7 @@ Help your customers with this chat, and analyse their feedback.
             'web/static/src/scss/ui.scss',
             ('include', 'web.fonts_fontawesome'),
             'web/static/src/scss/animation.scss',
-            'web/static/lib/odoo_ui_icons/style.css',
+            ('include', 'web.fonts_odoo_ui_icons'),
             'web/static/src/webclient/webclient.scss',
             ('include', 'web._assets_core'),
             'web/static/src/views/fields/formatters.js',

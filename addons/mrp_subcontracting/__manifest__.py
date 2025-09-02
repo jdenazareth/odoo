@@ -48,7 +48,7 @@
             'web/static/lib/bootstrap/scss/_maps.scss',
 
             ('include', 'web.fonts_fontawesome'),
-            'web/static/lib/odoo_ui_icons/*',
+            ('include', 'web.fonts_odoo_ui_icons'),
             'web/static/src/webclient/navbar/navbar.scss',
             'web/static/src/scss/animation.scss',
             'web/static/src/core/color_picker/color_picker.scss',

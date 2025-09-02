@@ -58,7 +58,7 @@ This module provides the core of the Odoo Web Client.
             ('include', 'web._assets_core'),
 
             ('include', 'web.fonts_fontawesome'),
-            'web/static/lib/odoo_ui_icons/*',
+            ('include', 'web.fonts_odoo_ui_icons'),
             'web/static/src/webclient/navbar/navbar.scss',
             'web/static/src/scss/animation.scss',
             'web/static/src/scss/fontawesome_overridden.scss',
@@ -177,7 +177,7 @@ This module provides the core of the Odoo Web Client.
             ('include', 'web._assets_bootstrap_frontend'),
 
             ('include', 'web.fonts_fontawesome'),
-            'web/static/lib/odoo_ui_icons/*',
+            ('include', 'web.fonts_odoo_ui_icons'),
             'web/static/src/webclient/navbar/navbar.scss',
             'web/static/src/scss/animation.scss',
             'web/static/src/scss/base_frontend.scss',
@@ -302,7 +302,7 @@ This module provides the core of the Odoo Web Client.
             'base/static/src/css/description.css',
             ('include', 'web.fonts_fontawesome'),
             'web/static/src/scss/fontawesome_overridden.scss',
-            'web/static/lib/odoo_ui_icons/*',
+            ('include', 'web.fonts_odoo_ui_icons'),
             'web/static/fonts/fonts.scss',
 
             'web/static/src/webclient/actions/reports/bootstrap_review_report.scss',
@@ -543,6 +543,11 @@ This module provides the core of the Odoo Web Client.
             '/web/static/src/libs/fontawesome/fonts/fontawesome-webfont.woff2',
             '/web/static/src/libs/fontawesome/fonts/fontawesome-webfont.woff',
             '/web/static/src/libs/fontawesome/css/font-awesome.css',
+        ],
+        'web.fonts_odoo_ui_icons': [
+            '/web/static/lib/odoo_ui_icons/fonts/odoo_ui_icons.woff2',
+            '/web/static/lib/odoo_ui_icons/fonts/odoo_ui_icons.woff',
+            '/web/static/lib/odoo_ui_icons/style.css',
         ],
     },
     'bootstrap': True,  # load translations for login screen,

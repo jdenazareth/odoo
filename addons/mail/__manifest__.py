@@ -211,7 +211,7 @@ For more specific needs, you may also assign custom-defined actions
         ],
         'mail.assets_public': [
             'web/static/lib/jquery/jquery.js',
-            'web/static/lib/odoo_ui_icons/style.css',
+            ('include', 'web.fonts_odoo_ui_icons'),
             ('include', 'web._assets_helpers'),
             ('include', 'web._assets_backend_helpers'),
             'web/static/src/scss/pre_variables.scss',

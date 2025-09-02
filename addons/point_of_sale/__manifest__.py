@@ -123,7 +123,7 @@
             ("remove", "web/static/src/core/debug/**/*"),
             ('include', 'web.fonts_fontawesome'),
             "web/static/src/views/fields/formatters.js",
-            "web/static/lib/odoo_ui_icons/*",
+            ('include', 'web.fonts_odoo_ui_icons'),
             "point_of_sale/static/src/utils.js",
             'bus/static/src/services/bus_service.js',
             'bus/static/src/services/worker_service.js',
