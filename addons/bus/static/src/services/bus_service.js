@@ -27,20 +27,12 @@ export const BACK_ONLINE_RECONNECT_DELAY = 5000;
  *  @emits BUS:WORKER_STATE_UPDATED
  */
 export const busService = {
-    dependencies: [
-        "bus.parameters",
-        "localization",
-        "multi_tab",
-        "legacy_multi_tab",
-        "notification",
-        "worker_service",
-    ],
+    dependencies: ["bus.parameters", "localization", "multi_tab", "notification", "worker_service"],
 
     start(
         env,
         {
             multi_tab: multiTab,
-            legacy_multi_tab: legacyMultiTab,
             notification,
             "bus.parameters": params,
             worker_service: workerService,
@@ -85,7 +77,7 @@ export const busService = {
                 case "BUS:NOTIFICATION": {
                     const notifications = data.map(({ id, message }) => ({ id, ...message }));
                     state.lastNotificationId = notifications.at(-1).id;
-                    legacyMultiTab.setSharedValue("last_notification_id", state.lastNotificationId);
+                    localStorage.setItem("bus.last_notification_id", state.lastNotificationId);
                     for (const { id, type, payload } of notifications) {
                         notificationBus.trigger(type, { id, payload });
                         busService._onMessage(env, id, type, payload);
@@ -152,7 +144,7 @@ export const busService = {
                 }`,
                 db: session.db,
                 debug: odoo.debug,
-                lastNotificationId: legacyMultiTab.getSharedValue("last_notification_id", 0),
+                lastNotificationId: state.lastNotificationId,
                 uid,
                 startTs: startedAt.valueOf(),
             });
@@ -261,7 +253,7 @@ export const busService = {
             startedAt,
             workerState: null,
             /** The id of the last notification received by this tab. */
-            lastNotificationId: null,
+            lastNotificationId: JSON.parse(localStorage.getItem("last_notification_id") ?? "0"),
         });
         return state;
     },
