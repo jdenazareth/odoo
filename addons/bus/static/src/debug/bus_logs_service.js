@@ -1,25 +1,26 @@
 import { reactive } from "@odoo/owl";
 
+import { browser } from "@web/core/browser/browser";
 import { registry } from "@web/core/registry";
 
 export const busLogsService = {
-    dependencies: ["bus_service", "legacy_multi_tab"],
+    dependencies: ["bus_service"],
     /**
      * @param {import("@web/env").OdooEnv}
      * @param {Partial<import("services").Services>} services
      */
-    start(env, { bus_service, legacy_multi_tab }) {
+    start(env, { bus_service }) {
         const state = reactive({
-            enabled: legacy_multi_tab.getSharedValue("bus_log_menu.enabled", false),
+            enabled: JSON.parse(localStorage.getItem("bus_log_menu.enabled")),
             toggleLogging() {
                 state.enabled = !state.enabled;
                 bus_service.setLoggingEnabled(state.enabled);
-                legacy_multi_tab.setSharedValue("bus_log_menu.enabled", state.enabled);
+                localStorage.setItem("bus_log_menu.enabled", state.enabled);
             },
         });
-        legacy_multi_tab.bus.addEventListener("shared_value_updated", ({ detail }) => {
-            if (detail.key === "bus_log_menu.enabled") {
-                state.enabled = JSON.parse(detail.newValue);
+        browser.addEventListener("storage", ({ key, newValue }) => {
+            if (key === "bus_log_menu.enabled") {
+                state.enabled = JSON.parse(newValue);
             }
         });
         bus_service.setLoggingEnabled(state.enabled);
