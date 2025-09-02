@@ -84,6 +84,10 @@ export class Call extends Component {
         useSubEnv({ inDiscussCallView: true });
     }
 
+    get thread() {
+        return this.props.thread ?? this.rtc.channel;
+    }
+
     get layoutActions() {
         if (!this.isActiveCall) {
             return [];

@@ -4,6 +4,7 @@ import { Reactive } from "@web/core/utils/reactive";
 export const ACTION_TAGS = Object.freeze({
     DANGER: "DANGER",
     SUCCESS: "SUCCESS",
+    CALL_JOIN_LEAVE: "CALL_JOIN_LEAVE",
     CALL_LAYOUT: "CALL_LAYOUT",
     THREAD_CALL: "THREAD_CALL",
 });
@@ -26,6 +27,7 @@ export const ACTION_TAGS = Object.freeze({
  * @property {Object|(comp: Component) => Object} [dropdownTemplateParams]
  * @property {string|(comp: Component) => string} [hotkey]
  * @property {string|(comp: Component) => string} [icon]
+ * @property {boolean|(comp: Component) => boolean} [inlineName=false]
  * @property {boolean|(comp: Component) => boolean} [isActive]
  * @property {string|(comp: Component) => string} [name]
  * @property {(component: Component, ev: Event) => void} [onSelected]
@@ -146,6 +148,15 @@ export class Action {
             : this.explicitDefinition.icon;
     }
 
+    /** If set, when action is used in inline, shows action name in addition to icon. */
+    get inlineName() {
+        return (
+            (typeof this.explicitDefinition.inlineName === "function"
+                ? this.explicitDefinition.inlineName.call(this, this._component)
+                : this.explicitDefinition.inlineName) ?? false
+        );
+    }
+
     /** States whether this action is currently active. */
     get isActive() {
         return typeof this.explicitDefinition.isActive === "function"
@@ -222,12 +233,12 @@ export class UseActions extends Reactive {
      */
     /** @typedef {ActionDefinition & MoreActionSpecificDefinition} MoreActionDefinition */
     /** @param {MoreActionDefinition} [data] */
-    more(data = {}) {
-        let moreAction = this.moreActions.get(data.id);
+    more(data = {}, id) {
+        let moreAction = this.moreActions.get(id);
         if (moreAction) {
             moreAction.explicitDefinition.actions = data.actions;
         } else {
-            moreAction = new this.ActionClass(this.component, `more-action:${data.id}`, {
+            moreAction = new this.ActionClass(this.component, `more-action:${id}`, {
                 ...data,
                 dropdown: 1,
                 icon: data?.icon ?? "oi oi-ellipsis-v",

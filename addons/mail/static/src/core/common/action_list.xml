@@ -7,8 +7,7 @@
             [props.groupClass]: true,
             'flex-column w-100 bg-transparent': !props.inline,
             'o-inline': props.inline,
-            'o-rounded-bubble': props.inline and !props.odooControlPanelSwitchStyle,
-            'bg-800': env.inDiscussCallView and store.isOdooWhiteTheme,
+            'o-rounded-bubble': props.inline and !hasBtnBg,
         }"/>
         <t t-foreach="groups" t-as="group" t-key="group_index">
             <span t-if="group.length" class="o-mail-ActionList-group btn-group" t-att-class="groupAttClass">
@@ -20,7 +19,7 @@
 </t>
 
 <t t-name="mail.ActionList.groupSeparator">
-    <span t-if="props.inline" class="text-muted align-self-stretch" t-att-class="{ 'ms-2 me-1': env.inDiscussApp }"/>
+    <span t-if="props.inline" class="text-muted align-self-stretch ms-2 me-1"/>
     <hr t-else="" class="mx-2 my-1 o-rounded-bubble"/>
 </t>
 
@@ -43,8 +42,8 @@
 </t>
 
 <t t-name="mail.Action.main">
-    <t t-set="isComposerRoundedBtn" t-value="props.inline and !props.odooControlPanelSwitchStyle and env.inComposer"/>
-    <t t-set="isThreadRoundedBtn" t-value="(props.inline and props.odooControlPanelSwitchStyle) and (action.tags.includes('SUCCESS') or action.tags.includes('DANGER'))"/>
+    <t t-set="isComposerRoundedBtn" t-value="props.inline and env.inComposer"/>
+    <t t-set="isThreadRoundedBtn" t-value="props.inline and action.tags.includes('THREAD_CALL') and action.icon and !action.inlineName"/>
     <t t-set="btnClass" t-value="attClassObjectToString({
         [action.btnClass ?? '']: true,
         [`${action.activeClass} active`]: action.isActive,
@@ -53,21 +52,25 @@
         'o-first': props.isFirstInGroup,
         'o-last': props.isLastInGroup,
         'o-odooControlPanelSwitchStyle': props.odooControlPanelSwitchStyle,
+        'o-hasBtnBg': hasBtnBg,
         'rounded-circle': isComposerRoundedBtn or isThreadRoundedBtn,
-        'o-p-1_5': props.inline and props.odooControlPanelSwitchStyle and !action.tags.includes('THREAD_CALL'),
-        'o-py-1_5 px-0 d-flex align-items-center': props.inline and props.odooControlPanelSwitchStyle and action.tags.includes('THREAD_CALL'),
+        'o-p-1_5': props.inline and hasBtnBg and !action.tags.includes('THREAD_CALL'),
+        'o-p-1_5 d-flex align-items-center': props.inline and hasBtnBg and action.tags.includes('THREAD_CALL') and !env.inChatWindow,
+        'p-1 d-flex align-items-center': props.inline and hasBtnBg and action.tags.includes('THREAD_CALL') and env.inChatWindow,
         'o-inline': props.inline,
-        'p-0': props.inline and !props.odooControlPanelSwitchStyle and !env.inComposer,
-        'p-1': props.inline and !props.odooControlPanelSwitchStyle and !(ui.isSmall and props.inline) and env.inComposer,
-        'border-0': props.inline and !props.odooControlPanelSwitchStyle and (action.iconLage ?? action.icon),
-        'border-2 o-px-0_5 o-mx-0_5': props.inline and !props.odooControlPanelSwitchStyle and !(action.iconLage ?? action.icon),
+        'p-0': props.inline and !hasBtnBg and !env.inComposer,
+        'p-1': props.inline and !hasBtnBg and !(ui.isSmall and props.inline) and env.inComposer,
+        'border-0': props.inline and !hasBtnBg and (action.iconLage ?? action.icon),
+        'border-2 o-px-0_5 o-mx-0_5': props.inline and !hasBtnBg and !(action.iconLage ?? action.icon),
         'px-3 py-2': props.dropdown and ui.isSmall,
         'py-1': props.dropdown and !ui.isSmall,
         'text-start px-2': !props.inline and !ui.isSmall,
         'active': action.isActive,
         'btn-danger': action.tags.includes('DANGER'),
         'btn-success': action.tags.includes('SUCCESS'),
-        'o-text-white bg-700 border-0 o-simulateDarkTheme': store.shouldSimulateDarkTheme(this),
+        'o-text-white border-0 o-simulateDarkTheme': store.shouldSimulateDarkTheme(this),
+        'bg-700': store.shouldSimulateDarkTheme(this) and !action.tags.includes('DANGER') and !action.tags.includes('SUCCESS') and !action.tags.includes('CALL_LAYOUT'),
+        'bg-transparent': store.shouldSimulateDarkTheme(this) and action.tags.includes('CALL_LAYOUT'),
     })"/>
     <t t-set="attrs" t-value="{ 'aria-label': action.name, 'disabled': action.disabledCondition, 'name': action.id }"/>
     <t t-if="action.component and action.componentCondition" t-component="action.component" t-props="action.componentProps"/>
@@ -83,11 +86,9 @@
     <t t-if="action.icon?.template" t-call="{{ action.icon.template }}">
         <t t-set="templateParams" t-value="action.icon.params"/>
     </t>
-    <i t-elif="props.inline and action.icon" t-attf-class="{{ action.icon }}" t-att-class="props.fw ? 'fa-fw' : ''"/>
     <i t-elif="action.icon" t-attf-class="{{ action.icon }}" t-att-class="{ 'o-fs-small': props.dropdown, 'fa-fw': props.fw }"/>
-    <span t-elif="action.name and props.inline" t-esc="action.name"/>
-    <i t-else="action.name" class="fa-question fa-fw opacity-0" t-att-class="props.fw ? 'fa-fw' : ''"/>
-    <span t-if="!props.inline" class="o-mail-ActionList-actionLabel mx-1" t-attf-class="{{ action.nameClass }}" t-out="action.name"/>
+    <i t-elif="props.dropdown" class="fa-question fa-fw opacity-0" t-att-class="props.fw ? 'fa-fw' : ''"/>
+    <span t-if="action.name and (props.dropdown or (props.inline and (!action.icon or action.inlineName)))" class="o-mail-ActionList-actionLabel" t-attf-class="{{ action.nameClass }}" t-att-class="{ 'mx-1': props.dropdown }" t-out="(props.inline and action.inlineName) or action.name"/>
 </t>
 
 </templates>

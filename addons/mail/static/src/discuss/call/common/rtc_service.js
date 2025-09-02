@@ -323,8 +323,7 @@ export class Rtc extends Record {
             return registry
                 .category("discuss.call/actions")
                 .getEntries()
-                .map(([id, action]) => new CallAction({ rtc: this }, id, action))
-                .filter((action) => action.condition);
+                .map(([id, action]) => new CallAction({ rtc: this }, id, action));
         },
         onUpdate() {
             for (const action of this.callActions) {

@@ -27,28 +27,43 @@ export class CallActionList extends Component {
         this.popover = usePopover(Tooltip, {
             position: "top-middle",
         });
+        window.aku = this;
         onWillRender(() => {
-            const actions = this.callActions.actions.filter(
-                (action) => !action.tags.includes(ACTION_TAGS.CALL_LAYOUT)
-            );
-            this.quickActions = actions.slice(0, 4);
-            const moreActions = actions.slice(4);
-            this.actions = moreActions?.length
-                ? [
-                      ...this.quickActions,
-                      this.callActions.more({
-                          actions: moreActions,
-                          btnClass: () =>
-                              attClassObjectToString({
-                                  "o-discuss-CallActionList-pulse": this.isPromotingFullscreen,
-                              }),
-                          dropdownMenuClass: "m-0 mb-1",
-                          dropdownPosition: "top-end",
-                          icon: "oi oi-ellipsis-v",
-                          name: this.MORE,
-                      }),
-                  ]
-                : this.quickActions;
+            const partition = this.callActions.partition;
+            const other = partition.other.filter((a) => !a.tags.includes(ACTION_TAGS.CALL_LAYOUT));
+            const group2 = [];
+            for (const groupActions of partition.group) {
+                const filtered = groupActions.filter(
+                    (a) => !a.tags.includes(ACTION_TAGS.CALL_LAYOUT)
+                );
+                const sequenceGroup = filtered[0].sequenceGroup;
+                // const maxQuickActions = this.env.inChatWindow && sequenceGroup === 200 ? 0 : 4;
+                const maxQuickActions = sequenceGroup === 200 ? 1 : 4;
+                const quickActions = filtered.slice(0, maxQuickActions);
+                const moreActions = filtered.slice(maxQuickActions);
+                const newGroup = moreActions?.length
+                    ? [
+                          ...quickActions,
+                          this.callActions.more(
+                              {
+                                  actions: moreActions,
+                                  btnClass: () =>
+                                      attClassObjectToString({
+                                          "o-discuss-CallActionList-pulse":
+                                              this.isPromotingFullscreen,
+                                      }),
+                                  dropdownMenuClass: "m-0 mb-1",
+                                  dropdownPosition: "top-end",
+                                  icon: "oi oi-ellipsis-v",
+                                  name: this.MORE,
+                              },
+                              sequenceGroup
+                          ),
+                      ]
+                    : quickActions;
+                group2.push(newGroup);
+            }
+            this.actions = [...group2, other];
         });
     }
 
@@ -57,6 +72,10 @@ export class CallActionList extends Component {
             !this.env.pipWindow &&
                 this.props.thread.promoteFullscreen === CALL_PROMOTE_FULLSCREEN.ACTIVE
         );
+    }
+
+    get thread() {
+        return this.props.thread;
     }
 
     get MORE() {
