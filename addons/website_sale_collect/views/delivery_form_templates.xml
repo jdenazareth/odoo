@@ -29,11 +29,11 @@
                     <div class="fw-bold">
                         <t t-out="order_line.product_id.name"/> <t t-if="attrib_names" t-out="' - ' + attrib_names"/>
                     </div>
-                    <div t-out="order_line.shop_warning"/>
-                    <t t-set="buttonTitle" t-value="'Update cart' if available_qty else 'Remove from cart'"/>
+                    <div t-out="order_line._get_shop_warning()"/>
+                    <t t-set="button_title" t-value="'Update cart' if available_qty else 'Remove from cart'"/>
                     <div name="o_wsale_unavailable_line_button_container" class="mt-2 mt-md-1">
                         <a
-                            t-att-title="buttonTitle"
+                            t-att-title="button_title"
                             href='#'
                             class="alert-link me-2 small"
                             aria-label="Remove from cart"

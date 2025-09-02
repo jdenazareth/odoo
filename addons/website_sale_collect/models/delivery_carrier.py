@@ -11,9 +11,10 @@ class DeliveryCarrier(models.Model):
     _inherit = 'delivery.carrier'
 
     def _get_default_wh_ids(self):
-        return self.env['stock.warehouse'].sudo().search(
-            [('company_id', 'in', self.env.company.id)]
-        ).ids
+        """Get the default warehouses for the current company. """
+        return self.env['stock.warehouse'].sudo().search([
+            ('company_id', 'in', self.env.company.id)
+        ]).ids
 
     delivery_type = fields.Selection(
         selection_add=[('in_store', "Pick up in store")], ondelete={'in_store': 'set default'}
