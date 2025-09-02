@@ -70,7 +70,7 @@
                 t-value="product_variant or request.env['product.product'].browse(product._get_first_possible_variant_id())"
             />
             <t
-                t-if="variant and variant.image_128"
+                t-if="variant and variant.with_context(bin_size=True).image_variant_1920"
                 t-set="all_images_list"
                 t-value="variant._get_images()"
             />
