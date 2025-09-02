@@ -76,24 +76,6 @@ export class Thread extends Record {
          */
         sort: (a1, a2) => (a1.id < a2.id ? 1 : -1),
     });
-    get allowedToLeaveChannelTypes() {
-        return ["channel", "group"];
-    }
-    get canLeave() {
-        return (
-            this.allowedToLeaveChannelTypes.includes(this.channel_type) &&
-            this.group_ids.length === 0 &&
-            this.store.self_partner
-        );
-    }
-    get allowedToUnpinChannelTypes() {
-        return ["chat"];
-    }
-    get canUnpin() {
-        return (
-            this.parent_channel_id || this.allowedToUnpinChannelTypes.includes(this.channel_type)
-        );
-    }
     /** @type {boolean} */
     can_react = true;
     chat_window = fields.One("ChatWindow", {

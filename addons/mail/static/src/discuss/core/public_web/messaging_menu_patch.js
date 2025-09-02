@@ -10,4 +10,7 @@ patch(MessagingMenu.prototype, {
             thread.markAsRead();
         }
     },
+    canUnpinItem(thread) {
+        return thread.canUnpin && thread.self_member_id?.message_unread_counter === 0;
+    },
 });

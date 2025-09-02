@@ -49,8 +49,24 @@ const threadPatch = {
         /** @type {import("models").Thread|null} */
         this.lastSubChannelLoaded = null;
     },
+    get allowedToLeaveChannelTypes() {
+        return ["channel", "group"];
+    },
+    get allowedToUnpinChannelTypes() {
+        return ["chat"];
+    },
     get canLeave() {
-        return !this.parent_channel_id && super.canLeave;
+        return (
+            this.allowedToLeaveChannelTypes.includes(this.channel_type) &&
+            this.group_ids.length === 0 &&
+            this.store.self_partner &&
+            !this.parent_channel_id
+        );
+    },
+    get canUnpin() {
+        return (
+            this.parent_channel_id || this.allowedToUnpinChannelTypes.includes(this.channel_type)
+        );
     },
     _computeDiscussAppCategory() {
         if (this.parent_channel_id) {
