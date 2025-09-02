@@ -65,7 +65,10 @@ export class BuilderMany2One extends Component {
         });
         if (this.props.id) {
             useDependencyDefinition(this.props.id, {
-                getValue: () => this.domState.selected && JSON.stringify(this.domState.selected),
+                getValue: () => {
+                    const editingElement = this.env.getEditingElement();
+                    return getAction(actionId).getValue({ editingElement, params: actionParam });
+                },
             });
         }
 
