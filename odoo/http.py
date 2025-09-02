@@ -1818,6 +1818,7 @@ class Request:
         try:
             registry = Registry(self.db)
             cr_readonly = registry.cursor(readonly=True)
+            threading.current_thread().dbname = registry.db_name
             registry = registry.check_signaling(cr_readonly)
         except (AttributeError, psycopg2.OperationalError, psycopg2.ProgrammingError) as e:
             raise RegistryError(f"Cannot get registry {self.db}") from e
@@ -2237,7 +2238,6 @@ class Request:
         # for matching the controller endpoint
         try:
             self.registry, cr_readonly = self._open_registry()
-            threading.current_thread().dbname = self.registry.db_name
             self.env = odoo.api.Environment(cr_readonly, self.session.uid, self.session.context)
             try:
                 rule, args = self.registry['ir.http']._match(self.httprequest.path)

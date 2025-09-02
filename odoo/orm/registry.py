@@ -170,6 +170,10 @@ class Registry(Mapping[str, type["BaseModel"]]):
         # if an exception is raised.
         cls.delete(db_name)
         cls.registries[db_name] = registry  # pylint: disable=unsupported-assignment-operation
+
+        # set the database name for logging
+        current_thread = threading.current_thread()
+        current_thread.dbname = db_name
         try:
             registry.setup_signaling()
             # This should be a method on Registry
