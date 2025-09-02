@@ -396,3 +396,24 @@ class TestHrVersion(TransactionCase):
         self.assertFalse(fields_without_group, "Inconsistency between some employee fields and version ones (those employees fields should have the same groups than related one in version")
         self.assertFalse(fields_without_related, "Some employee fields have the same name than the version ones but they are not related")
         self.assertFalse(fields_readonly, "(Readonly) Inconsistency between some employee fields and version ones, the both fields (in version and employee) have to be readonly or editable")
+
+    def test_delete_version(self):
+        employee = self.env['hr.employee'].create({
+            'name': 'John Doe',
+            'date_version': '2020-01-01',
+        })
+        v1 = employee.version_id
+        v2 = employee.create_version({
+            'date_version': '2021-01-01',
+        })
+        v3 = employee.create_version({
+            'date_version': '2022-01-01',
+        })
+        self.assertEqual(employee.current_version_id, v3)
+
+        v3.unlink()
+        self.assertEqual(employee.current_version_id, v2)
+        v1.unlink()
+        self.assertEqual(employee.current_version_id, v2)
+        with self.assertRaises(ValidationError):
+            v2.unlink()
