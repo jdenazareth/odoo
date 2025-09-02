@@ -1,7 +1,6 @@
 import { Component, onWillStart, useState } from "@odoo/owl";
 import { useSelfOrder } from "@pos_self_order/app/services/self_order_service";
 import { rpc } from "@web/core/network/rpc";
-import { localization } from "@web/core/l10n/localization";
 import { isValidEmail } from "@point_of_sale/utils";
 
 const { DateTime } = luxon;
@@ -88,9 +87,33 @@ export class PresetInfoPopup extends Component {
     }
 
     get slots() {
-        return Object.entries(this.preset.uiState.availabilities).filter(
-            (s) => Object.keys(s[1]).length > 0
-        );
+        const now = DateTime.now();
+        const futureSlots = {};
+
+        for (const [date, slotList] of Object.entries(this.preset.uiState.availabilities)) {
+            const dayDate = DateTime.fromFormat(date, "yyyy-MM-dd");
+
+            // If day is before today -> skip
+            if (dayDate.startOf("day").ts < now.startOf("day").ts) {
+                continue;
+            }
+
+            // If day is after today -> accept all slots
+            if (dayDate.startOf("day").ts > now.startOf("day").ts) {
+                futureSlots[date] = slotList;
+                continue;
+            }
+
+            // If day is today -> check slot times
+            const filteredDates = Object.entries(slotList).filter(([slot, obj]) => {
+                const slotTime = DateTime.fromFormat(slot, "yyyy-MM-dd HH:mm:ss");
+                return slotTime.ts > now.ts;
+            });
+            if (filteredDates.length > 0) {
+                futureSlots[date] = Object.fromEntries(filteredDates);
+            }
+        }
+        return Object.entries(futureSlots).filter((s) => Object.keys(s[1]).length > 0);
     }
 
     get countries() {
@@ -121,6 +144,6 @@ export class PresetInfoPopup extends Component {
 
     formatDate(date) {
         const dateObj = DateTime.fromFormat(date, "yyyy-MM-dd");
-        return dateObj.toFormat(localization.dateFormat);
+        return this.preset.formatDate(dateObj);
     }
 }
