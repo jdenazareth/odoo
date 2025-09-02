@@ -159,3 +159,33 @@ class TestMembership(TestMembershipCommon):
         self.partner_1._compute_membership_state()
         self.assertEqual(invoice.state, 'cancel')
         self.assertEqual(self.partner_1.membership_state, 'canceled')
+
+    def test_get_same_invoice_product_again_in_line_search(self):
+        self.assertEqual(
+            self.partner_1.membership_state, 'none',
+            'membership: default membership status of partners should be None')
+
+        wizard = self.env['membership.invoice'].with_context(
+            active_ids=self.partner_1.ids,
+        ).create({
+            'product_id': self.membership_1.id,
+            'member_price': 75.0,
+        })
+
+        action = wizard.membership_invoice()
+        domain = action.get('domain', [])
+        invoice = self.env[action.get('res_model', 'account.move')].search(domain)
+
+        invoice_line = invoice.invoice_line_ids
+        invoice_product = invoice_line.product_id
+
+        # context.get('default_move_type') returns a truthy value ('out_invoice'),
+        # so domain condition evaluates to True and final name_search domain becomes [('sale_ok', '=', True)]
+        name_search_result = self.env['product.product'].name_search(
+            name=invoice_product.name,
+            args=[['sale_ok', '=', True]]
+        )
+        res_ids = [r[0] for r in name_search_result]
+
+        self.assertIn(invoice_product.id, res_ids,
+                    'Product should be found in searching.')
