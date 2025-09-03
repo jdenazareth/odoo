@@ -16,6 +16,7 @@ This module extend the employee form with a organizational chart.
     'depends': ['hr'],
     'auto_install': True,
     'data': [
+        'security/hr_org_chart_security.xml',
         'views/hr_views.xml'
     ],
     'assets': {
