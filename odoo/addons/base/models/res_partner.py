@@ -758,6 +758,15 @@ class Partner(models.Model):
                     if len(companies) > 1 or company not in companies:
                         raise UserError(
                             ("The selected company is not compatible with the companies of the related user(s)"))
+
+                if 'helpdesk.ticket' in self.env:
+                    tickets = self.env['helpdesk.ticket'].search([('partner_id', '=', partner.id)])
+                    for ticket in tickets:
+                        if ticket.company_id.id != vals['company_id']:
+                            raise UserError(
+                                _("You cannot change the company of this partner "
+                                "because it is linked to tickets of another company.")
+                            )
                 if partner.child_ids:
                     partner.child_ids.write({'company_id': company_id})
         result = True
