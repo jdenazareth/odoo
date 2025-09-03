@@ -40,13 +40,12 @@ export class HolidaysListController extends ListController {
     handleViewButtonClick(params) {
         const actionName = params.clickParams.name;
         const filter = this.actionFilters[actionName];
-        if (filter) {
-            const eligibleRecords = this.model.root.selection.filter(filter);
-            if (eligibleRecords.length) {
-                this.executeAction(actionName, eligibleRecords);
-            } else {
-                this.onClickViewButton(params);
-            }
+        const eligibleRecords = filter ? this.model.root.selection.filter(filter) : [];
+        
+        if (eligibleRecords.length) {
+            this.executeAction(actionName, eligibleRecords);
+        } else {
+            this.onClickViewButton(params);
         }
     }
 
