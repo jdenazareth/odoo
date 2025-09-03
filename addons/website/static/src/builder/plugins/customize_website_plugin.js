@@ -58,6 +58,7 @@ export class CustomizeWebsitePlugin extends Plugin {
             }
         }),
         save_handlers: this.onSave.bind(this),
+        discard_handlers: this.onDiscard.bind(this),
     };
 
     async onSave() {
@@ -70,6 +71,33 @@ export class CustomizeWebsitePlugin extends Plugin {
             });
         }
     }
+
+    async onDiscard() {
+        const original_theme_data = JSON.parse(
+            localStorage.getItem("website-theme-data-rollback") || "[]"
+        );
+        const original_footer_data = JSON.parse(
+            localStorage.getItem("website-footer-data-rollback") || "[]"
+        );
+        const original_scss_data = JSON.parse(
+            localStorage.getItem("website-customization-rollback") || "[]"
+        );
+
+        if (
+            original_theme_data.length ||
+            original_footer_data?.template_key ||
+            original_scss_data.length
+        ) {
+            await rpc("/website/revert_changes", {
+                theme_data: original_theme_data,
+                footer_data: original_footer_data,
+                scss_data: original_scss_data,
+            });
+            await this.reloadBundles();
+            this.document.defaultView.location.reload();
+        }
+    }
+
     cache = {};
     activeRecords = {};
     activeTemplateViews = {};
@@ -195,7 +223,46 @@ export class CustomizeWebsitePlugin extends Plugin {
         Object.keys(values).forEach((key) => {
             values[key] = values[key] || defaultValue;
         });
-        await this.services.orm.call("web_editor.assets", "make_scss_customization", [url, values]);
+        const old_values = await this.services.orm.call(
+            "web_editor.assets",
+            "make_scss_customization",
+            [url, values]
+        );
+        if (old_values) {
+            const original_backend_values = JSON.parse(
+                localStorage.getItem("website-customization-rollback") || "[]"
+            );
+            // Each first overwritten value is stored to
+            // be reverted in case of a discard.
+            // Values are grouped by scss urls to minimize
+            // the amount of backend operations necessary.
+            old_values.forEach((old_value) => {
+                const [key, value] = old_value.replaceAll("'", "").split(": ");
+                if (
+                    original_backend_values.length === 0 ||
+                    !original_backend_values.some(
+                        (original_backend_value) => url === original_backend_value.url
+                    )
+                ) {
+                    original_backend_values.push({
+                        url: url,
+                        data: {},
+                    });
+                }
+                original_backend_values.forEach((original_backend_value) => {
+                    if (
+                        original_backend_value.url === url &&
+                        !(key in original_backend_value.data)
+                    ) {
+                        original_backend_value.data[key] = value;
+                    }
+                });
+            });
+            localStorage.setItem(
+                "website-customization-rollback",
+                JSON.stringify(original_backend_values)
+            );
+        }
     }
     reloadBundles = debounce(this._reloadBundles.bind(this), 0);
     async _reloadBundles() {
@@ -698,12 +765,52 @@ export class WebsiteConfigAction extends BuilderAction {
                     disable: [...aggregatedToDisable],
                     reset_view_arch: shouldReset,
                 })
-                    .then(() => Promise.all(defs.map((def) => def.resolve())))
+                    .then((r) => {
+                        Promise.all(defs.map((def) => def.resolve()));
+                        handleThemeDataRollback(r, "website-theme-data-rollback");
+                    })
                     .catch(() => Promise.all(defs.map((def) => def.reject())));
             }
         }, 0);
         return def;
     }
+}
+
+export function handleThemeDataRollback(response, localStorageItem) {
+    const original_theme_data = JSON.parse(localStorage.getItem(localStorageItem) || "[]");
+    // Collapses all the rollback steps into a single one
+    // Example:
+    // I have A enabled
+    // To enable B I have to disable A and enable B
+    // to then enable C I have to disable B and enable C
+    // and to enable D I have to disable C and enable D
+    // If I wanto to roll back to the original status, I
+    // just need to disable D and enable A, I can skip all
+    // the intermediate steps
+    original_theme_data.forEach((theme_data) => {
+        // Check if it's the same operation
+        if (
+            JSON.stringify(theme_data.all) === JSON.stringify(response.all) &&
+            theme_data.is_view_data === response.is_view_data &&
+            theme_data.reset_view_arch === response.reset_view_arch
+        ) {
+            // If A -> B and B -> C, then A -> C
+            const valsToDisable = theme_data.disable;
+            valsToDisable.forEach((val) => {
+                if (response.enable.includes(val)) {
+                    theme_data.disable = theme_data.disable.filter((data) => data != val);
+                    response.enable = response.enable.filter((data) => data != val);
+                }
+            });
+            theme_data.enable = theme_data.enable.concat(response.enable);
+            theme_data.disable = theme_data.disable.concat(response.disable);
+            response = null;
+        }
+    });
+    if (response) {
+        original_theme_data.push(response);
+    }
+    localStorage.setItem(localStorageItem, JSON.stringify(original_theme_data));
 }
 
 export class PreviewableWebsiteConfigAction extends BuilderAction {
