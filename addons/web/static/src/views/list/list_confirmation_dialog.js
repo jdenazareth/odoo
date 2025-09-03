@@ -1,6 +1,7 @@
 import { Dialog } from "@web/core/dialog/dialog";
 import { _t } from "@web/core/l10n/translation";
 import { useAutofocus } from "@web/core/utils/hooks";
+import { TagsList } from "@web/core/tags_list/tags_list";
 import { Operation } from "@web/model/relational_model/operation";
 import { Field, fieldVisualFeedback } from "@web/views/fields/field";
 
@@ -8,7 +9,7 @@ import { Component } from "@odoo/owl";
 
 export class ListConfirmationDialog extends Component {
     static template = "web.ListView.ConfirmationModal";
-    static components = { Dialog, Field };
+    static components = { Dialog, Field, TagsList };
     static props = {
         close: Function,
         title: {
@@ -68,6 +69,15 @@ export class ListConfirmationDialog extends Component {
             await this.props.confirm();
         }
         this.props.close();
+    }
+
+    getTagProps(records) {
+        return records.map((record) => ({
+            id: record.id, // datapoint_X
+            resId: record.resId,
+            text: record.data.display_name,
+            colorIndex: record.data[this.props.colorField],
+        }));
     }
 
     isValueEmpty(field) {
