@@ -38,6 +38,11 @@ class ResPartner(models.Model):
         defaults = super()._to_store_defaults(target)
         if target.is_internal(self.env):
             defaults.append(
-                Store.One("main_user_id", Store.Many("employee_ids", "leave_date_to"))
+                Store.One("main_user_id", 
+                    [
+                        Store.Many("employee_ids", "leave_date_to"),
+                        Store.Many("employee_ids", "public_holiday_name"),
+                    ]
+                )
             )
         return defaults

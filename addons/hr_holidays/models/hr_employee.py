@@ -44,6 +44,7 @@ class HrEmployee(models.Model):
     hr_icon_display = fields.Selection(selection_add=[
         ('presence_holiday_absent', 'On leave'),
         ('presence_holiday_present', 'Present but on leave')])
+    public_holiday_name = fields.Char(related="employee_id.company_id.public_holiday_name")
 
     def _compute_current_leave(self):
         self.current_leave_id = False
@@ -610,4 +611,4 @@ class HrEmployee(models.Model):
         return calendars[self.id].hours_per_day if calendars[self.id] else 24
 
     def _get_store_avatar_card_fields(self, target):
-        return [*super()._get_store_avatar_card_fields(target), "leave_date_to"]
+        return [*super()._get_store_avatar_card_fields(target), "leave_date_to", "public_holiday_name"]
