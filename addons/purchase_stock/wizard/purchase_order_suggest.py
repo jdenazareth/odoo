@@ -119,7 +119,7 @@ class PurchaseOrderSuggest(models.TransientModel):
                     quantity,
                     product.uom_id,
                     order.company_id,
-                    supplierinfo,
+                    supplierinfo.partner_id,
                     order,
                 )
             existing_po_lines = order.order_line.filtered(lambda pol: pol.product_id == product)
