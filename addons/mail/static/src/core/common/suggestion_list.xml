@@ -1,0 +1,25 @@
+<templates xml:space="preserve">
+    <t t-name="mail.SuggestionList">
+        <div t-ref="root" class="o-mail-SuggestionList py-2 bg-white overflow-auto my-1" t-on-mousedown.stop="" t-on-scroll="onScroll" >
+            <t t-foreach="suggestions" t-as="suggestion" t-key="suggestion_index">
+                <t t-if="suggestion.categoryId !== lastCategory">
+                    <div class="o-we-category mx-3 my-1 text-uppercase" t-esc="this.mailSuggestionsRegistry.get(suggestion.categoryId).name"/>
+                    <t t-set="lastCategory" t-value="suggestion.categoryId"/>
+                </t>
+                <div class="o-mail-Composer-suggestion d-flex align-items-center px-3 py-2 cursor-pointer"
+                    t-att-class="{active: suggestion_index === currentIndex}"
+                    t-on-mouseenter="() => this.onMouseEnter(suggestion_index)"
+                    t-on-click="() => this.props.onSelected(this.props.state.type, suggestion)">
+                        <t t-call="{{template(this.props.state.type, suggestion)}}" t-with="suggestion"/>
+                </div>
+            </t>
+        </div>
+    </t>
+
+    <t t-name="mail.SuggestionList.CannedResponse">
+        <div class="overflow-hidden ms-3">
+            <strong class="o-mail-Composer-suggestionTitle text-truncate" t-esc="suggestion.source"/>
+            <div class="o-mail-Composer-suggestionDescription text-truncate" t-esc="suggestion.substitution" t-att-class="{'invisible': !suggestion.substitution}" />
+        </div>
+    </t>
+</templates>
