@@ -5,6 +5,7 @@ import { browser } from "@web/core/browser/browser";
 import { Interaction } from "@web/public/interaction";
 import { registry } from "@web/core/registry";
 import { fadeIn, fadeOut } from "@survey/utils";
+import { getActiveHotkey } from "@web/core/hotkeys/hotkey_service";
 
 const nextPageTooltips = {
     closingWords: _t("End of Survey"),
@@ -20,15 +21,23 @@ export class SurveySessionManage extends Interaction {
     static selector = ".o_survey_session_manage";
 
     dynamicContent = {
+        _document: {
+            "t-on-keydown": this.onKeyDown,
+        },
         ".o_survey_session_copy": {
             "t-on-click.prevent": this.onCopySessionLink,
         },
         ".o_survey_session_navigation_next": {
             "t-on-click.prevent": this.onNext,
+            "t-att-class": () => ({
+                "d-none":
+                    !!this.isSessionClosed ||
+                    (this.isLastQuestion && this.currentScreen === "leaderboardFinal"),
+            }),
         },
         ".o_survey_session_navigation_previous": {
             "t-on-click.prevent": this.onBack,
-            "t-att-class": () => ({ "d-none": !!this.isFirstQuestion }),
+            "t-att-class": () => ({ "d-none": !!this.isFirstQuestion || !!this.isSessionClosed }),
         },
         ".o_survey_session_close": {
             "t-on-click.prevent": this.onEndSessionClick,
@@ -39,11 +48,19 @@ export class SurveySessionManage extends Interaction {
         ".o_survey_session_navigation_next_label": {
             "t-out": () => this.sessionNavigationNextLabel,
         },
+        ".o_survey_session_results": {
+            "t-att-class": () => ({
+                "d-none": !!this.isSessionClosed || !!this.leaderboardIsFadingOut,
+            }),
+        },
+        ".o_survey_session_description_done": {
+            "t-att-class": () => ({ "d-none": !this.isSessionClosed }),
+        },
     };
 
     setup() {
-        if (this.el.dataset["isSessionClosed"]) {
-            this.displaySessionClosedPage();
+        if (this.el.dataset.isSessionClosed) {
+            this.isSessionClosed = true;
             this.el.classList.remove("invisible");
             return;
         }
@@ -55,29 +72,29 @@ export class SurveySessionManage extends Interaction {
         this.timerEl = this.el.querySelector(".o_survey_timer_container .o_survey_timer");
         this.textAnswersEl = this.el.querySelector(".o_survey_session_text_answers_container");
         // General survey props
-        this.surveyId = parseInt(this.el.dataset["surveyId"]);
-        this.attendeesCount = this.el.dataset["attendeesCount"]
-            ? parseInt(this.el.dataset["attendeesCount"], 10)
+        this.surveyId = parseInt(this.el.dataset.surveyId);
+        this.attendeesCount = this.el.dataset.attendeesCount
+            ? parseInt(this.el.dataset.attendeesCount, 10)
             : 0;
-        this.surveyHasConditionalQuestions = this.el.dataset["surveyHasConditionalQuestions"];
-        this.surveyAccessToken = this.el.dataset["surveyAccessToken"];
-        this.isStartScreen = this.el.dataset["isStartScreen"];
-        this.isFirstQuestion = this.el.dataset["isFirstQuestion"];
-        this.isLastQuestion = this.el.dataset["isLastQuestion"];
+        this.surveyHasConditionalQuestions = this.el.dataset.surveyHasConditionalQuestions;
+        this.surveyAccessToken = this.el.dataset.surveyAccessToken;
+        this.isStartScreen = this.el.dataset.isStartScreen;
+        this.isFirstQuestion = this.el.dataset.isFirstQuestion;
+        this.isLastQuestion = this.el.dataset.isLastQuestion;
         this.surveyLastTriggeringAnswers = JSON.parse(
-            this.el.dataset["surveyLastTriggeringAnswers"] || "[]"
+            this.el.dataset.surveyLastTriggeringAnswers || "[]"
         );
         // Scoring props
-        this.isScoredQuestion = this.el.dataset["isScoredQuestion"];
-        this.sessionShowLeaderboard = this.el.dataset["sessionShowLeaderboard"];
-        this.hasCorrectAnswers = this.el.dataset["hasCorrectAnswers"];
+        this.isScoredQuestion = this.el.dataset.isScoredQuestion;
+        this.sessionShowLeaderboard = this.el.dataset.sessionShowLeaderboard;
+        this.hasCorrectAnswers = this.el.dataset.hasCorrectAnswers;
         // Display props
-        this.showBarChart = this.el.dataset["showBarChart"];
-        this.showTextAnswers = this.el.dataset["showTextAnswers"];
+        this.showBarChart = this.el.dataset.showBarChart;
+        this.showTextAnswers = this.el.dataset.showTextAnswers;
         // Question transition
         this.stopNextQuestion = false;
         // Background Management
-        this.refreshBackground = this.el.dataset["refreshBackground"];
+        this.refreshBackground = this.el.dataset.refreshBackground;
         // Prepare the copy link tooltip
         this.copyBtnTooltip = window.Tooltip.getOrCreateInstance(
             this.el.querySelector(".o_survey_session_copy"),
@@ -100,15 +117,16 @@ export class SurveySessionManage extends Interaction {
     }
 
     async willStart() {
-        // If a chart is present, we wait for the chart interaction to be ready
-        // (see survey_session_chart.js)
-        if (this.chartEl) {
+        // If a chart is present, we wait for the chart interaction to be ready.
+        // The presence of the class `chart_is_ready` means that the chart was
+        // ready before us, so we don't need to wait (see survey_session_chart)
+        if (this.chartEl && !this.chartEl.classList.contains("chart_is_ready")) {
             let resolveChartPromise;
             const chartPromise = new Promise(function (resolve) {
                 resolveChartPromise = resolve;
             });
             this.env.bus.addEventListener("SURVEY:CHART_INTERACTION_STARTED", resolveChartPromise);
-            await this.waitFor(chartPromise);
+            await chartPromise;
         }
     }
 
@@ -116,9 +134,8 @@ export class SurveySessionManage extends Interaction {
         this.setupCurrentScreen();
         this.startTimer();
         // Check if we are loading this page because the user clicked on 'previous'
-        if (this.el.dataset["goingBack"]) {
+        if (this.el.dataset.goingBack) {
             this.chartUpdateState({ showInputs: true, showAnswers: true });
-
             if (this.sessionShowLeaderboard && this.isScoredQuestion) {
                 this.currentScreen = "leaderboard";
                 this.leaderboardEl.dispatchEvent(
@@ -134,7 +151,6 @@ export class SurveySessionManage extends Interaction {
             }
             this.refreshResults();
         }
-        this.addListener(document, "keydown", this.onKeyDown.bind(this));
     }
 
     /**
@@ -155,18 +171,11 @@ export class SurveySessionManage extends Interaction {
             offset: "0, 3",
         });
         this.registerCleanup(() => copyBtnPopover.dispose());
-        await this.waitFor(
-            browser.navigator.clipboard.writeText(
-                ev.currentTarget.classList.contains("o_survey_session_copy_url")
-                    ? ev.currentTarget.textContent
-                    : ev.currentTarget.querySelector(".o_survey_session_copy_url").textContent
-            )
-        ).then(
-            this.protectSyncAfterAsync(() => {
-                copyBtnPopover.show();
-                this.waitForTimeout(() => copyBtnPopover.hide(), copyBtnTooltipHideDelay);
-            })
-        );
+        await this.waitFor(browser.navigator.clipboard.writeText(ev.target.textContent));
+        this.protectSyncAfterAsync(() => {
+            copyBtnPopover.show();
+            this.waitForTimeout(() => copyBtnPopover.hide(), copyBtnTooltipHideDelay);
+        })();
     }
 
     /**
@@ -202,12 +211,7 @@ export class SurveySessionManage extends Interaction {
                 break;
             case "leaderboard":
             case "leaderboardFinal":
-                if (!["leaderboard", "leaderboardFinal"].includes(this.currentScreen)) {
-                    if (this.isLastQuestion) {
-                        this.el
-                            .querySelector(".o_survey_session_navigation_next")
-                            .classList.add("d-none");
-                    }
+                if (!this.currentScreen.startsWith("leaderboard")) {
                     this.leaderboardEl.dispatchEvent(
                         new CustomEvent("showLeaderboard", {
                             detail: {
@@ -276,7 +280,7 @@ export class SurveySessionManage extends Interaction {
         }
     }
 
-    /*
+    /**
      * Business logic that determines the 'next screen' based on the current screen and the question
      * configuration.
      *
@@ -302,13 +306,13 @@ export class SurveySessionManage extends Interaction {
         ) {
             return "results";
         } else if (this.sessionShowLeaderboard) {
-            if (
+            if (this.isLastQuestion) {
+                return "leaderboardFinal";
+            } else if (
                 ["question", "userInputs", "results"].includes(this.currentScreen) &&
                 this.isScoredQuestion
             ) {
                 return "leaderboard";
-            } else if (this.isLastQuestion) {
-                return "leaderboardFinal";
             }
         }
         return "nextQuestion";
@@ -356,14 +360,16 @@ export class SurveySessionManage extends Interaction {
             return;
         }
         this.stopNextQuestion = true;
-
+        // Prevent the results to appear before the leaderboard is out
+        this.leaderboardIsFadingOut = true;
         this.isStartScreen = false;
         // start the fadeout animation
         let resolveFadeOut;
         const fadeOutPromise = new Promise(function (resolve) {
             resolveFadeOut = resolve;
         });
-        fadeOut(this.el, this.fadeInOutTime, function () {
+        fadeOut(this.el, this.fadeInOutTime, () => {
+            this.leaderboardIsFadingOut = false;
             resolveFadeOut();
         });
         // background management
@@ -378,18 +384,17 @@ export class SurveySessionManage extends Interaction {
             delete this.resultsRefreshInterval;
         }
         // rpc call to get the next question
-        const nextQuestionPromise = rpc(`/survey/session/next_question/${this.surveyAccessToken}`, {
+        this.nextQuestion = await rpc(`/survey/session/next_question/${this.surveyAccessToken}`, {
             go_back: goBack,
-        }).then((result) => {
-            this.nextQuestion = result;
-            if (this.refreshBackground && result.background_image_url) {
-                return preloadBackground(result.background_image_url);
-            } else {
-                return Promise.resolve();
-            }
         });
+        let preloadBgPromise;
+        if (this.refreshBackground && this.nextQuestion.background_image_url) {
+            preloadBgPromise = preloadBackground(this.nextQuestion.background_image_url);
+        } else {
+            preloadBgPromise = Promise.resolve();
+        }
         // await both the fadeout and the rpc
-        await this.waitFor(Promise.all([fadeOutPromise, nextQuestionPromise]));
+        await this.waitFor(Promise.all([fadeOutPromise, preloadBgPromise]));
         this.protectSyncAfterAsync(() => this.onNextQuestionDone(goBack))();
     }
 
@@ -400,21 +405,21 @@ export class SurveySessionManage extends Interaction {
      */
     async onNextQuestionDone(goBack) {
         if (!this.nextQuestion.question_html) {
-            this.el.querySelector(".o_survey_session_close").click();
-            this.displaySessionClosedPage();
+            this.isSessionClosed = true;
+            this.onEndSessionClick();
             return;
         }
-        const newContentDiv = document.createElement("div");
-        newContentDiv.innerHTML = this.nextQuestion.question_html;
-        const newContent = newContentDiv.firstElementChild;
+
+        const parser = new DOMParser();
+        const newContent = parser.parseFromString(this.nextQuestion.question_html, "text/html").body
+            .firstChild;
         newContent.style.opacity = 0;
-        this.el.parentNode.replaceChild(newContent, this.el);
 
         if (goBack) {
             // If the question is loaded with goBack flag, we need to start
             // from the leaderboard screen. This is achieved by adding a
             // data-going-back attribute to the newContentChild
-            newContent.dataset["goingBack"] = true;
+            newContent.dataset.goingBack = true;
         }
 
         // Background Management
@@ -426,6 +431,8 @@ export class SurveySessionManage extends Interaction {
             }
         }
 
+        this.el.parentNode.replaceChild(newContent, this.el);
+
         // Fade in the new content, wait for the interactions to be ready and then
         // stop the interaction on the old content (the one execuing this code)
         fadeIn(newContent, this.fadeInOutTime);
@@ -436,16 +443,15 @@ export class SurveySessionManage extends Interaction {
     /**
      * Marks this session as 'done' and redirects the user to the results based on the clicked link.
      *
-     * @param {MouseEvent} ev
      * @private
      */
     async onEndSessionClick(ev) {
-        const currentTarget = ev.currentTarget;
         await this.waitFor(
             this.services.orm.call("survey.survey", "action_end_session", [[this.surveyId]])
         );
         this.protectSyncAfterAsync(() => {
-            if (currentTarget.dataset["showResults"]) {
+            // ev could not exist (onNextQuestionDone )
+            if (ev?.target.dataset.showResults) {
                 window.location.href = `/survey/results/${encodeURIComponent(this.surveyId)}`;
             } else {
                 window.location.reload();
@@ -459,9 +465,10 @@ export class SurveySessionManage extends Interaction {
      * @param {KeyboardEvent} ev
      */
     onKeyDown(ev) {
-        if (ev.key === "ArrowRight" || ev.key === " ") {
+        const hotkey = getActiveHotkey(ev);
+        if (hotkey === "arrowright" || hotkey === "space") {
             this.onNext(ev);
-        } else if (ev.key === "ArrowLeft") {
+        } else if (hotkey === "arrowleft") {
             this.onBack(ev);
         }
     }
@@ -505,18 +512,18 @@ export class SurveySessionManage extends Interaction {
     updateNextScreenTooltip() {
         let tooltip;
         if (this.currentScreen === "startScreen") {
-            tooltip = nextPageTooltips["startScreen"];
+            tooltip = nextPageTooltips.startScreen;
         } else if (
             this.isLastQuestion &&
             !this.surveyHasConditionalQuestions &&
             !this.isScoredQuestion &&
             !this.sessionShowLeaderboard
         ) {
-            tooltip = nextPageTooltips["closingWords"];
+            tooltip = nextPageTooltips.closingWords;
         } else {
             const nextScreen = this.getNextScreen();
             if (nextScreen === "nextQuestion" || this.surveyHasConditionalQuestions) {
-                tooltip = nextPageTooltips["nextQuestion"];
+                tooltip = nextPageTooltips.nextQuestion;
             }
             tooltip = nextPageTooltips[nextScreen];
         }
@@ -553,17 +560,6 @@ export class SurveySessionManage extends Interaction {
         }
     }
 
-    displaySessionClosedPage() {
-        this.el.querySelector(".o_survey_question_header")?.classList.add("invisible");
-        const elementsToHide = this.el.querySelectorAll(
-            ".o_survey_session_results, .o_survey_session_navigation_previous, .o_survey_session_navigation_next"
-        );
-        for (const element of elementsToHide) {
-            element.classList.add("d-none");
-        }
-        this.el.querySelector(".o_survey_session_description_done").classList.remove("d-none");
-    }
-
     /**
      * Will start the question timer so that the host may know when the question is done to display
      * the results and the leaderboard.
@@ -571,7 +567,7 @@ export class SurveySessionManage extends Interaction {
      * If the question is scored, the timer ending triggers the display of attendees inputs.
      */
     startTimer(el) {
-        const surveyManagerEl = el ? el : this.el;
+        const surveyManagerEl = el || this.el;
         const timerData = surveyManagerEl.dataset;
         const questionTimeLimitReached = !!timerData.questionTimeLimitReached;
         const timeLimitMinutes = Number(timerData.timeLimitMinutes);
@@ -579,7 +575,7 @@ export class SurveySessionManage extends Interaction {
         if (this.timerEl && !questionTimeLimitReached && !hasAnswered && timeLimitMinutes) {
             this.addListener(surveyManagerEl, "time_up", async () => {
                 if (this.currentScreen === "question" && this.isScoredQuestion) {
-                    surveyManagerEl.querySelector(".o_survey_session_navigation_next").click();
+                    this.onNext();
                 }
             });
             this.timerEl.dispatchEvent(
@@ -622,7 +618,7 @@ export class SurveySessionManage extends Interaction {
                         this.textAnswersEl.dispatchEvent(
                             new CustomEvent("updateTextAnswers", {
                                 detail: {
-                                    questionType: this.el.dataset["questionType"],
+                                    questionType: this.el.dataset.questionType,
                                     inputLineValues: questionResults.input_line_values,
                                 },
                             })

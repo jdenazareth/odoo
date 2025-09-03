@@ -7,20 +7,21 @@ const { DateTime } = luxon;
 
 export class SurveySessionTextAnswers extends Interaction {
     static selector = ".o_survey_session_text_answers_container";
+    dynamicContent = {
+        _root: {
+            "t-on-updateTextAnswers": this.updateTextAnswers,
+        },
+    };
 
     setup() {
         this.answerIds = [];
-    }
-
-    start() {
-        this.addListener(this.el, "updateTextAnswers", this.updateTextAnswers);
     }
 
     /**
      * Adds the attendees answers on the screen.
      * This is used for char_box/date and datetime questions.
      *
-     * We use some tricks with jQuery for wow effect:
+     * We use some tricks for wow effect:
      * - force a width on the external div container, to reserve space for that answer
      * - set the actual width of the answer, and enable a css width animation
      * - set the opacity to 1, and enable a css opacity animation
@@ -36,10 +37,7 @@ export class SurveySessionTextAnswers extends Interaction {
         inputLineValues.forEach((inputLineValue) => {
             if (!this.answerIds.includes(inputLineValue.id) && inputLineValue.value) {
                 let textValue = inputLineValue.value;
-                if (questionType === "char_box") {
-                    textValue =
-                        textValue.length > 25 ? textValue.substring(0, 22) + "..." : textValue;
-                } else if (questionType === "date") {
+                if (questionType === "date") {
                     textValue = formatDate(DateTime.fromFormat(textValue, "yyyy-MM-dd"));
                 } else if (questionType === "datetime") {
                     textValue = formatDateTime(
@@ -50,15 +48,14 @@ export class SurveySessionTextAnswers extends Interaction {
                     value: textValue,
                     borderColor: `rgb(${SESSION_CHART_COLORS[this.answerIds.length % 10]})`,
                 });
-                this.el.appendChild(textAnswerEl);
+                this.insert(textAnswerEl, this.el);
                 const spanWidth = textAnswerEl.querySelector("span").offsetWidth;
+                const containerEl = textAnswerEl.querySelector(
+                    ".o_survey_session_text_answer_container"
+                );
                 textAnswerEl.style.width = `calc(${spanWidth}px + 1.2rem)`;
-                textAnswerEl.querySelector(
-                    ".o_survey_session_text_answer_container"
-                ).style.width = `calc(${spanWidth}px + 1.2rem)`;
-                textAnswerEl.querySelector(
-                    ".o_survey_session_text_answer_container"
-                ).style.opacity = "1";
+                containerEl.style.width = `calc(${spanWidth}px + 1.2rem)`;
+                containerEl.style.opacity = "1";
                 this.answerIds.push(inputLineValue.id);
             }
         });

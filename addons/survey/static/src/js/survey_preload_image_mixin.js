@@ -12,16 +12,14 @@
  * @private
  */
 export async function preloadBackground(imageUrl) {
-    var resolvePreload;
+    let resolvePreload;
 
     // We have to manually create a promise here because the "onload" API does not provide one.
-    var preloadPromise = new Promise(function (resolve, reject) {
+    const preloadPromise = new Promise(function (resolve, reject) {
         resolvePreload = resolve;
     });
-    var background = new Image();
-    background.onload = function () {
-        resolvePreload(imageUrl);
-    };
+    const background = new Image();
+    background.addEventListener("load", () => resolvePreload(imageUrl), { once: true });
     background.src = imageUrl;
 
     return preloadPromise;

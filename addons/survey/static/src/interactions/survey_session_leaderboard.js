@@ -10,28 +10,96 @@ export class SurveySessionLeaderboard extends Interaction {
     // This interaction is not needed in the second case. The descendant
     // combinator in the selector is used to select only the first case.
     static selector = ".o_survey_session_manage .o_survey_session_leaderboard";
+    dynamicContent = {
+        _root: {
+            "t-on-showLeaderboard": this.showLeaderboard,
+            "t-on-hideLeaderboard": this.hideLeaderboard,
+        },
+        ".o_survey_session_leaderboard_bar": {
+            "t-att-style": this.getBarStyle,
+        },
+        ".o_survey_session_leaderboard_bar_question": {
+            "t-att-style": this.getBarQuestionStyle,
+        },
+    };
+
+    getBarStyle(barEl) {
+        if (this.leaderboardAnimationPhase === "prepareScores") {
+            // See also this.prepareScores
+            const currentScore = parseInt(
+                barEl.closest(".o_survey_session_leaderboard_item").dataset.currentScore
+            );
+            if (currentScore && currentScore !== 0) {
+                return {
+                    transition: "width 1s cubic-bezier(.4,0,.4,1)",
+                    width: this.BAR_MIN_WIDTH,
+                };
+            }
+        } else if (this.leaderboardAnimationPhase === "sumScores") {
+            // See also this.sumScores
+            const item = barEl.closest(".o_survey_session_leaderboard_item");
+            const updatedScore = parseInt(item.dataset.updatedScore);
+            const questionScore = parseInt(item.dataset.questionScore);
+            const maxUpdatedScore = parseInt(item.dataset.maxUpdatedScore);
+            const baseRatio = maxUpdatedScore ? updatedScore / maxUpdatedScore : 1;
+            const questionRatio = questionScore / (updatedScore || 1);
+            const updatedScoreRatio = 1 - questionRatio;
+            const updatedScoreWidth = `calc(calc(100% - ${this.BAR_WIDTH}) * ${
+                updatedScoreRatio * baseRatio
+            })`;
+            return {
+                transition: "width ease .5s cubic-bezier(.5,0,.66,1.11)",
+                width: updatedScoreWidth,
+                minWidth: "0px",
+            };
+        }
+        return {};
+    }
+
+    getBarQuestionStyle(barEl) {
+        if (this.leaderboardAnimationPhase === "showQuestionScores") {
+            // See also this.showQuestionScores
+            return {
+                transition: "width 1s ease-out",
+                width: `calc(calc(100% - ${this.BAR_WIDTH}) * ${barEl.dataset.widthRatio} + ${this.BAR_MIN_WIDTH})`,
+            };
+        } else if (this.leaderboardAnimationPhase === "sumScores") {
+            // See also this.sumScores
+            const item = barEl.closest(".o_survey_session_leaderboard_item");
+            const updatedScore = parseInt(item.dataset.updatedScore);
+            const questionScore = parseInt(item.dataset.questionScore);
+            const maxUpdatedScore = parseInt(item.dataset.maxUpdatedScore);
+            const baseRatio = maxUpdatedScore ? updatedScore / maxUpdatedScore : 1;
+            const questionRatio = questionScore / (updatedScore || 1);
+            // we keep a min fixed width of 3rem to be able to display "+ 5 p"
+            // even if the user already has 1,000,000 points
+            const questionWidth = `calc(calc(calc(100% - ${this.BAR_WIDTH}) * ${
+                questionRatio * baseRatio
+            }) + ${this.BAR_MIN_WIDTH})`;
+            return {
+                transition: "width ease .5s cubic-bezier(.5,0,.66,1.11)",
+                width: questionWidth,
+            };
+        }
+        return {};
+    }
 
     setup() {
         this.fadeInOutTime = 400;
         this.BAR_MIN_WIDTH = "3rem";
         this.BAR_WIDTH = "24rem";
         this.BAR_HEIGHT = "3.8rem";
-        this.surveyAccessToken = this.el.closest(".o_survey_session_manage").dataset[
-            "surveyAccessToken"
-        ];
+        this.surveyAccessToken = this.el.closest(
+            ".o_survey_session_manage"
+        ).dataset.surveyAccessToken;
         this.sessionResults = this.el.parentElement.querySelector(".o_survey_session_results");
-    }
-
-    start() {
-        this.addListener(this.el, "showLeaderboard", this.showLeaderboard);
-        this.addListener(this.el, "hideLeaderboard", this.hideLeaderboard);
     }
 
     /**
      * Shows the question leaderboard on screen.
      * It's based on the attendees score (descending).
      *
-     * We fade out the $sessionResults to fade in our rendered template.
+     * We fade out the .o_survey_session_results element to fade in our rendered template.
      *
      * The width of the progress bars is set after the rendering to enable a width css animation.
      *
@@ -40,21 +108,18 @@ export class SurveySessionLeaderboard extends Interaction {
     showLeaderboard(ev) {
         let resolveFadeOut;
         let fadeOutPromise;
+        const resultsEl = this.el.parentElement.querySelector(".o_survey_session_results");
         if (ev.detail.fadeOut) {
             fadeOutPromise = new Promise((resolve, reject) => {
                 resolveFadeOut = resolve;
             });
-            fadeOut(
-                this.el.parentElement.querySelector(".o_survey_session_results"),
-                this.fadeInOutTime,
-                () => {
-                    resolveFadeOut();
-                }
-            );
+            fadeOut(resultsEl, this.fadeInOutTime, () => {
+                resolveFadeOut();
+            });
         } else {
             fadeOutPromise = Promise.resolve();
-            this.el.parentElement.querySelector(".o_survey_session_results").style.display = "none";
-            this.el.querySelector(".o_survey_session_leaderboard_container").innerHTML = "";
+            resultsEl.classList.add("d-none");
+            this.removeChildren(this.el.querySelector(".o_survey_session_leaderboard_container"));
         }
 
         const leaderboardPromise = rpc(`/survey/session/leaderboard/${this.surveyAccessToken}`);
@@ -62,10 +127,18 @@ export class SurveySessionLeaderboard extends Interaction {
             this.protectSyncAfterAsync((results) => {
                 const leaderboardResults = results[1];
                 const renderedTemplate = document.createElement("div");
-                renderedTemplate.innerHTML = leaderboardResults;
-                this.el
-                    .querySelector(".o_survey_session_leaderboard_container")
-                    .appendChild(renderedTemplate);
+                const parser = new DOMParser();
+                const parsedResults = parser.parseFromString(leaderboardResults, "text/html").body
+                    .firstChild;
+                if (parsedResults) {
+                    // In case of scored survey with no participants, parsedResults
+                    // would be null and it would break the insert below
+                    this.insert(parsedResults, renderedTemplate);
+                }
+                this.insert(
+                    renderedTemplate,
+                    this.el.querySelector(".o_survey_session_leaderboard_container")
+                );
                 this.el
                     .querySelectorAll(".o_survey_session_leaderboard_item")
                     .forEach((item, index) => {
@@ -83,6 +156,7 @@ export class SurveySessionLeaderboard extends Interaction {
                         await this.waitFor(this.showQuestionScores());
                         await this.waitFor(this.sumScores());
                         await this.waitFor(this.reorderScores());
+                        this.leaderboardAnimationPhase = null;
                     }
                 });
             })
@@ -94,13 +168,13 @@ export class SurveySessionLeaderboard extends Interaction {
      */
     hideLeaderboard() {
         fadeOut(this.el, this.fadeInOutTime, () => {
-            this.el.querySelector(".o_survey_session_leaderboard_container").innerHTML = "";
+            this.removeChildren(this.el.querySelector(".o_survey_session_leaderboard_container"));
             fadeIn(this.sessionResults, this.fadeInOutTime);
         });
     }
 
     /**
-     * This method animates the passed jQuery element from 0 points to {totalScore} points.
+     * This method animates the passed element from 0 points to {totalScore} points.
      * It will create a nice "animated" effect of a counter increasing by {increment} until it
      * reaches the actual score.
      *
@@ -111,7 +185,7 @@ export class SurveySessionLeaderboard extends Interaction {
      * @param {Boolean} plusSign wether or not we add a "+" before the score
      * @private
      */
-    async animateScoreCounter(scoreEl, currentScore, totalScore, increment, plusSign) {
+    animateScoreCounter(scoreEl, currentScore, totalScore, increment, plusSign) {
         this.waitForTimeout(() => {
             const nextScore = Math.min(totalScore, currentScore + increment);
             scoreEl.textContent = `${plusSign ? "+ " : ""}${Math.round(nextScore)} p`;
@@ -125,17 +199,17 @@ export class SurveySessionLeaderboard extends Interaction {
      * Helper to move a score bar from its current position in the leaderboard
      * to a new position.
      *
-     * @param {Element} score the score bar to move
+     * @param {Element} scoreEl the score bar to move
      * @param {Integer} position the new position in the leaderboard
      * @param {Integer} offset an offset in 'rem'
      * @param {Integer} timeout time to wait while moving before resolving the promise
      */
-    async animateMoveTo(score, position, offset, timeout) {
+    animateMoveTo(scoreEl, position, offset, timeout) {
         let animationDone;
         const animationPromise = new Promise(function (resolve) {
             animationDone = resolve;
         });
-        score.style.top = `calc(calc(${this.BAR_HEIGHT} * ${position}) + ${offset}rem)`;
+        scoreEl.style.top = `calc(calc(${this.BAR_HEIGHT} * ${position}) + ${offset}rem)`;
         this.waitForTimeout(animationDone, timeout);
         return animationPromise;
     }
@@ -155,15 +229,7 @@ export class SurveySessionLeaderboard extends Interaction {
             animationDone = resolve;
         });
         this.waitForTimeout(() => {
-            this.el.querySelectorAll(".o_survey_session_leaderboard_bar").forEach((bar) => {
-                const currentScore = parseInt(
-                    bar.closest(".o_survey_session_leaderboard_item").dataset["currentScore"]
-                );
-                if (currentScore && currentScore !== 0) {
-                    bar.style.transition = "width 1s cubic-bezier(.4,0,.4,1)";
-                    bar.style.width = this.BAR_MIN_WIDTH;
-                }
-            });
+            this.leaderboardAnimationPhase = "prepareScores";
             this.waitForTimeout(animationDone, 1000);
         }, 300);
         return animationPromise;
@@ -189,6 +255,7 @@ export class SurveySessionLeaderboard extends Interaction {
             animationDone = resolve;
         });
         this.waitForTimeout(() => {
+            this.leaderboardAnimationPhase = "reorderScores";
             this.el.querySelectorAll(".o_survey_session_leaderboard_item").forEach(async (item) => {
                 const currentPosition = parseInt(item.dataset.currentPosition);
                 const newPosition = parseInt(item.dataset.newPosition);
@@ -222,13 +289,10 @@ export class SurveySessionLeaderboard extends Interaction {
             animationDone = resolve;
         });
         this.waitForTimeout(() => {
+            this.leaderboardAnimationPhase = "showQuestionScores";
             this.el
                 .querySelectorAll(".o_survey_session_leaderboard_bar_question")
                 .forEach((barEl) => {
-                    const width = `calc(calc(100% - ${this.BAR_WIDTH}) * ${barEl.dataset.widthRatio} + ${this.BAR_MIN_WIDTH})`;
-                    barEl.style.transition = "width 1s ease-out";
-                    barEl.style.width = width;
-
                     const scoreEl = barEl.querySelector(
                         ".o_survey_session_leaderboard_bar_question_score"
                     );
@@ -281,9 +345,8 @@ export class SurveySessionLeaderboard extends Interaction {
         const animationPromise = new Promise(function (resolve) {
             animationDone = resolve;
         });
-        // values that felt the best after a lot of testing
-        const growthAnimation = "cubic-bezier(.5,0,.66,1.11)";
         this.waitForTimeout(() => {
+            this.leaderboardAnimationPhase = "sumScores";
             this.el.querySelectorAll(".o_survey_session_leaderboard_item").forEach((item) => {
                 const currentScore = parseInt(item.dataset.currentScore);
                 const updatedScore = parseInt(item.dataset.updatedScore);
@@ -298,31 +361,6 @@ export class SurveySessionLeaderboard extends Interaction {
                     increment,
                     false
                 );
-                const maxUpdatedScore = parseInt(item.dataset.maxUpdatedScore);
-                const baseRatio = maxUpdatedScore ? updatedScore / maxUpdatedScore : 1;
-                const questionScore = parseInt(item.dataset.questionScore);
-                const questionRatio =
-                    questionScore / (updatedScore && updatedScore !== 0 ? updatedScore : 1);
-                // we keep a min fixed width of 3rem to be able to display "+ 5 p"
-                // even if the user already has 1,000,000 points
-                const questionWidth = `calc(calc(calc(100% - ${this.BAR_WIDTH}) * ${
-                    questionRatio * baseRatio
-                }) + ${this.BAR_MIN_WIDTH})`;
-                const questionBar = item.querySelector(
-                    ".o_survey_session_leaderboard_bar_question"
-                );
-                questionBar.style.transition = `width ease .5s ${growthAnimation}`;
-                questionBar.style.width = questionWidth;
-
-                const updatedScoreRatio = 1 - questionRatio;
-                const updatedScoreWidth = `calc(calc(100% - ${this.BAR_WIDTH}) * ${
-                    updatedScoreRatio * baseRatio
-                })`;
-                const scoreBar = item.querySelector(".o_survey_session_leaderboard_bar");
-                scoreBar.style.minWidth = "0px";
-                scoreBar.style.transition = `width ease .5s ${growthAnimation}`;
-                scoreBar.style.width = updatedScoreWidth;
-
                 this.waitForTimeout(animationDone, 500);
             });
         }, 1400);

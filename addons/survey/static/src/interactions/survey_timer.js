@@ -9,10 +9,15 @@ export class SurveyTimer extends Interaction {
     start() {
         const surveyFormContentEl = document.querySelector(".o_survey_form_content_data");
         const surveySessionManageEl = document.querySelector(".o_survey_session_manage");
-
+        this.timeDifference = null;
         if (surveyFormContentEl) {
             // If the interaction is starting in a survey_form, the timer is
             // ready to start.
+            if (surveyFormContentEl.dataset.serverTime) {
+                this.timeDifference = DateTime.utc().diff(
+                    deserializeDateTime(surveyFormContentEl.dataset.serverTime)
+                ).milliseconds;
+            }
             this.startTimer(surveyFormContentEl.dataset);
         } else if (surveySessionManageEl) {
             // If the interaction is starting in a survey_session_manage, the
@@ -26,21 +31,16 @@ export class SurveyTimer extends Interaction {
     startTimer(timerData) {
         this.timeLimitMinutes = Number(timerData.timeLimitMinutes);
         this.timer = timerData.timer;
-        this.timeDifference = null;
         this.surveyTimerInterval = null;
-        const serverTime = timerData.serverTime;
-        if (serverTime) {
-            this.timeDifference = DateTime.utc().diff(deserializeDateTime(serverTime)).milliseconds;
-        }
         this.setupTimer();
     }
 
     /**
-    * Two responsibilities: Validate that the time limit is not exceeded and Run timer otherwise.
-    * If the end-user's clock OR the system clock is desynchronized,
-    * we apply the difference in the clocks (if the time difference is more than 500 ms).
-    * This makes the timer fair across users and helps avoid early submissions to the server.
-    */
+     * Two responsibilities: Validate that the time limit is not exceeded and Run timer otherwise.
+     * If the end-user's clock OR the system clock is desynchronized,
+     * we apply the difference in the clocks (if the time difference is more than 500 ms).
+     * This makes the timer fair across users and helps avoid early submissions to the server.
+     */
     setupTimer() {
         this.countDownDate = DateTime.fromISO(this.timer, { zone: "utc" }).plus({
             minutes: this.timeLimitMinutes,

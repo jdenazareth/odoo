@@ -7,7 +7,11 @@ import { Interaction } from "@web/public/interaction";
 
 export class SurveySessionChart extends Interaction {
     static selector = ".o_survey_session_chart";
-
+    dynamicContent = {
+        _root: {
+            "t-on-updateState": this.updateState,
+        },
+    };
     setup() {
         const sessionManageEl = this.el.closest(".o_survey_session_manage");
         this.questionType = sessionManageEl.dataset.questionType;
@@ -25,12 +29,15 @@ export class SurveySessionChart extends Interaction {
     }
 
     start() {
-        this.addListener(this.el, "updateState", this.updateState);
         const canvas = this.el.querySelector("canvas");
         const ctx = canvas.getContext("2d");
         this.chart = new Chart(ctx, this.buildChartConfiguration());
         this.registerCleanup(() => this.chart.destroy());
-        // survey_session_manage waits for the following event to start
+        // survey_session_manage waits for us to start.
+        // If we are ready before survey_session_manage, this is signaled
+        // by the presence of the class `chart_is_ready`. If survey_session_manage
+        // is ready before us, it will wait for the signal on the bus.
+        this.el.classList.add("chart_is_ready");
         this.env.bus.trigger("SURVEY:CHART_INTERACTION_STARTED");
     }
 
@@ -68,7 +75,7 @@ export class SurveySessionChart extends Interaction {
         if (this.chart) {
             // only a single dataset for our bar charts
             const chartData = this.chart.data.datasets[0].data;
-            for (let i = 0, l = chartData.length; i < l; i++) {
+            for (let i = 0; i < chartData.length; i++) {
                 const value = this.showInputs ? this.questionStatistics[i].count : 0;
                 this.chart.data.datasets[0].data[i] = value;
             }
@@ -271,9 +278,7 @@ export class SurveySessionChart extends Interaction {
      * Returns the label of the associated survey.question.answer.
      */
     extractChartLabels() {
-        return this.questionStatistics.map(function (point) {
-            return point.text;
-        });
+        return this.questionStatistics.map((point) => point.text);
     }
 
     /**
@@ -281,9 +286,7 @@ export class SurveySessionChart extends Interaction {
      * The chart will update afterwards as attendees add their user inputs.
      */
     extractChartData() {
-        return this.questionStatistics.map(function () {
-            return 0;
-        });
+        return Array(this.questionStatistics.length).fill(0);
     }
 
     /**
@@ -320,11 +323,11 @@ export class SurveySessionChart extends Interaction {
      *   in 'this.answersValidity'
      */
     getLabelColor(metaData) {
-        return this.showAnswers && this.hasCorrectAnswers
-            ? this.isValidAnswer(metaData.dataIndex)
-                ? "#2CBB70"
-                : "#D9534F"
-            : "#212529";
+        let color = "#212529";
+        if (this.showAnswers && this.hasCorrectAnswers) {
+            color = this.isValidAnswer(metaData.dataIndex) ? "#2CBB70" : "#D9534F";
+        }
+        return color;
     }
 
     /**
