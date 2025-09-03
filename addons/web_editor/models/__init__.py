@@ -8,6 +8,4 @@ from . import ir_http
 from . import ir_websocket
 from . import models
 
-from . import assets
-
 from . import test_models
