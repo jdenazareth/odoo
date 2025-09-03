@@ -27,7 +27,7 @@ class Action extends Component {
     }
 
     get Dropdown() {
-        if (this.env.inDiscussCallView) {
+        if (this.env.inDiscussCallView?.isPip) {
             return CallDropdown;
         }
         return Dropdown;

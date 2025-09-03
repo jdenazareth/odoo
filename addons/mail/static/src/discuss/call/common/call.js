@@ -81,7 +81,14 @@ export class Call extends Component {
         });
         useHotkey("shift+d", () => this.rtc.toggleDeafen());
         useHotkey("shift+m", () => this.rtc.toggleMicrophone());
-        useSubEnv({ inDiscussCallView: true });
+        const self = this;
+        useSubEnv({
+            inDiscussCallView: {
+                get isPip() {
+                    return self.props.isPip;
+                },
+            },
+        });
     }
 
     get thread() {
