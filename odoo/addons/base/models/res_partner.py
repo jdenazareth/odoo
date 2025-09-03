@@ -12,9 +12,11 @@ from random import randint
 from werkzeug import urls
 
 from odoo import api, fields, models, tools, _, Command
+from odoo.tools import SQL
 from odoo.exceptions import RedirectWarning, UserError, ValidationError
 
 import typing
+
 if typing.TYPE_CHECKING:
     from .res_users import ResUsers
     from .res_bank import ResPartnerBank
@@ -248,7 +250,6 @@ class ResPartner(models.Model):
     category_id: ResPartnerCategory = fields.Many2many('res.partner.category', column1='partner_id',
                                     column2='category_id', string='Tags', default=_default_category)
     active = fields.Boolean(default=True)
-    employee = fields.Boolean(help="Check this box if this contact is an Employee.")
     function = fields.Char(string='Job Position')
     type = fields.Selection(
         [('contact', 'Contact'),
@@ -327,6 +328,22 @@ class ResPartner(models.Model):
         "Contacts require a name",
     )
 
+    def init(self):
+        if not self.env.registry.has_trigram:
+            return
+        index_part = []
+        for fname_searched in self._rec_names_search:
+            field_identifier = SQL.identifier(fname_searched)
+            if self.env.registry.has_unaccent:
+                index_part.append(SQL("unaccent(%s) gin_trgm_ops", field_identifier))
+            else:
+                index_part.append(SQL("%s gin_trgm_ops", field_identifier))
+
+        self.env.execute_query(SQL('''
+            CREATE INDEX IF NOT EXISTS res_partner__name_search_trigram ON res_partner
+            USING gin (%s)
+        ''', SQL(", ").join(index_part)))
+
     def _get_street_split(self):
         self.ensure_one()
         return tools.street_split(self.street or '')
@@ -396,15 +413,14 @@ class ResPartner(models.Model):
     @api.depends('parent_id')
     def _compute_lang(self):
         """ While creating / updating child contact, take the parent lang by
-        default if any. 0therwise, fallback to default context / DB lang """
+        default if any. Otherwise, fallback to default context / DB lang """
         for partner in self.filtered('parent_id'):
             partner.lang = partner.parent_id.lang or self.default_get(['lang']).get('lang') or self.env.lang
 
     @api.depends('lang')
     def _compute_active_lang_count(self):
         lang_count = len(self.env['res.lang'].get_installed())
-        for partner in self:
-            partner.active_lang_count = lang_count
+        self.active_lang_count = lang_count
 
     @api.depends('tz')
     def _compute_tz_offset(self):
