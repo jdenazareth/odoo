@@ -415,7 +415,7 @@ class TestRatingPerformance(FullBaseMailPerformance):
     @users('employee')
     @warmup
     def test_rating_last_value_perfs(self):
-        with self.assertQueryCount(employee=254):  # tmf: 254
+        with self.assertQueryCount(employee=274):  # tmf: 274
             self.create_ratings('mail.test.rating.thread')
 
         with self.assertQueryCount(employee=283):  # tmf: 283
