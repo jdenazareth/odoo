@@ -1,0 +1,28 @@
+<templates xml:space="preserve">
+    <t t-name="html_editor.ColorPickerGradientTab">
+        <t t-set="currentGradient" t-value="getCurrentGradientColor()" />
+        <div class="o_colorpicker_sections p-2 d-grid gap-1" style="grid-template-columns: 1fr 1fr;" 
+            t-on-click="props.parent.onColorApply.bind(props.parent)"
+            t-on-mouseover="props.parent.onColorHover.bind(props.parent)"
+            t-on-mouseout="props.parent.onColorHoverOut.bind(props.parent)"
+            t-on-focusin="props.parent.onColorFocusin.bind(props.parent)"
+            t-on-focusout="props.parent.onColorFocusout.bind(props.parent)"
+            >
+            <t t-set="gradientsWithOpacity" t-value="
+                DEFAULT_GRADIENT_COLORS.map((gradient) => applyOpacityToGradient(gradient, props.parent.props.defaultOpacity))" />
+            <t t-foreach="gradientsWithOpacity" t-as="gradient" t-key="gradient">
+                <button class="w-100 m-0 o_color_button o_gradient_color_button btn p-0" t-att-class="{'selected': currentGradient?.includes(gradient)}" 
+                    t-attf-style="background-image: #{gradient};" t-att-data-color="gradient"/>
+            </t>
+        </div>
+        <div class="px-2">
+            <button t-attf-style="{{ currentGradient ? `background-image: ${currentGradient}` : '' }};" class="w-50 border btn mb-2 o_custom_gradient_button"
+                t-att-class="{'selected': currentGradient and !gradientsWithOpacity.includes(currentGradient)}" t-att-data-color="currentGradient"
+                t-on-click="toggleGradientPicker" title="Define a custom gradient">
+                Custom
+            </button>
+            <GradientPicker t-if="state.showGradientPicker" onGradientChange="props.parent.applyColor.bind(props.parent)"
+                selectedGradient="getCurrentGradientColor()" noTransparency="props.parent.props.noTransparency"/>
+        </div>
+    </t>
+</templates>

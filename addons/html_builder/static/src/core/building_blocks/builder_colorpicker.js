@@ -11,6 +11,8 @@ import {
 } from "../utils";
 import { isColorGradient } from "@web/core/utils/colors";
 import { getAllUsedColors } from "@html_builder/utils/utils_css";
+import { ColorPickerThemeTab } from "./color_picker_theme_tab";
+import { ColorPickerGradientTab } from "@html_editor/main/font/color_picker_gradient_tab";
 
 // TODO replace by useInputBuilderComponent after extract unit by AGAU
 export function useColorPickerBuilderComponent() {
@@ -146,6 +148,10 @@ export class BuilderColorPicker extends Component {
                 grayscales: this.props.grayscales,
                 defaultOpacity: this.props.defaultOpacity,
                 className: "o-hb-colorpicker",
+                extraTabs: [
+                    { name: "theme", component: ColorPickerThemeTab },
+                    { name: "gradient", component: ColorPickerGradientTab },
+                ],
             },
             {
                 onClose: onPreviewRevert,

@@ -6,6 +6,7 @@ import { browser } from "@web/core/browser/browser";
 import { cleanZWChars, deduceURLfromText } from "./utils";
 import { useColorPicker } from "@web/core/color_picker/color_picker";
 import { CheckBox } from "@web/core/checkbox/checkbox";
+import { ColorPickerGradientTab } from "../font/color_picker_gradient_tab";
 
 const DEFAULT_CUSTOM_TEXT_COLOR = "#714B67";
 const DEFAULT_CUSTOM_FILL_COLOR = "#ffffff";
@@ -166,6 +167,7 @@ export class LinkPopover extends Component {
                             colorStateRef === "customFillColorState"
                                 ? ["solid", "custom", "gradient"]
                                 : ["solid", "custom"],
+                        extraTabs: [{ name: "gradient", component: ColorPickerGradientTab }],
                         getUsedCustomColors: () => [],
                         colorPrefix: "",
                         themeColorPrefix: "hb-cp-",
