@@ -135,14 +135,22 @@ patch(LinkPopover.prototype, {
         this.state.url = val;
         this.onChange();
     },
+    isFrontendUrl(url) {
+        const parsedUrl = new URL(url);
+        return (
+            browser.location.hostname === parsedUrl.hostname &&
+            !parsedUrl.pathname.startsWith("/odoo") &&
+            !parsedUrl.pathname.startsWith("/web") &&
+            !parsedUrl.pathname.startsWith("/@/")
+        );
+    },
     onClickForcePreviewMode(ev) {
         if (this.props.linkElement.href) {
             const currentUrl = new URL(this.props.linkElement.href);
+            // only when we are on a frontend page (in website builder) and the link is also a frontend link
             if (
-                browser.location.hostname === currentUrl.hostname &&
-                !currentUrl.pathname.startsWith("/odoo") &&
-                !currentUrl.pathname.startsWith("/web") &&
-                !currentUrl.pathname.startsWith("/@/")
+                this.isFrontendUrl(browser.location.href) &&
+                this.isFrontendUrl(this.props.linkElement.href)
             ) {
                 ev.preventDefault();
                 currentUrl.pathname = `/@${currentUrl.pathname}`;
