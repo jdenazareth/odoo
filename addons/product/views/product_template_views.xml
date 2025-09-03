@@ -98,9 +98,14 @@
                                     widget="many2many_tags"
                                     options="{
                                         'edit_tags': True,
-                                        'color_field': 'color'
+                                        'color_field': 'color',
                                     }"
-                                    context="{'default_attribute_id': attribute_id, 'show_attribute': False}"/>
+                                    context="{
+                                        'default_attribute_id': attribute_id,
+                                        'show_attribute': False,
+                                        'form_view_ref': 'product.product_attribute_value_form',
+                                    }"
+                            />
                             <button string="Configure" class="float-end btn-secondary"
                                 type="object" name="action_open_attribute_values"
                                 groups="product.group_product_variant"/>

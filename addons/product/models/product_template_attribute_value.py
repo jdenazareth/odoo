@@ -54,7 +54,7 @@ class ProductTemplateAttributeValue(models.Model):
         relation='product_template_attribute_excluded_value_ids_rel',
         column1='product_template_attribute_value_id',
         column2='excluded_product_template_attribute_value_id',
-        domain="[('product_tmpl_id', '=', product_tmpl_id),('id', '!=', id),('ptav_active', '=', True)]",
+        domain="[('product_tmpl_id', '=', product_tmpl_id),('attribute_id', '!=', attribute_id),('ptav_active', '=', True)]",
     )
 
     # related fields: product template and product attribute
@@ -206,3 +206,13 @@ class ProductTemplateAttributeValue(models.Model):
         if only_active:
             all_values = all_values._only_active()
         return len(all_values) == 1
+
+    @api.readonly
+    def action_edit_value(self):
+        return {
+            'type': 'ir.actions.act_window',
+            'res_model': 'product.attribute.value',
+            'res_id': self.product_attribute_value_id.id,
+            'view_mode': 'form',
+            'target': 'new',
+        }
