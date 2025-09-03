@@ -1226,3 +1226,32 @@ class TestInvoicePurchaseMatch(TestPurchaseToInvoiceCommon):
         move_form.purchase_vendor_bill_id = self.env['purchase.bill.union'].browse(-po2.id)
         invoice2 = move_form.save()
         self.assertFalse(invoice2.invoice_user_id)
+
+    def test_po_matching_credit_note(self):
+        po = self.init_purchase(partner=self.partner_a, products=[self.product_order])
+        pol = po.order_line
+        pol.product_id.purchase_method = 'receive'
+        pol.product_qty = 3
+        po.button_confirm()
+
+        bill = self.init_invoice(move_type='in_invoice', partner=self.partner_a, products=[self.product_order])
+        bill.invoice_line_ids.quantity = 3
+
+        match_lines = self.env['purchase.bill.line.match'].search([('partner_id', '=', self.partner_a.id)])
+        match_lines.action_match_lines()
+
+        bill.action_post()
+        pol.qty_received = 2
+
+        credit_note_form = Form(self.env['account.move'].with_context(default_move_type='in_refund'))
+        credit_note_form.partner_id = self.partner_a
+        with credit_note_form.invoice_line_ids.new() as line_form:
+            line_form.name = "Test"
+        credit_note = credit_note_form.save()
+
+        self.env['purchase.order.line'].flush_model()
+        match_lines = self.env['purchase.bill.line.match'].search([('partner_id', '=', self.partner_a.id)])
+        self.assertEqual(match_lines.pol_id, pol)
+
+        match_lines.action_match_lines()
+        self.assertEqual(credit_note.invoice_line_ids.quantity, 1)
