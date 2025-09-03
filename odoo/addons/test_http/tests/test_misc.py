@@ -1,12 +1,13 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 import json
+import weakref
 from importlib import metadata
 from io import StringIO
 from socket import gethostbyname
 from unittest.mock import patch
 
-import odoo
+import odoo.http
 from odoo.http import content_disposition, root
 from odoo.tests import tagged
 from odoo.tests.common import HOST, BaseCase, get_db_name, new_test_user
@@ -201,6 +202,24 @@ class TestHttpCors(TestHttpBase):
         self.assertEqual(res_post.status_code, 200)
         self.assertEqual(res_post.headers.get('Access-Control-Allow-Origin'), '*')
         self.assertEqual(res_post.headers.get('Access-Control-Allow-Methods'), 'POST')
+
+
+@tagged('post_install', '-at_install')
+class TestDeallocated(TestHttpBase):
+    def test_deallocated_request(self):
+        Request = odoo.http.Request
+        set_request_dispatcher = Request._set_request_dispatcher
+        request = None
+
+        def _set_request_dispatcher(self, rule):
+            nonlocal request
+            request = weakref.ref(self)
+            set_request_dispatcher(self, rule)
+
+        with patch.object(Request, '_set_request_dispatcher', _set_request_dispatcher):
+            self.url_open('/test_http/greeting-public')
+            self.assertIsNotNone(request, "_set_request_dispatcher not called")
+            self.assertIsNone(request(), "Request was not deallocated after the call")
 
 
 @tagged('post_install', '-at_install')
