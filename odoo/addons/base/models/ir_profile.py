@@ -125,6 +125,8 @@ class IrProfile(models.Model):
                 sp.add(f'sql {profile.id}', json.loads(profile.sql))
             if (params['frames_profile'] or params['combined_profile']) and profile.traces_async:
                 sp.add(f'frames {profile.id}', json.loads(profile.traces_async))
+            if (params['frames_profile'] or params['combined_profile']) and profile.traces_sync:
+                sp.add(f'frames {profile.id}', json.loads(profile.traces_sync))
             if params['profile_aggregation_mode'] == 'tabs':
                 profile._add_outputs(sp, f'{profile.id} {profile.name}' if len(self) > 1 else '', params)
 

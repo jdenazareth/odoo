@@ -1,14 +1,14 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
-from contextlib import nullcontext, ExitStack
-from datetime import datetime
 import json
 import logging
-import sys
-import time
-import threading
 import re
+import sys
+import threading
+import time
 import tracemalloc
+from contextlib import ExitStack, nullcontext
+from datetime import datetime
 
 from psycopg2 import OperationalError
 
@@ -16,7 +16,6 @@ from odoo import tools
 from odoo.tools import SQL
 
 from .gc import disabling_gc
-
 
 _logger = logging.getLogger(__name__)
 
@@ -26,17 +25,12 @@ real_time = time.time.__call__
 real_cpu_time = time.thread_time.__call__
 
 
-def _format_frame(frame):
-    code = frame.f_code
-    return (code.co_filename, frame.f_lineno, code.co_name, '')
-
-
 def _format_stack(stack):
     return [list(frame) for frame in stack]
 
 
 def get_current_frame(thread=None):
-    if thread:
+    if thread is not None:
         frame = sys._current_frames()[thread.ident]
     else:
         frame = sys._getframe()
@@ -47,12 +41,15 @@ def get_current_frame(thread=None):
 
 def _get_stack_trace(frame, limit_frame=None):
     stack = []
-    while frame is not None and frame != limit_frame:
-        stack.append(_format_frame(frame))
+    while frame is not None and frame is not limit_frame:
+        code = frame.f_code
+        line = (code.co_filename, frame.f_lineno, code.co_name, '')
+        stack.append(line)
         frame = frame.f_back
     if frame is None and limit_frame:
         _logger.runbot("Limit frame was not found")
-    return list(reversed(stack))
+    stack.reverse()
+    return stack
 
 
 def stack_size():
@@ -117,27 +114,27 @@ class Collector:
     def stop(self):
         """ Stop the collector. """
 
-    def add(self, entry=None, frame=None):
+    def add(self, entry=None, frame=None, check_limit=True):
         """ Add an entry (dict) to this collector. """
+        if (
+            check_limit
+            and self.profiler.entry_count_limit
+            and self.profiler.entry_count() >= self.profiler.entry_count_limit
+        ):
+            self.profiler.end()
+        if entry is None:
+            entry = {}
+        if 'stack' in entry:
+            stack = entry['stack']
+        else:
+            frame = frame or get_current_frame(self.profiler.init_thread)
+            stack = _get_stack_trace(frame, self.profiler.init_frame)
         self._entries.append({
-            'stack': self._get_stack_trace(frame),
+            'stack': stack,
             'exec_context': getattr(self.profiler.init_thread, 'exec_context', ()),
             'start': real_time(),
-            **(entry or {}),
+            **entry,
         })
-
-    def progress(self, entry=None, frame=None):
-        """ Checks if the limits were met and add to the entries"""
-        if self.profiler.entry_count_limit \
-            and self.profiler.entry_count() >= self.profiler.entry_count_limit:
-            self.profiler.end()
-
-        self.add(entry=entry,frame=frame)
-
-    def _get_stack_trace(self, frame=None):
-        """ Return the stack trace to be included in a given entry. """
-        frame = frame or get_current_frame(self.profiler.init_thread)
-        return _get_stack_trace(frame, self.profiler.init_frame)
 
     def post_process(self):
         for entry in self._entries:
@@ -172,7 +169,7 @@ class SQLCollector(Collector):
         self.profiler.init_thread.query_hooks.remove(self.hook)
 
     def hook(self, cr, query, params, query_start, query_time):
-        self.progress({
+        self.add({
             'query': str(query),
             'full_query': str(cr._format(query, params)),
             'start': query_start,
@@ -193,16 +190,15 @@ class _BasePeriodicCollector(Collector):
 
     :param interval (float): time to wait in seconds between two samples.
     """
-    _min_interval = 0.001  # minimum interval allowed
+    _min_interval = 0.0001  # minimum interval allowed
     _max_interval = 5    # maximum interval allowed
     _default_interval = 0.001
 
     def __init__(self, interval=None):  # check duration. dynamic?
         super().__init__()
-        self.active = False
+        self._end_time = real_time()
         self.frame_interval = interval or self._default_interval
         self.__thread = threading.Thread(target=self.run)
-        self.last_frame = None
 
     def start(self):
         interval = self.profiler.params.get(f'{self.name}_interval')
@@ -211,49 +207,69 @@ class _BasePeriodicCollector(Collector):
         init_thread = self.profiler.init_thread
         if not hasattr(init_thread, 'profile_hooks'):
             init_thread.profile_hooks = []
-        init_thread.profile_hooks.append(self.progress)
+        init_thread.profile_hooks.append(self.add)
+        self._end_time = None
         self.__thread.start()
 
     def run(self):
-        self.active = True
-        self.last_time = real_time()
-        while self.active:  # maybe add a check on parent_thread state?
-            self.progress()
-            time.sleep(self.frame_interval)
+        start_time = real_time()
+        profiling_duration = 0.0
+        counter = 0
+        while self._end_time is None:
+            counter += 1
+            loop_time = real_time()
+            self.add()
+            loop_duration = real_time() - loop_time
+            profiling_duration += loop_duration
+            # Note: This may not be very precise. Most systems will sleep at
+            # minimum between 1 and 5 ms. "The suspension time may be longer
+            # than requested by an arbitrary amount, because of the scheduling
+            # of other activity in the system."
+            time.sleep(max(self.frame_interval - loop_duration, 0))
 
         self._entries.append({'stack': [], 'start': real_time()})  # add final end frame
+        total_duration = (self._end_time - start_time) or 0.000001
+        overhead = profiling_duration / total_duration
+        profiler_speed = profiling_duration / counter if counter else 0
+        _logger.debug("%s collector: #%d loops with overhead %.2f%% (profiler avg time %dus)",
+            self.name, counter, overhead * 100, int(profiler_speed * 1000000))
 
     def stop(self):
-        self.active = False
+        self._end_time = real_time()
         self.__thread.join()
-        self.profiler.init_thread.profile_hooks.remove(self.progress)
+        self.profiler.init_thread.profile_hooks.remove(self.add)
 
 
 class PeriodicCollector(_BasePeriodicCollector):
 
     name = 'traces_async'
 
-    def add(self, entry=None, frame=None):
+    def __init__(self, interval=None):
+        super().__init__(interval)
+        self._last_frame = 0  # keep the id of the object to avoid keeping references
+        self._last_time = 0
+
+    def add(self, entry=None, frame=None, check_limit=True):
         """ Add an entry (dict) to this collector. """
-        if self.last_frame:
-            duration = real_time() - self._last_time
-            if duration > self.frame_interval * 10 and self.last_frame:
+        now = real_time()
+        if self._last_frame:
+            duration = now - self._last_time
+            if duration > self.frame_interval * 10 and self._last_frame:
                 # The profiler has unexpectedly slept for more than 10 frame intervals. This may
                 # happen when calling a C library without releasing the GIL. In that case, the
                 # last frame was taken before the call, and the next frame is after the call, and
                 # the call itself does not appear in any of those frames: the duration of the call
                 # is incorrectly attributed to the last frame.
                 self._entries[-1]['stack'].append(('profiling', 0, '⚠ Profiler freezed for %s s' % duration, ''))
-            self.last_frame = None  # skip duplicate detection for the next frame.
-        self._last_time = real_time()
+            self._last_frame = 0  # skip duplicate detection for the next frame.
+        self._last_time = now
 
         frame = frame or get_current_frame(self.profiler.init_thread)
-        if frame == self.last_frame:
+        if id(frame) == self._last_frame:
             # don't save if the frame is exactly the same as the previous one.
-            # maybe modify the last entry to add a last seen?
             return
-        self.last_frame = frame
-        super().add(entry=entry, frame=frame)
+        super().add({'start': now}, frame)
+        self._last_frame = id(frame)
 
 
 _lock = threading.Lock()
@@ -271,16 +287,18 @@ class MemoryCollector(_BasePeriodicCollector):
         tracemalloc.start()
         super().start()
 
-    def add(self, entry=None, frame=None):
+    def add(self, entry=None, frame=None, check_limit=True):
         """ Add an entry (dict) to this collector. """
-        self._entries.append({
+        assert entry is None
+        super().add({
             'start': real_time(),
             'memory': tracemalloc.take_snapshot(),
-        })
+            'stack': None,  # prevent getting the stack trace
+        }, check_limit=check_limit)
 
     def stop(self):
-        _lock.release()
         tracemalloc.stop()
+        _lock.release()
         super().stop()
 
     def post_process(self):
@@ -295,52 +313,78 @@ class MemoryCollector(_BasePeriodicCollector):
 class SyncCollector(Collector):
     """
     Record complete execution synchronously.
-    Note that --limit-memory-hard may need to be increased when launching Odoo.
+    Warning, the overhead of this collector is quite huge!
     """
     name = 'traces_sync'
+
+    def __init__(self):
+        super().__init__()
+        # skip logging extremely small function calls
+        self.min_resolution = 0.000_001
 
     def start(self):
         if sys.gettrace() is not None:
             _logger.error("Cannot start SyncCollector, settrace already set: %s", sys.gettrace())
         assert not self._processed, "You cannot start SyncCollector after accessing entries."
+        self._entries.append({'stack': (), 'start': real_time()})  # first dummy entry
         sys.settrace(self.hook)  # todo test setprofile, but maybe not multithread safe
 
     def stop(self):
         sys.settrace(None)
 
-    def hook(self, _frame, event, _arg=None):
-        if event == 'line':
-            return
-        entry = {'event': event, 'frame': _format_frame(_frame)}
-        if event == 'call' and _frame.f_back:
-            # we need the parent frame to determine the line number of the call
-            entry['parent_frame'] = _format_frame(_frame.f_back)
-        self.progress(entry, frame=_frame)
+    def hook(self, frame, event, _arg=None):
+        entries = self._entries
+        last_entry = entries[-1]
+        stack = last_entry['stack']
+        if event == 'call':
+            frame.f_trace_lines = False  # disable line tracing
+            # Getting the stack trace by using a simple stack which is a tuple
+            # (parent, frame) so that a lot of the data is shared and we don't
+            # keep frames in memory.
+            code = frame.f_code
+            line = (code.co_filename, frame.f_lineno, code.co_name, '')
+            if stack:
+                # Update line number of the parent call
+                parent_stack, parent_line = stack
+                parent_line = (parent_line[0], frame.f_back.f_lineno, parent_line[2], '')
+                stack = (parent_stack, parent_line)
+            entries.append({
+                'stack': (stack, line),
+                'start': real_time(),
+            })
+        elif event == 'return':
+            start = real_time()
+            if last_entry.get('end') or start - last_entry['start'] >= self.min_resolution:
+                if stack:
+                    stack = stack[0]  # pop
+                entries.append({
+                    'stack': stack,
+                    'start': start,
+                    'end': True,  # end of function call flag
+                })
+            else:
+                entries.pop()
         return self.hook
 
-    def _get_stack_trace(self, frame=None):
-        # Getting the full stack trace is slow, and not useful in this case.
-        # SyncCollector only saves the top frame and event at each call and
-        # recomputes the complete stack at the end.
-        return None
-
     def post_process(self):
+        self._entries.pop(0)  # remove the dummy entry
         # Transform the evented traces to full stack traces. This processing
         # could be avoided since speedscope will transform that back to
         # evented anyway, but it is actually simpler to integrate into the
         # current speedscope logic, especially when mixed with SQLCollector.
         # We could improve it by saving as evented and manage it later.
-        stack = []
+        _logger.debug("%s collected %d traces", self.name, len(self._entries))
         for entry in self._entries:
-            frame = entry.pop('frame')
-            event = entry.pop('event')
-            if event == 'call':
-                if stack:
-                    stack[-1] = entry.pop('parent_frame')
-                stack.append(frame)
-            elif event == 'return':
-                stack.pop()
-            entry['stack'] = stack[:]
+            # remove unneeded flag
+            entry.pop('end', None)
+            # convert tuple stack into a list
+            tuple_stack = entry['stack']
+            stack = []
+            while tuple_stack:
+                tuple_stack, line = tuple_stack
+                stack.append(line)
+            stack.reverse()
+            entry['stack'] = stack
         super().post_process()
 
 
@@ -494,7 +538,7 @@ class QwebCollector(Collector):
                     assert event == "leave"
                     data = stack.pop()
 
-        self.add({'results': {'archs': archs, 'data': results}})
+        self.add({'results': {'archs': archs, 'data': results}}, check_limit=False)
         super().post_process()
 
 
