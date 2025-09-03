@@ -215,6 +215,9 @@ export class SelectionPlugin extends Plugin {
             }
         });
         this.addDomListener(this.editable, "mousedown", (ev) => {
+            if (ev.detail === 1) {
+                this.clickedLink = closestElement(ev.target, "a");
+            }
             if (ev.detail === 2) {
                 this.correctDoubleClick = true;
             }
@@ -292,6 +295,26 @@ export class SelectionPlugin extends Plugin {
         }
     }
 
+    setSelectionInsideLink(node, offset) {
+        let newSelection;
+        if (this.areNodeContentsFullySelected(node.nextSibling)) {
+            newSelection = {
+                anchorNode: node,
+                anchorOffset: offset,
+                focusNode: node,
+                focusOffset: node.length,
+            };
+        } else {
+            newSelection = {
+                anchorNode: node,
+                anchorOffset: 0,
+                focusNode: node,
+                focusOffset: offset,
+            };
+        }
+        return this.setSelection(newSelection);
+    }
+
     /**
      * Update the active selection to the current selection in the editor.
      */
@@ -301,7 +324,7 @@ export class SelectionPlugin extends Plugin {
         const selectionData = this.getSelectionData();
         if (selectionData.documentSelectionIsInEditable && this.correctDoubleClick) {
             this.correctDoubleClick = false;
-            const { anchorNode, anchorOffset, focusNode } = this.activeSelection;
+            const { anchorNode, anchorOffset, focusNode, focusOffset } = this.activeSelection;
             const anchorElement = closestElement(anchorNode);
             // Allow editing the text of a link after "double click" on the last word of said link.
             // This is done by correcting the selection focus inside of the link
@@ -322,6 +345,25 @@ export class SelectionPlugin extends Plugin {
                     focusOffset: anchorElementLength - 1,
                 };
                 return this.setSelection(newSelection);
+            }
+            // If we double click on a link, limit the selection inside the link
+            if (this.clickedLink) {
+                const clickedLink = this.clickedLink;
+                this.clickedLink = null;
+                if (clickedLink.contains(anchorNode) && !clickedLink.contains(focusNode)) {
+                    this.setSelectionInsideLink(anchorNode, anchorOffset);
+                }
+                if (!clickedLink.contains(anchorNode) && clickedLink.contains(focusNode)) {
+                    this.setSelectionInsideLink(focusNode, focusOffset);
+                }
+                if (!clickedLink.contains(anchorNode) && !clickedLink.contains(focusNode)) {
+                    this.setSelection({
+                        anchorNode: clickedLink,
+                        anchorOffset: 0,
+                        focusNode: clickedLink,
+                        focusOffset: nodeSize(clickedLink),
+                    });
+                }
             }
         }
         if (this.fixSelectionOnEditableRoot(selectionData)) {
@@ -1015,7 +1057,10 @@ export class SelectionPlugin extends Plugin {
 
         const closestNonEditable = (node) => closestElement(node, (el) => !el.isContentEditable);
         // If selection includes a non-editable element, focusing editor will move cursor to different position.
-        if (!closestNonEditable(editableSelection.anchorNode) && !closestNonEditable(editableSelection.focusNode)) {
+        if (
+            !closestNonEditable(editableSelection.anchorNode) &&
+            !closestNonEditable(editableSelection.focusNode)
+        ) {
             // Manualy focusing the editable is necessary to avoid some non-deterministic error in the HOOT unit tests.
             this.editable.focus({ preventScroll: true });
         }
