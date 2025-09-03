@@ -389,7 +389,7 @@ class HrEmployee(models.Model):
             domain += [
                 '|',
                 ('department_ids', '=', False),
-                ('department_ids', 'parent_of', self.department_id.id),
+                ('department_ids', 'parent_of', self.department_id.ids),
             ]
         else:
             domain += [('department_ids', '=', False)]
