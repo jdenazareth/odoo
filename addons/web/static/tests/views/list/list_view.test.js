@@ -194,6 +194,10 @@ class Currency extends models.Model {
         { id: 1, name: "USD", symbol: "$", position: "before" },
         { id: 2, name: "EUR", symbol: "€", position: "after" },
     ];
+
+    get_conversion_rates(from, to) {
+        return Object.fromEntries(from.map((currency) => [currency, (to || 1) / currency]));
+    }
 }
 
 defineModels([Foo, Bar, Currency, ResCompany, ResPartner, ResUsers]);

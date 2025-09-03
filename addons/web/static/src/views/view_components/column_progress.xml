@@ -27,6 +27,7 @@
                 value="props.aggregate.value"
                 title="props.aggregate.title"
                 duration="1000"
+                currencies="props.aggregate.currencies"
                 currencyId="props.aggregate.currencyId"
                 animationClass="props.aggregate.value > 999 ? 'o_animated_grow' : 'o_animated_grow_huge'"
             />
