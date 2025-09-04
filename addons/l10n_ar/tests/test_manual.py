@@ -3,6 +3,7 @@ from . import common
 from odoo.tests import tagged
 from odoo.tests.common import Form
 from odoo.tools.float_utils import float_split_str
+from odoo import Command
 
 
 @tagged('post_install_l10n', '-at_install', 'post_install')
@@ -247,3 +248,28 @@ class TestManual(common.TestAr):
             ],
         })
         self.assertEqual(self._get_simple_detail_ar_tax(invoice3), [("vat", 0.0)])
+
+    def test_create_debit_note_for_credit_note(self):
+        """
+        Test that it is possible to create a debit note from a credit note
+        """
+        invoice = self.env['account.move'].create({
+            'move_type': 'out_invoice',
+            'partner_id': self.partner_afip.id,
+            'line_ids': [Command.create({
+                'product_id': self.product_a.id,
+            })],
+        })
+        invoice.action_post()
+
+        credit_note_wizard = self.env['account.move.reversal'].with_context({'active_ids': [invoice.id], 'active_id': invoice.id, 'active_model': 'account.move'}).create({
+            'reason': 'credit note',
+            'journal_id': invoice.journal_id.id,
+        })
+        credit_note_wizard.refund_moves()
+        invoice.reversal_move_id.action_post()
+
+        debit_note_wizard = self.env["account.debit.note"].with_context({"active_ids": [invoice.reversal_move_id.id], "active_model": "account.move"}).create({
+                "reason": "debit_note",
+            })
+        debit_note_wizard.create_debit()
