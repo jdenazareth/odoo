@@ -842,6 +842,10 @@ export class TicketScreen extends Component {
             return "bg-light text-emphasis";
         }
     }
+
+    showFilterButtons() {
+        return this.pos.config.use_presets && this.pos.models["pos.preset"].length > 1;
+    }
 }
 
 registry.category("pos_pages").add("TicketScreen", {
