@@ -204,6 +204,8 @@ registerWebsitePreviewTour('edit_menus', {
         run: "click",
     },
     // Drag a block to be able to scroll later.
+    ...clickOnSave(),
+    ...clickOnEditAndWaitEditMode(),
     ...insertSnippet({id: "s_media_list", name: "Media List", groupName: "Content"}),
     ...clickOnSave(),
     clickOnExtraMenuItem({}, true),
