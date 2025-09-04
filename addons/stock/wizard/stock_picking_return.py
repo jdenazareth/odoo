@@ -106,6 +106,7 @@ class StockReturnPicking(models.TransientModel):
     def _compute_moves_locations(self):
         for wizard in self:
             if not wizard.picking_id:
+                wizard.product_return_moves = [Command.clear()]
                 continue
             product_return_moves = [Command.clear()]
             if not wizard.picking_id._can_return():
