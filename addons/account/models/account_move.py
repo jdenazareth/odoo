@@ -2478,6 +2478,10 @@ class AccountMove(models.Model):
         '''
         self.ensure_one()
 
+        # No cash basis journal entry should be created for an account move in a bank journal
+        if self.journal_id.type == 'bank':
+            return None
+
         values = {
             'move': self,
             'to_process_lines': [],
