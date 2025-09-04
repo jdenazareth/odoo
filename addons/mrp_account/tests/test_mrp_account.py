@@ -485,7 +485,6 @@ class TestMrpAccountMove(TestAccountMoveStockCommon):
             'time_stop': 0,
             'costs_hour': 100,
         })
-
         self.bom.write({
             'operation_ids': [
                 (0, 0, {
