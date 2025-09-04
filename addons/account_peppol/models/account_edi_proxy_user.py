@@ -3,7 +3,7 @@
 
 import logging
 
-from odoo import _, fields, models, modules, tools
+from odoo import _, api, fields, models, modules, tools
 from odoo.addons.account_edi_proxy_client.models.account_edi_proxy_user import AccountEdiProxyError
 from odoo.addons.account_peppol.tools.demo_utils import handle_demo
 from odoo.exceptions import UserError
@@ -38,6 +38,8 @@ class AccountEdiProxyClientUser(models.Model):
             if (
                 e.code == 'no_such_user'
                 and not self.active
+                # only soft-delete the user in case we were actually waiting for a migration
+                and self.account_peppol_migration_key
                 and not self.company_id.account_edi_proxy_client_ids.filtered(lambda u: u.proxy_type == 'peppol')
             ):
                 self.company_id.write({
@@ -74,6 +76,43 @@ class AccountEdiProxyClientUser(models.Model):
     # -------------------------------------------------------------------------
     # BUSINESS ACTIONS
     # -------------------------------------------------------------------------
+
+    @api.model
+    def _try_recover_peppol_proxy_users(self, company):
+        # if there are existing active users, there is nothing to recover
+        # explicitly check with active_test, see https://github.com/odoo/odoo/commit/4c46b696f3af73c982ba92f25d71afe8fc825ed0
+        if any((
+            company.with_context(active_test=True).account_edi_proxy_client_ids,
+            company.account_peppol_migration_key,
+            company.account_peppol_proxy_state != 'not_registered'
+        )):
+            return
+
+        # in case the user was soft deleted, we can try again to recover him
+        # e.g. because of refresh_token API returning no_such_user for any peppol users
+        # between 2025-09-02 07:20:00 UTC and 2025-09-02 15:30:00 UTC
+        user = self.env['account_edi_proxy_client.user'].search([
+            ('proxy_type', '=', 'peppol'),
+            ('active', '=', False),
+            ('refresh_token', '!=', False),
+            ('edi_mode', '!=', 'demo'),
+            ('company_id', '=', company.id)
+        ], limit=2)
+
+        if len(user) > 1:
+            # if there is more than one user, we won't decide which one to recover
+            return
+
+        try:
+            with self.env.cr.savepoint():
+                # if participant status call succeeds, it will auto-update the company state
+                user._peppol_get_participant_status()
+                user.active = True
+        except AccountEdiProxyError as e:
+            _logger.info("Tried unsuccessfully to recover EDI proxy user id=%s (%s)", user.id, e)
+        else:
+            _logger.info("PEPPOL recovery completed. Recovered user id=%s.", user.id)
+            return user
 
     def _get_proxy_identification(self, company, proxy_type):
         if proxy_type == 'peppol':
@@ -242,6 +281,10 @@ class AccountEdiProxyClientUser(models.Model):
     def _cron_peppol_get_participant_status(self):
         edi_users = self.search([('company_id.account_peppol_proxy_state', '!=', 'not_registered'), ('proxy_type', '=', 'peppol')])
         edi_users._peppol_get_participant_status()
+
+        # check if any of the users that were disabled (for whatever reason) can be re-enabled
+        disabled_users = self.with_context(active_test=False).search([('proxy_type', '=', 'peppol'), ('active', '=', False)]).mapped('company_id')
+        self._try_recover_peppol_proxy_users(disabled_users)
 
     def _peppol_get_participant_status(self):
         for edi_user in self:
