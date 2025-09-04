@@ -21,6 +21,14 @@
             }
         }
     }
+
+    .form-control:focus, .form-select:focus {
+        border-color: $input-focus-border-color !important;
+    }
+
+    .o_we_discard_link:focus {
+        opacity: .8;
+    }
 }
 
 .custom-border {
