@@ -1,4 +1,4 @@
-import { Component, onMounted, useRef, useSubEnv, xml } from "@odoo/owl";
+import { Component, onMounted, useRef, useSubEnv, xml, useState } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 import { Dropdown } from "@web/core/dropdown/dropdown";
 import {
@@ -10,6 +10,8 @@ import {
 import { BuilderComponent } from "./builder_component";
 import { useDropdownState } from "@web/core/dropdown/dropdown_hooks";
 import { setElementContent } from "@web/core/utils/html";
+import { useDebounced } from "@web/core/utils/timing";
+import { fuzzyTest } from "@web/core/utils/search";
 
 export class WithIgnoreItem extends Component {
     static template = xml`<t t-slot="default"/>`;
@@ -36,6 +38,7 @@ export class BuilderSelect extends Component {
                 fixedButton: { type: Object, optional: true },
             },
         },
+        searchable: { type: Boolean, optional: true },
     };
     static components = {
         Dropdown,
@@ -47,6 +50,14 @@ export class BuilderSelect extends Component {
         useVisibilityObserver("content", useApplyVisibility("root"));
 
         this.dropdown = useDropdownState();
+
+        this.state = useState({
+            searchString: "",
+        });
+
+        this.contentRef = useRef("contentRef");
+
+        this.inputRef = useRef("inputRef");
 
         const buttonRef = useRef("button");
         let currentLabel;
@@ -65,10 +76,52 @@ export class BuilderSelect extends Component {
             },
         });
         onMounted(updateCurrentLabel);
+
+        this.debouncedUpdate = useDebounced(() => {
+            this.inputRef.el?.focus();
+            this.inputRef.el?.ownerDocument.dispatchEvent(new Event("scroll"));
+        }, 100);
+
         useSubEnv({
             onSelectItem: () => {
                 this.dropdown.close();
             },
+            isVisibleItem: this.isVisibleItem.bind(this),
+            debouncedUpdate: this.debouncedUpdate.bind(this),
         });
+
+        this.debouncedOnInput = useDebounced((ev) => {
+            const searchString = ev.target.value;
+            this.filterOptions(searchString);
+        }, 250);
+    }
+
+    /**
+     * ...
+     *
+     * @param {String} itemLabel
+     */
+    isVisibleItem(itemLabel) {
+        return !this.state.searchString || fuzzyTest(this.state.searchString.trim(), itemLabel);
+    }
+
+    /**
+     * ...
+     *
+     * @param {String} searchString
+     */
+    filterOptions(searchString = "") {
+        this.state.searchString = searchString;
+    }
+
+    /**
+     * ...
+     *
+     * @param {Boolean} open
+     */
+    onStateChanged(open) {
+        if (this.props.searchable) {
+            return open ? this.inputRef.el.focus() : (this.state.searchString = "");
+        }
     }
 }

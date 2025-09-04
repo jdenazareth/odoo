@@ -278,6 +278,11 @@ $form-check-input-border-radius: if($input-border-radius != null, min($input-bor
 //   (a disabled range should have its *active* part with a different color).
 $form-range-track-bg: $input-disabled-bg !default;
 
+$input-border-width-top: o-website-value('input-border-width-top') !default;
+$input-border-width-right: o-website-value('input-border-width-right') !default;
+$input-border-width-bottom: o-website-value('input-border-width-bottom') !default;
+$input-border-width-left: o-website-value('input-border-width-left') !default;
+
 // Dropdowns
 $dropdown-border-color: $border-color !default;
 
@@ -396,4 +401,19 @@ $--enable-no-overflow-of-text-columns: false !default;
   .carousel-item {
     transition-duration: 200ms !important;
   }
+}
+
+.form-control {
+    @if $input-border-width-top != $input-border-width {
+        border-top-width: $input-border-width-top !important;
+    }
+    @if $input-border-width-right != $input-border-width {
+        border-right-width: $input-border-width-right !important;
+    }
+    @if $input-border-width-bottom != $input-border-width {
+        border-bottom-width: $input-border-width-bottom !important;
+    }
+    @if $input-border-width-left != $input-border-width {
+        border-left-width: $input-border-width-left !important;
+    }
 }

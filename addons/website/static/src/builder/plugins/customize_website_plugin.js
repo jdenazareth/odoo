@@ -847,17 +847,39 @@ export class CustomizeWebsiteVariableAction extends BuilderAction {
             currentValue === value || `'${currentValue}'` === value
         );
     }
-    getValue({ params: { mainParam: variable } }) {
-        const currentValue = this.dependencies.customizeWebsite.getWebsiteVariableValue(variable);
+    getValue({ params: { mainParam: variable, subVariablesConfig = {} } }) {
+        const subVariables = subVariablesConfig[variable] || [];
+        const currentValue = this._subVariablesValue([variable, ...subVariables]);
         return currentValue;
     }
-    async apply({ params: { mainParam: variable, nullValue = "null" }, value }) {
+    async apply({
+        params: { mainParam: variable, nullValue = "null", subVariablesConfig = {} },
+        value,
+    }) {
+        // Eather the option is for generic variable that has sub-variables.
+        const variablesToUpdate = [variable, ...(subVariablesConfig[variable] || [])].map(
+            (name) => [name, value]
+        );
+        // Or...
+        const allSubVariables = Object.values(subVariablesConfig)[0];
+        const otherSubVariables = allSubVariables.filter((v) => v !== variable);
+        if (allSubVariables.length === otherSubVariables.length + 1) {
+            variablesToUpdate.push([
+                Object.keys(subVariablesConfig)[0],
+                this._subVariablesValue(otherSubVariables) === value ? value : nullValue,
+            ]);
+        }
         await this.dependencies.customizeWebsite.customizeWebsiteVariables(
-            {
-                [variable]: value,
-            },
+            Object.fromEntries(variablesToUpdate),
             nullValue
         );
+    }
+    _subVariablesValue(variables) {
+        const values = variables.map(this.dependencies.customizeWebsite.getWebsiteVariableValue);
+        if (new Set(values).size === 1) {
+            return values[0];
+        }
+        return null;
     }
 }
 

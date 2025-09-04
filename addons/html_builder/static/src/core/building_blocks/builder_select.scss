@@ -93,6 +93,39 @@
         background-color: $o-we-bg-darker;
         color: var(--o-hb-select-color);
     }
+
+    .o_builder_select_searchbox {
+        background-color: $o-we-sidebar-content-field-input-bg;
+        position: sticky;
+        top: $dropdown-padding-y * -1;
+        padding: 5px;
+        color: var(--o-hb-select-color, $white);
+    
+        input {
+            cursor: text !important;
+            height: $input-height;
+            padding-left: 20px;
+            border: 0;
+        }
+    
+        &:before {
+            @include o-position-absolute($top: 50%);
+            transform: translateY(-50%);
+            content: "\f002";
+            font-family: 'FontAwesome';
+        }
+    }
+
+    .dropdown-item ~ .o_builder_select_no_result {
+        display: none;
+    }
+
+    .o-hb-select-dropdown-category:has(+ .o-hb-select-dropdown-category) {
+        display: none;
+    }
+    .o-hb-select-dropdown-category:has(+ .o_builder_select_no_result) {
+        display: none;
+    }
 }
 
 .o_builder_open {
