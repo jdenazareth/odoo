@@ -789,19 +789,6 @@ class MyInvoisDocument(models.Model):
         # else, attachments with 'res_field' get excluded
         return res | self.myinvois_file_id
 
-    def _get_active_document(self, including_in_progress=False):
-        """
-        Returns the first document in self that is considered active on the platform.
-        An active document is a document that has been successfully sent, but no cancelled.
-
-        There are no flows at the moment where we intend to have more than one active document at a time
-        for a specific record.
-
-        :param including_in_progress: if set to true, invoices of state in_progress will be included.
-        """
-        active_states = ['valid', 'rejected'] + (['in_progress'] if including_in_progress else [])
-        return self.filtered(lambda d: d.myinvois_state in active_states)[:1]
-
     def _generate_myinvois_qr_code(self):
         """ Generate the qr code for which can be used to access this document. """
         self.ensure_one()
