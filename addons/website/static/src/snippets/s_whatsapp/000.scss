@@ -1,0 +1,162 @@
+.s_whatsapp_container {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    font-family: sans-serif;
+    z-index: 1000;
+
+    .wa-icon-wrapper {
+        position: relative;
+        display: inline-flex;
+    }
+
+    .wa-icon-wrapper i {
+        border-radius: 50%;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        font-size: x-large;
+        width: 60px;
+        height: 60px;
+        &.fa-2x {
+            font-size: xx-large;
+            width: 70px;
+            height: 70px;
+        }
+        &.fa-3x {
+            font-size: xxx-large;
+            width: 80px;
+            height: 80px;
+        }
+    }
+
+    &:not(.no_icon_color) {
+        i {
+            color: white;
+            background: #25D366 !important;
+        }
+    }
+
+    .wa-icon-wrapper .notification-badge {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        width: 10px;
+        height: 10px;
+        background: red;
+        border-radius: 50%;
+    }
+
+    .chatbox {
+        width: 300px;
+        background: #fff;
+        border-radius: 10px;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+        overflow: hidden;
+        margin-bottom: 10px;
+        position: absolute;
+        bottom: 100%;
+        right: 0;
+
+        .header {
+            background: #075E54;
+            color: #fff;
+            padding: 10px;
+            display: flex;
+            align-items: center;
+
+            img {
+                width: 40px;
+                height: 40px;
+                border-radius: 50%;
+            }
+
+            .agent-info {
+                margin-left: 10px;
+                flex-grow: 1;
+            }
+
+            .close-btn {
+                background: none;
+                border: none;
+                color: white;
+                font-size: 20px;
+                cursor: pointer;
+            }
+        }
+
+        .messages {
+            background: #ECE5DD;
+            padding: 10px;
+
+            .agent-chat p {
+                background: white;
+                padding: 10px;
+                border-radius: 10px;
+                max-width: 80%;
+                font-size: 14px;
+                margin: 0;
+            }
+        }
+
+        .input-box {
+            display: flex;
+            border-top: 1px solid #ccc;
+
+            input {
+                flex: 1;
+                padding: 10px;
+                border: none;
+            }
+
+            button {
+                background: #25D366;
+                border: none;
+                padding: 10px;
+                color: white;
+                font-size: 16px;
+                cursor: pointer;
+            }
+        }
+
+        .cta-box {
+            display: none;
+            justify-content: center;
+            padding: 12px;
+            border-top: 1px solid #ccc;
+
+            .cta-btn {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                background: #25D366;
+                color: white;
+                font-size: 17px;
+                font-weight: 600;
+                border: none;
+                border-radius: 8px;
+                padding: 12px 24px;
+                cursor: pointer;
+                box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+                transition: all 0.2s ease-in-out;
+                &:hover {
+                    background: #1ebe5c;
+                    transform: translateY(-2px);
+                    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.25);
+                }
+            }
+        }
+
+    }
+
+    &.o_cta_mode {
+        .input-box {
+            display: none;
+        }
+        .cta-box {
+            display: flex;
+        }
+    }
+}

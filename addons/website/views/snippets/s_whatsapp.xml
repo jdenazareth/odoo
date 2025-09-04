@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+	<template id="s_whatsapp" name="WhatsApp Snippet">
+        <section class="s_whatsapp o_not_editable">
+            <div class="s_whatsapp_container">
+                <div class="wa-icon-wrapper">
+                    <i class="fa fa-whatsapp rounded-circle shadow-sm" id="wa-fab"></i>
+                    <span class="notification-badge"></span>
+                </div>
+                <div class="chatbox d-none" id="wa-chatbox">
+                    <div class="header">
+                        <img class="agent-img" src="https://randomuser.me/api/portraits/women/44.jpg" alt="agent"/>
+                        <div class="agent-info">
+                            <strong class="agent-name">Jane Doe</strong>
+                            <span class="agent-description">Online</span>
+                        </div>
+                        <button class="close-btn" id="wa-close">×</button>
+                    </div>
+                    <div class="messages">
+                        <div class="agent-chat">
+                            <p class="agent-msg">Hi there 👋
+                                <br/>How can I help you?
+                            </p>
+                        </div>
+                    </div>
+                    <!-- Regular input box -->
+                    <div class="input-box">
+                        <input type="text" id="wa-user-message" placeholder="Enter Your Message..."/>
+                        <button id="wa-send">➤</button>
+                    </div>
+                    <!-- CTA mode -->
+                    <div class="cta-box">
+                        <button id="wa-cta-btn" class="cta-btn">
+                            <i class="fa fa-whatsapp"></i>Start Conversation
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </template>
+
+    <record id="website.s_whatsapp_000_scss" model="ir.asset">
+        <field name="name">Whatsapp 000 SCSS</field>
+        <field name="bundle">web.assets_frontend</field>
+        <field name="path">website/static/src/snippets/s_whatsapp/000.scss</field>
+    </record>
+
+</odoo>
