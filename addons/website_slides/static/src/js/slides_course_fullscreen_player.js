@@ -683,6 +683,8 @@
                         $target: $content,
                     });
                     this.websiteAnimateWidget.attachTo($wpContainer);
+                    this.textHighlightWidget = new publicWidget.registry.TextHighlight();
+                    this.textHighlightWidget.attachTo($wpContainer);
                 }
                 unhideConditionalElements();
             } finally {
