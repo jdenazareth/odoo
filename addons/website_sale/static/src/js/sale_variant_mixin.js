@@ -330,24 +330,29 @@ const VariantMixin = {
         }
         const addToCart = $parent.find('#add_to_cart_wrap');
         const contactUsButton = $parent.parents('#product_details').find('#contact_us_wrapper');
-        const productPrice = $parent.find('.product_price');
+        const productPrice = document.querySelector('.product_price');
         const quantity = $parent.find('.css_quantity');
-        const product_unavailable = $parent.find('#product_unavailable');
-        if (combination.prevent_zero_price_sale) {
-            productPrice.removeClass('d-inline-block').addClass('d-none');
+        const product_unavailable = document.getElementById('product_unavailable');
+        if (combination.prevent_sale) {
             quantity.removeClass('d-inline-flex').addClass('d-none');
             addToCart.removeClass('d-inline-flex').addClass('d-none');
             contactUsButton.removeClass('d-none').addClass('d-flex');
-            product_unavailable.removeClass('d-none').addClass('d-flex');
         } else {
-            productPrice.removeClass('d-none').addClass('d-inline-block');
             quantity.removeClass('d-none').addClass('d-inline-flex');
             addToCart.removeClass('d-none').addClass('d-inline-flex');
             contactUsButton.removeClass('d-flex').addClass('d-none');
-            product_unavailable.removeClass('d-flex').addClass('d-none');
         }
+        productPrice.classList.toggle('d-none', combination.hide_price);
+        productPrice.classList.toggle('d-inline-block', !combination.hide_price);
+
+        product_unavailable.classList.toggle('d-flex', combination.hide_price);
+        product_unavailable.classList.toggle('d-none', !combination.hide_price);
+
         const url = contactUsButton.find('a').attr('data-url');
         contactUsButton.find('a').attr('href', `${url}?subject=${combination.display_name}`);
+        document.querySelector('#o_price_boxed_row')?.classList.toggle(
+            'd-none', combination.hide_price
+        )
 
         const self = this;
         const $price = $parent.find(".oe_price:first .oe_currency_value");
