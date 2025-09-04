@@ -131,7 +131,7 @@ export class Message extends Component {
         this.openReactionMenu = this.openReactionMenu.bind(this);
         this.optionsDropdown = useDropdownState();
         onWillRender(() => {
-            this.quickActions = this.messageActions.actions.slice(
+            const quickActions = this.messageActions.actions.slice(
                 0,
                 this.messageActions.actions.length > this.quickActionCount
                     ? this.quickActionCount - 1
@@ -143,7 +143,7 @@ export class Message extends Component {
                     : false;
             const actions = moreActions?.length
                 ? [
-                      ...this.quickActions,
+                      ...quickActions,
                       this.messageActions.more({
                           actions: moreActions,
                           dropdownMenuClass: "o-mail-Message-moreMenu",
@@ -154,14 +154,14 @@ export class Message extends Component {
                               : this.message.threadAsNewest
                               ? "right-end"
                               : "right-start",
-                          icon: "oi oi-ellipsis-v",
                           name: this.expandText,
                       }),
                   ]
-                : this.quickActions;
+                : quickActions;
             if (this.isAlignedRight) {
                 actions.reverse();
             }
+            this.quickActions = quickActions;
             this.actions = actions;
         });
         useChildSubEnv({
