@@ -26,8 +26,8 @@ class PosPrinter(models.Model):
     epson_printer_ip = fields.Char(string='Epson Printer IP Address', help="Local IP address of an Epson receipt printer.", default="0.0.0.0")
 
     @api.model
-    def _load_pos_data_domain(self, data, config):
-        return [('id', 'in', config.printer_ids.ids)]
+    def _load_pos_data_domain(self, data):
+        return [('id', 'in', data['pos.config'].printer_ids.ids)]
 
     @api.model
     def _load_pos_data_fields(self, config):
