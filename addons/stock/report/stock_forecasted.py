@@ -97,10 +97,9 @@ class StockForecasted_Product_Product(models.AbstractModel):
     def _get_product_leadtime(self, res, product_template_ids, product_ids):
         """Return a dictionary with product lead times."""
         products = self._get_products(product_template_ids, product_ids)
-        routes = dict(self.env['product.template'].browse(product_template_ids).mapped(lambda pt: [pt.id, pt.route_ids])) if product_template_ids else {}
         location = self._get_warehouse().lot_stock_id
         for product in products:
-            rule = product._get_rules_from_location(location, routes.get(product.product_tmpl_id.id, False))
+            rule = product._get_rules_from_location(location)
             leadtime = rule._get_lead_days(product)
             if not leadtime:
                 leadtime = [{'total_delay': 0}, {}]
@@ -232,9 +231,6 @@ class StockForecasted_Product_Product(models.AbstractModel):
 
     def _get_report_moves_fields(self):
         return ['id', 'date']
-
-    def _get_products_to_always_include(self, products, product_templates):
-        return self._get_products(product_templates, products)
 
     def _get_quant_domain(self, location_ids, products):
         return [('location_id', 'in', location_ids), ('quantity', '>', 0), ('product_id', 'in', products.ids)]
@@ -466,8 +462,7 @@ class StockForecasted_Product_Product(models.AbstractModel):
                 lines.append(self._prepare_report_line(transit_stock, product=product, in_transit=True, read=read))
 
             # Unused remaining stock.
-            if not float_is_zero(free_stock, precision_rounding=product.uom_id.rounding) or lines_init_count == len(lines):
-                lines += self._free_stock_lines(product, free_stock, moves_data, wh_location_ids, read)
+            lines += self._free_stock_lines(product, free_stock, moves_data, wh_location_ids, read)
 
             # In moves not used.
             for in_ in ins_per_product[product.id]:
