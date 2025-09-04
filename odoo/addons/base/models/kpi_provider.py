@@ -8,7 +8,7 @@ class KpiProvider(models.AbstractModel):
     @api.model
     def get_kpi_summary(self):
         """
-        Other modules can override this method to add their own KPIs to the dictionary.
+        Other modules can override this method to add their own KPIs to the list.
         This method will be called by the databases module to retrieve the data displayed on the databases list.
         The return value shall be a list of dictionaries with the following keys:
 
