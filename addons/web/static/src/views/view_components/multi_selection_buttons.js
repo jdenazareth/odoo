@@ -171,10 +171,14 @@ export class MultiSelectionButtons extends Component {
     }
 
     onDelete() {
+        const body =
+            this.props.reactive.nbSelected === 1
+                ? _t("Are you sure you want to delete the selected record?")
+                : _t("Are you sure you want to delete the %(nbSelected)s selected records?", {
+                      nbSelected: this.props.reactive.nbSelected,
+                  });
         this.dialogService.add(ConfirmationDialog, {
-            body: _t("Are you sure you want to delete the %(nbSelected)s selected records?", {
-                nbSelected: this.props.reactive.nbSelected,
-            }),
+            body,
             confirm: async () => {
                 this.props.reactive.onDelete();
             },
@@ -186,6 +190,7 @@ export class MultiSelectionButtons extends Component {
 /**
  * @param {Object} params
  * @param {Function} params.onAdd
+ * @param {Function} [params.onPlan]
  * @param {Function} params.onCancel
  * @param {Function} params.onDelete
  * @param {number} params.nbSelected
@@ -199,6 +204,7 @@ export class MultiSelectionButtons extends Component {
  */
 export function useMultiSelectionButtons({
     onAdd,
+    onPlan,
     onCancel,
     onDelete,
     nbSelected,
@@ -212,6 +218,7 @@ export function useMultiSelectionButtons({
     return reactive({
         onCancel,
         onAdd,
+        onPlan,
         onDelete,
         nbSelected,
         multiCreateView,
