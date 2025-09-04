@@ -1347,15 +1347,16 @@ class Website(models.Model):
                 endpoint_func = rule.endpoint.func
                 if isinstance(endpoint_func, functools.partial): # follow partial in case of redirect
                     endpoint_func = endpoint_func.func
-                if endpoint_func.__func__ in sitemap_endpoint_done:
-                    continue
-                sitemap_endpoint_done.add(endpoint_func.__func__)
 
                 func = rule.endpoint.routing['sitemap']
                 if func is False:
                     continue
                 for loc in func(self.with_context(lang=self.default_lang_id.code).env, rule, query_string):
+                    url = loc['loc'].rstrip('/')
+                    if url in sitemap_endpoint_done:
+                        continue
                     yield loc
+                    sitemap_endpoint_done.add(url)
                 continue
 
             if not self.rule_is_enumerable(rule):
