@@ -364,7 +364,7 @@ class ProductProduct(models.Model):
             return []
 
         product_ids = self.env[order_model].browse(order_id)[line_field].filtered_domain([
-            ('section_line_id', '=', ctx.get('selected_section_id')),
+            ('section_line_id', '=', ctx.get('section_id')),
         ]).mapped('product_id').ids
 
         return [('id', 'in', product_ids)]
