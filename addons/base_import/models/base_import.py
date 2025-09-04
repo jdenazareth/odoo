@@ -1245,9 +1245,40 @@ class Base_ImportImport(models.TransientModel):
         import_fields = translation_import_fields[True]
         return_translation_data = {lang: (translation_import_fields[lang], val[options.get('skip'):]) for lang, val in translation_data.items() if lang is not True}
 
+        old_sample = {
+            "fr_FR": (
+                ["name", "description"],
+                [
+                    ["produit1", "dfgfdlkgdfjl"],
+                    ["produit2", "gdfgd"],
+                ],
+            ),
+            "it_IT": (
+                ["name", "descripiton"],
+                [
+                    ["prodoti1", "dfgfdlkgdfjl"],
+                    ["prodoti2", "gdfgd"],
+                ]
+            ),
+        },
+
+        # TODO refactor all algo
+
+        # new_sample = translation_data {'field_name': [{'lang': 'value'}, ...]}
+
+        new_return_translation_data = defaultdict(list)
+
+        for lang, value in return_translation_data.items():
+            [fields_, data] = value
+            for index_row, value_row in enumerate(data):
+                for index_col, value_col in enumerate(value_row):
+                    for x in range(len(data)):
+                        new_return_translation_data[fields_[index_col]].append(defaultdict(str))
+                    new_return_translation_data[fields_[index_col]][index_row][lang] = value_col
+
         # slicing needs to happen after filtering out empty rows as the
         # data offsets from load are post-filtering
-        return data[options.get('skip'):], import_fields, return_translation_data
+        return data[options.get('skip'):], import_fields, new_return_translation_data
 
     @api.model
     def _remove_currency_symbol(self, value):
@@ -1598,7 +1629,7 @@ class Base_ImportImport(models.TransientModel):
         if import_result['ids'] and options.get('has_headers'):
             BaseImportMapping = self.env['base_import.mapping']
             for index, column_name in enumerate(columns):
-                if column_name and LANGUAGE_SEPARATOR not in column_name:
+                if column_name and LANGUAGE_SEPARATOR not in column_name and (isinstance(fields[index], bool) or LANGUAGE_SEPARATOR not in fields[index]):
                     # Update to latest selected field
                     mapping_domain = [('res_model', '=', self.res_model), ('column_name', '=', column_name)]
                     column_mapping = BaseImportMapping.search(mapping_domain, limit=1)
