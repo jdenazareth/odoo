@@ -11,7 +11,7 @@ export class ImagePopUpOptionPlugin extends Plugin {
             withSequence(POPUP_IMAGE, {
                 template: "website.ImagePopUpOption",
                 selector: "img",
-                exclude: "a img, header img, footer img",
+                exclude: "a img, header img, footer img, .s_image_gallery img",
             }),
         ],
     };

@@ -4,17 +4,18 @@ import { uniqueId } from "@web/core/utils/functions";
 import { BaseLightbox } from "../../interactions/base_lightbox_popup";
 
 export class Gallery extends BaseLightbox {
-    static selector = ".s_image_gallery:not(.o_slideshow)";
+    static selector = ".s_image_gallery";
     dynamicContent = {
-        "img": {
+        img: {
             "t-on-click": this.onClickImg,
         },
     };
 
     setup() {
         super.setup();
-        this.originalSources =
-            [...this.el.querySelectorAll("img.o_image_popup")].map(img => img.getAttribute("src"));
+        this.originalSources = [...this.el.querySelectorAll("img")].map((img) =>
+            img.getAttribute("src")
+        );
     }
 
     /**
@@ -25,14 +26,11 @@ export class Gallery extends BaseLightbox {
      */
     onClickImg(ev) {
         const clickedEl = ev.currentTarget;
-        if (
-            clickedEl.matches("a > img") ||
-            !clickedEl.classList.contains("o_image_popup")
-        ) {
+        if (clickedEl.matches("a > img")) {
             return;
         }
 
-        let imageEls = this.el.querySelectorAll("img.o_image_popup");
+        let imageEls = this.el.querySelectorAll("img");
         const currentImageEl = clickedEl.closest("img");
         const currentImageIndex = [...imageEls].indexOf(currentImageEl);
         // We need to reset the images to their original source because it might
@@ -54,9 +52,10 @@ export class Gallery extends BaseLightbox {
         };
 
         const milliseconds = this.el.dataset.interval || false;
-        const lightboxTemplate = this.el.dataset.vcss === "002"
-            ? "website.image_mirror.lightbox"
-            : "website.gallery.slideshow.lightbox";
+        const lightboxTemplate =
+            this.el.dataset.vcss === "002"
+                ? "website.image_mirror.lightbox"
+                : "website.gallery.slideshow.lightbox";
         this.hasMultipleImages = imageEls.length > 1;
         this.openLightbox(lightboxTemplate, {
             images: imageEls,
@@ -70,6 +69,4 @@ export class Gallery extends BaseLightbox {
     }
 }
 
-registry
-    .category("public.interactions")
-    .add("website.gallery", Gallery);
+registry.category("public.interactions").add("website.gallery", Gallery);
