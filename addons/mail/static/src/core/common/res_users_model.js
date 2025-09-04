@@ -17,6 +17,7 @@ export class ResUsers extends Record {
     name;
     /** @type {"email" | "inbox"} */
     notification_type;
+    partner_id = fields.One("res.partner");
     /** @type {string} */
     phone;
     /** @type {boolean} false when the user is an internal user, true otherwise */
