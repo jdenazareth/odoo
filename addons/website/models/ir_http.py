@@ -301,7 +301,12 @@ class IrHttp(models.AbstractModel):
 
         def _search_page(comparator='='):
             page_domain = Domain('url', comparator, req_page) & request.website.website_domain()
-            return request.env['website.page'].sudo().search(page_domain, order='website_id asc', limit=1)
+            page_model = request.env['website.page']
+            fields_to_fetch = [name for name, field in page_model._fields.items() if field.prefetch or not field.relational or field.store and field.column_type]
+            page = page_model.sudo().search_fetch(page_domain, field_names=fields_to_fetch, order='website_id asc', limit=1)
+            fields_to_fetch = [name for name, field in page.view_id._fields.items() if field.prefetch or not field.relational or field.store and field.column_type]
+            page.view_id.fetch(fields_to_fetch)
+            return page
 
         # specific page first
         page = _search_page()

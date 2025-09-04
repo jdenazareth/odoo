@@ -250,8 +250,11 @@ class Website(models.Model):
         # prefetch all accessible menus at once
         all_menus = self.env['website.menu'].search_fetch(Domain('website_id', 'in', self.ids))
 
+        # prefetch every website.page and ir.ui.view at once
+        all_menus.mapped('is_visible')
+
         for website in self:
-            menus = all_menus.filtered(lambda m: m.website_id == website)
+            menus = next(m for m in all_menus if m.website_id == website)
 
             # use field parent_id (1 query) to determine field child_id (2 queries by level)"
             children = dict.fromkeys(menus, ())
@@ -262,11 +265,7 @@ class Website(models.Model):
             for menu, child_items in children.items():
                 menu._fields['child_id']._update_cache(menu, child_items)
 
-            # prefetch every website.page and ir.ui.view at once
-            menus.mapped('is_visible')
-
-            top_menus = menus.filtered(lambda m: not m.parent_id)
-            website.menu_id = top_menus[:1].id
+            website.menu_id = next(m for m in menus if not m.parent_id).id
 
     @api.depends('custom_blocked_third_party_domains')
     def _compute_blocked_third_party_domains(self):
