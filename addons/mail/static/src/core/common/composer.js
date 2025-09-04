@@ -120,6 +120,7 @@ export class Composer extends Component {
             { composer: this.props.composer }
         );
         this.ui = useService("ui");
+        this.suggestionService = useService("mail.suggestion");
         this.composerService = useService("mail.composer");
         this.ref = useRef("textarea");
         this.fakeTextarea = useRef("fakeTextarea");
@@ -291,6 +292,10 @@ export class Composer extends Component {
             content: this.props.composer.composerHtml,
             placeholder: this.placeholder,
             Plugins: this.ui.isSmall ? MAIL_SMALL_UI_PLUGINS : MAIL_PLUGINS,
+            suggestionPluginDependencies: {
+                composer: this.props.composer,
+                suggestionService: this.suggestionService,
+            },
             composerPluginDependencies: {
                 onKeydown: this.onKeydown.bind(this),
             },
@@ -537,7 +542,11 @@ export class Composer extends Component {
                 }
                 break;
             case "Enter": {
-                if (isEventHandled(ev, "NavigableList.select") || !this.state.active) {
+                if (
+                    isEventHandled(ev, "NavigableList.select") ||
+                    document.querySelector(".o-mail-SuggestionList") ||
+                    !this.state.active
+                ) {
                     ev.preventDefault();
                     return;
                 }
