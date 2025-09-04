@@ -1,9 +1,22 @@
-export function has(item, { run = () => {} } = {}) {
+import { negate } from "@point_of_sale/../tests/generic_helpers/utils";
+
+export function has(item, { subtitleContains, run = () => {} } = {}) {
+    const selector = subtitleContains
+        ? `.selection-item:has(:contains("${item}")):has(.item-subtitle:contains("${subtitleContains}"))`
+        : `.selection-item:contains("${item}")`;
+
     return [
         {
-            content: `selection popup has '${item}'`,
-            trigger: `.selection-item:contains("${item}")`,
+            content:
+                `selection popup has '${item}'` +
+                (subtitleContains ? ` with subtitle containing '${subtitleContains}'` : ""),
+            trigger: selector,
             run,
         },
     ];
+}
+
+export function hasNot(item, { subtitleContains } = {}) {
+    const step = has(item, { subtitleContains })[0];
+    return [{ ...step, trigger: negate(step.trigger) }];
 }
