@@ -2006,6 +2006,7 @@ body.modal-open:has(.js_sale.o_wsale_product_page) {
         @include o-ribbon-tag();
         padding: map-get($spacers, 1) map-get($spacers, 2);
         border-radius: var(--border-radius) !important;
+        z-index: 1;
     }
 
     .o_wsale_ribbon.o_right {
