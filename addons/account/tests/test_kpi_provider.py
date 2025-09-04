@@ -6,11 +6,15 @@ from odoo.tests.common import TransactionCase
 @tagged('post_install', '-at_install')
 class TestKpiProvider(TransactionCase):
 
-    def assertKpiSummary(self, actual, filter, expected):
+    def assertKpiSummary(self, actual, identifier_to_check, expected):
+        """
+        - Check there aren't any duplicated keys in the results
+        - Compare the resulting dict for id starting with `identifier_to_check`
+        """
         expected_dict = {x['id']: x for x in expected}
         assert len(expected_dict) == len(expected), "Duplicated id in expected"
 
-        actual = [x for x in actual if x['id'].startswith(filter)]
+        actual = [x for x in actual if x['id'].startswith(identifier_to_check)]
         actual_dict = {x['id']: x for x in actual}
         self.assertEqual(len(actual_dict), len(actual), f"Duplicated id in {actual=}")
 
