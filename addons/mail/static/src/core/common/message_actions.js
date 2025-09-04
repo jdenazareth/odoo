@@ -1,7 +1,8 @@
-import { Component, toRaw, useComponent, useState, xml } from "@odoo/owl";
+import { Component, markup, toRaw, useComponent, useState, xml } from "@odoo/owl";
 
 import { _t } from "@web/core/l10n/translation";
 import { download } from "@web/core/network/download";
+import { rpc } from "@web/core/network/rpc";
 import { registry } from "@web/core/registry";
 import { MessageReactionButton } from "./message_reaction_button";
 import { useService } from "@web/core/utils/hooks";
@@ -196,7 +197,19 @@ messageActionsRegistry
         icon: (component) =>
             `fa fa-language ${component.state.showTranslation ? "o-mail-Message-translated" : ""}`,
         title: (component) => (component.state.showTranslation ? _t("Revert") : _t("Translate")),
-        onClick: (component) => component.onClickToggleTranslation(),
+        onClick: async (component) => {
+            const message = toRaw(component.message);
+            if (!message.translationValue) {
+                const { error, lang_name, body } = await rpc("/mail/message/translate", {
+                    message_id: message.id,
+                });
+                message.translationValue = body && markup(body);
+                message.translationSource = lang_name;
+                message.translationErrors = error;
+            }
+            component.state.showTranslation =
+                !component.state.showTranslation && Boolean(message.translationValue);
+        },
         sequence: 100,
     })
     .add("copy-link", {
