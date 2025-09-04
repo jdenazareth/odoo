@@ -244,7 +244,13 @@ patch(Chatter.prototype, {
 
     get childSubEnv() {
         const res = Object.assign(super.childSubEnv, { messageHighlight: this.messageHighlight });
-        res.inChatter.aside = this.props.isChatterAside;
+        const self = this;
+        Object.assign(res.inChatter, {
+            get aside() {
+                return self.props.isChatterAside;
+            },
+            toggleComposer: this.toggleComposer.bind(this),
+        });
         return res;
     },
 
@@ -439,10 +445,10 @@ patch(Chatter.prototype, {
         this.state.showActivities = !this.state.showActivities;
     },
 
-    toggleComposer(mode = false) {
+    toggleComposer(mode = false, { force = false } = {}) {
         this.closeSearch();
         const toggle = async () => {
-            if (this.state.composerType === mode) {
+            if (!force && this.state.composerType === mode) {
                 this.state.composerType = false;
             } else {
                 if (mode === "message") {
