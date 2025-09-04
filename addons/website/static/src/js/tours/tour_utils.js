@@ -419,6 +419,10 @@ export function goToTheme(position = "bottom") {
             tooltipPosition: position,
             run: "click",
         },
+        {
+            content: "Check that the theme tab is active",
+            trigger: ".o-tab-content .options-container [data-action-id='switchTheme']",
+        },
     ];
 }
 
@@ -521,14 +525,15 @@ export function registerThemeHomepageTour(name, steps) {
         throw new Error(`tour.steps has to be a function that returns TourStep[]`);
     }
     return registerWebsitePreviewTour(
-        name,
+        "homepage", // it overrides the community tour with the associated theme tour
         {
             url: "/",
         },
         () => [
             ...clickOnEditAndWaitEditMode(),
-            ...prepend_trigger(
-                steps().concat(clickOnSave())),
+            ...steps(),
+            ...goToTheme(),
+            ...clickOnSave(),
         ]
     );
 }
