@@ -138,6 +138,7 @@ class HrApplicant(models.Model):
     refuse_date = fields.Datetime('Refuse Date')
     talent_pool_ids = fields.Many2many(comodel_name="hr.talent.pool", string="Talent Pools")
     pool_applicant_id = fields.Many2one("hr.applicant", index='btree_not_null')
+    is_obsolete = fields.Boolean(compute="_compute_is_obsolete", store=True)
     is_pool_applicant = fields.Boolean(compute="_compute_is_pool")
     is_applicant_in_pool = fields.Boolean(
         compute="_compute_is_applicant_in_pool", search="_search_is_applicant_in_pool"
@@ -151,6 +152,18 @@ class HrApplicant(models.Model):
         for talent in self:
             if talent.pool_applicant_id == talent and not talent.talent_pool_ids:
                 raise ValidationError(self.env._("Talent must belong to at least one Talent Pool."))
+
+    @api.depends("email_normalized", "partner_phone_sanitized", "linkedin_profile")
+    def _compute_is_obsolete(self):
+        """ Flag applicants as obsolete when one of the identifiers match. """
+        duplicates_domain = Domain.AND([
+            self._get_similar_applicants_domain(ignore_talent=True),
+            [('id', 'not in', self.ids)],
+            [('is_obsolete', '=', False)]
+        ])
+        applicant_duplicates = self.search(duplicates_domain)
+        for applicant in self + applicant_duplicates:
+            applicant.is_obsolete = True
 
     @api.depends("email_normalized", "partner_phone_sanitized", "linkedin_profile", "pool_applicant_id.talent_pool_ids")
     def _compute_talent_pool_count(self):
