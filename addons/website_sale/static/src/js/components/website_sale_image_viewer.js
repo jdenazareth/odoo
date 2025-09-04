@@ -10,6 +10,7 @@ export class ProductImageViewer extends Dialog {
         ...Dialog.props,
         images: { type: NodeList, required: true },
         selectedImageIdx: { type: Number, optional: true },
+        imageRatio: { type: String, optional: true },
         close: Function,
     };
 
@@ -26,6 +27,7 @@ export class ProductImageViewer extends Dialog {
             selectedImageIdx: this.props.selectedImageIdx || 0,
             imageScale: 1,
         });
+        this.imageRatio = this.props.imageRatio;
         this.isDragging = false;
         this.dragStartPos = { x: 0, y: 0 };
         // Doing a full render for the translate is too slow.

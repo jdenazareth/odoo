@@ -35,7 +35,7 @@
                                             <img
                                                 t-att-src="image.thumbnailSrc"
                                                 class="img o_wsale_image_viewer_thumbnail bg-body object-fit-contain"
-                                                t-att-class="{'active': image === selectedImage}"
+                                                t-att-class="Object.fromEntries([['active', image === selectedImage], [imageRatio, imageRatio]])"
                                                 t-att-alt="props.title"
                                                 loading="lazy"
                                             />

@@ -252,9 +252,14 @@ export const WebsiteSale = publicWidget.Widget.extend(VariantMixin, {
                             flyout.remove();
                         }
                     }
+                    const carouselProduct = this.el.querySelector('.o_carousel_product_outer');
+                    const imageRatio = Array.from(carouselProduct?.classList ?? []).find(
+                        (cname) => cname.startsWith('o_wsale_carousel_ratio')
+                    );
                     this.call("dialog", "add", ProductImageViewer, {
                         selectedImageIdx: [...images].indexOf(image),
                         images,
+                        imageRatio,
                     });
                 };
                 image.addEventListener("click", handler);
