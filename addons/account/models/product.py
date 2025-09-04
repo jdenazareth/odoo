@@ -290,7 +290,7 @@ class ProductProduct(models.Model):
             domains.append([('barcode', '=', barcode)])
         if default_code:
             domains.append([('default_code', '=', default_code)])
-        if name:
+        if name and len(name) > 4:
             domains += [[('name', '=', name)], [('name', 'ilike', name)]]
 
         company = company or self.env.company
