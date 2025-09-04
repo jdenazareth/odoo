@@ -59,6 +59,24 @@ class SaleOrderTemplateLine(models.Model):
         ('line_subsection', "Subsection"),
         ('line_note', "Note")], default=False)
 
+    # Section-related fields
+    parent_id = fields.Many2one(
+        string="Parent Section Line",
+        comodel_name='sale.order.template.line',
+        compute='_compute_parent_id',
+        copy=False,
+        store=True,
+        readonly=False,
+    )
+    is_optional = fields.Boolean(
+        string="Optional Line",
+        compute='_compute_is_optional',
+        store=True,
+        copy=True,
+        readonly=False,
+        recursive=True,
+    )
+
     #=== COMPUTE METHODS ===#
 
     @api.depends('product_id', 'product_id.uom_id', 'product_id.uom_ids')
@@ -70,6 +88,34 @@ class SaleOrderTemplateLine(models.Model):
     def _compute_product_uom_id(self):
         for option in self:
             option.product_uom_id = option.product_id.uom_id
+
+    @api.depends('sale_order_template_id')
+    def _compute_parent_id(self):
+        for options in self.grouped('sale_order_template_id').values():
+            last_section = False
+            last_sub = False
+            for option in options.sorted('sequence'):
+                if option.display_type == 'line_section':
+                    last_section = option
+                    option.parent_id = False
+                    last_sub = False
+                elif option.display_type == 'line_subsection':
+                    option.parent_id = last_section
+                    last_sub = option
+                else:
+                    option.parent_id = last_sub or last_section or False
+
+    @api.depends('sale_order_template_id.sale_order_template_line_ids.is_optional')
+    def _compute_is_optional(self):
+        for option in self:
+            if (
+                option.display_type != 'line_section'
+                and (
+                    option.display_type != 'line_subsection'
+                    or not option.is_optional
+                )
+            ):
+                option.is_optional = option.parent_id.is_optional
 
     #=== CRUD METHODS ===#
 
@@ -104,6 +150,7 @@ class SaleOrderTemplateLine(models.Model):
             'product_id': self.product_id.id,
             'product_uom_qty': self.product_uom_qty,
             'product_uom_id': self.product_uom_id.id,
+            'is_optional': self.is_optional,
             'sequence': self.sequence,
         }
         if self.name:

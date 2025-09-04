@@ -22,7 +22,7 @@ function getPreviousSectionRecords(list, record) {
     return sectionRecords;
 }
 
-function getSectionRecords(list, record, subSection) {
+export function getSectionRecords(list, record, subSection) {
     const { sectionRecords } = getRecordsUntilSection(list, record, true, subSection);
     return sectionRecords;
 }
@@ -111,17 +111,18 @@ export class SectionAndNoteListRenderer extends ListRenderer {
         return this.record.data.collapse_composition;
     }
 
-    get showPricesButton() {
-        if (this.record.data.display_type === DISPLAY_TYPES.SUBSECTION) {
-            const parent_record = this.getParentSectionRecord(this.record);
-            return !parent_record?.data?.collapse_prices && !parent_record?.data?.collapse_composition;
-        }
-        return true;
-    }
-
-    get showCompositionButton() {
-        if (this.record.data.display_type === DISPLAY_TYPES.SUBSECTION) {
-            return !this.getParentSectionRecord(this.record)?.data?.collapse_composition;
+    /**
+     * Return whether action should be visible or not on subSection depending on the given
+     * sectionFields values and always true for section.
+     *
+     * @param {Object} record - The current record.
+     * @param {Array<string>} sectionFields - Parent section fields.
+     * @returns {boolean} true if all the sectionFields are falsy else false.
+     */
+    showActionButton(record, sectionFields) {
+        if (this.isSubSection(record)) {
+            const parent = this.getParentSectionRecord(record);
+            return !parent?.data || !sectionFields.some(field => parent.data[field]);
         }
         return true;
     }
