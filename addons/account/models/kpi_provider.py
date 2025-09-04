@@ -13,7 +13,7 @@ class KpiProvider(models.AbstractModel):
 
         FieldsSelection = self.env['ir.model.fields.selection'].with_context(lang=self.env.user.lang)
         move_type_names = {x.value: x.name for x in FieldsSelection.search([
-            ('field_id.model', '=', AccountMove._name),
+            ('field_id.model', '=', 'account.move'),
             ('field_id.name', '=', 'move_type'),
         ])}
 
