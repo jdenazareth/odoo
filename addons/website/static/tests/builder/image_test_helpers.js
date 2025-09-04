@@ -14,6 +14,19 @@ export const testImg = `
         data-mimetype-before-conversion="image/webp"
         >
     `;
+// Test image with shape applied using classname (not with SVG masking)
+export const testImgShapeWithClassname = `
+<img src='/web/image/website.s_text_image_default_image'
+    data-attachment-id="1" data-original-id="1"
+    data-original-src="/website/static/src/img/snippets_demo/s_text_image.webp"
+    data-mimetype-before-conversion="image/webp"
+    data-mimetype="image/webp"
+    data-shape="html_builder/geometric/geo_shuriken"
+    data-class-name="o_class_one o_class_two"
+    data-file-name="s_text_image.webp"
+    class="o_class_one o_class_two"
+    >
+`;
 
 export const testGifImgSrc = "/web/image/456-test/test.gif";
 

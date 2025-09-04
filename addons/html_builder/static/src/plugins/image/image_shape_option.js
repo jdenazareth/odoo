@@ -3,12 +3,15 @@ import { toRatio } from "@html_builder/utils/utils";
 import { _t } from "@web/core/l10n/translation";
 import { ShapeSelector } from "@html_builder/plugins/shape/shape_selector";
 import { deepCopy } from "@web/core/utils/objects";
+import { BorderConfigurator } from "../border_configurator_option";
+import { ShadowOption } from "../shadow_option";
 
 export class ImageShapeOption extends BaseOptionComponent {
     static template = "html_builder.ImageShapeOption";
     static props = {
         withAnimatedShapes: { type: Boolean, optional: true },
     };
+    static components = { BorderConfigurator, ShadowOption };
     static defaultProps = {
         withAnimatedShapes: true,
     };

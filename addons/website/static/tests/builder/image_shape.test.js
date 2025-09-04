@@ -3,10 +3,77 @@ import { animationFrame, queryFirst, waitFor } from "@odoo/hoot-dom";
 import { contains } from "@web/../tests/web_test_helpers";
 import { defineWebsiteModels, setupWebsiteBuilder } from "./website_helpers";
 import { delay } from "@web/core/utils/concurrency";
-import { testImg } from "./image_test_helpers";
+import { imageShapeDefinitions } from "@html_builder/plugins/image/image_shapes_definition";
+import { testImg, testImgShapeWithClassname } from "./image_test_helpers";
 
 defineWebsiteModels();
 
+test("Applying shape with className should not generate an SVG", async () => {
+    // Update geo_shuriken to apply shape through className
+    imageShapeDefinitions.basic.subgroups.geometrics.shapes[
+        "html_builder/geometric/geo_shuriken"
+    ].className = "o_class_one o_class_two";
+    const { getEditor } = await setupWebsiteBuilder(`
+        <div class="test-options-target">
+            ${testImg}
+        </div>
+    `);
+    const editor = getEditor();
+    await contains(":iframe .test-options-target img").click();
+
+    await contains("[data-label='Shape'] .dropdown").click();
+    await contains("[data-action-value='html_builder/geometric/geo_shuriken']").click();
+    // ensure the shape action has been applied
+    await editor.shared.operation.next(() => {});
+
+    const img = queryFirst(":iframe .test-options-target img");
+    expect(":iframe .test-options-target img").toHaveAttribute("data-attachment-id", "1");
+    expect(":iframe .test-options-target img").toHaveAttribute("data-original-id", "1");
+    expect(":iframe .test-options-target img").toHaveAttribute("data-mimetype", "image/webp");
+    expect(img.src.startsWith("data:image/webp;base64,")).toBe(true);
+    expect(":iframe .test-options-target img").toHaveAttribute(
+        "data-original-src",
+        "/website/static/src/img/snippets_demo/s_text_image.webp"
+    );
+    expect(":iframe .test-options-target img").toHaveAttribute(
+        "data-mimetype-before-conversion",
+        "image/webp"
+    );
+    expect(":iframe .test-options-target img").toHaveAttribute(
+        "data-shape",
+        "html_builder/geometric/geo_shuriken"
+    );
+    expect(":iframe .test-options-target img").toHaveAttribute(
+        "data-file-name",
+        "s_text_image.webp"
+    );
+    expect(":iframe .test-options-target img").toHaveAttribute("data-shape-colors", ";;;;");
+    expect(":iframe .test-options-target img").toHaveAttribute(
+        "data-class-name",
+        "o_class_one o_class_two"
+    );
+    expect(":iframe .test-options-target img").toHaveClass(["o_class_one", "o_class_two"]);
+    delete imageShapeDefinitions.basic.subgroups.geometrics.shapes[
+        "html_builder/geometric/geo_shuriken"
+    ].className;
+});
+test("Should remove shape classes when clearing a className-applied shape", async () => {
+    const { getEditor } = await setupWebsiteBuilder(`
+        <div class="test-options-target">
+            ${testImgShapeWithClassname}
+        </div>
+    `);
+    expect(":iframe .test-options-target img").toHaveClass("o_class_one o_class_two");
+    const editor = getEditor();
+    await contains(":iframe .test-options-target img").click();
+    await waitFor("[data-label='Shape'] .dropdown:contains(Shuriken)");
+    await contains("[data-action-id='setImageShape']").click();
+    // ensure the shape action has been applied
+    await editor.shared.operation.next(() => {});
+
+    expect(":iframe .test-options-target img").not.toHaveAttribute("data-class-name");
+    expect(":iframe .test-options-target img").not.toHaveClass("o_class_one o_class_two");
+});
 test("Should set a shape on an image", async () => {
     const { getEditor } = await setupWebsiteBuilder(`
         <div class="test-options-target">
