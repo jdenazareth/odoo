@@ -211,36 +211,37 @@ registry.category("web_tour.tours").add("website_form_editor_tour_results", {
         trigger:  "#website_form_editor_success_test_tour_mail_mail:not(:visible)",
     }
 ]});
-registry.category("web_tour.tours").add('website_form_contactus_submit', {
-    url: '/contactus',
+registry.category("web_tour.tours").add("website_form_contactus_submit", {
+    url: "/contactus",
     steps: () => [
-    // As the demo portal user, only two inputs needs to be filled to send
-    // the email
-    {
-        isActive: ["body:has(.o-livechat-root)"],
-        trigger: ":shadow span:contains(select an option above)",
-    },
-    {
-        content: "Fill in the subject",
-        trigger: 'input[name="subject"]',
-        run: "edit Test",
-    },
-    {
-        content: 'Fill in the message',
-        trigger: 'textarea[name="description"]',
-        run: "edit Test",
-    },
-    {
-        content: 'Send the form',
-        trigger: '.s_website_form_send',
-        run: "click",
-        expectUnloadPage: true,
-    },
-    {
-        content: 'Check form is submitted without errors',
-        trigger: '#wrap:has(h1:contains("Thank You!"))',
-    },
-]});
+        // As the demo portal user, only two inputs needs to be filled to send
+        // the email
+        {
+            isActive: ["body:has(.o-livechat-root)"],
+            trigger: ".o-livechat-root:shadow .o-mail-Composer-input",
+        },
+        {
+            content: "Fill in the subject",
+            trigger: 'input[name="subject"]',
+            run: "edit Test",
+        },
+        {
+            content: "Fill in the message",
+            trigger: 'textarea[name="description"]',
+            run: "edit Test",
+        },
+        {
+            content: "Send the form",
+            trigger: ".s_website_form_send",
+            run: "click",
+            expectUnloadPage: true,
+        },
+        {
+            content: "Check form is submitted without errors",
+            trigger: '#wrap:has(h1:contains("Thank You!"))',
+        },
+    ],
+});
 registry.category("web_tour.tours").add('website_form_contactus_check_changed_email', {
     url: '/contactus',
     steps: () => [

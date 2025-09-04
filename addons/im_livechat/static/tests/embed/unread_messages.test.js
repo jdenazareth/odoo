@@ -46,8 +46,7 @@ test("new message from operator displays unread counter", async () => {
             livechatUserId: serverState.publicUserId,
         })
     );
-    setupChatHub({ opened: [channelId] });
-    onRpc("/discuss/channel/messages", () => asyncStep("/discuss/channel/message"));
+    setupChatHub({ folded: [channelId] });
     const userId = serverState.userId;
     listenStoreFetch(["init_messaging", "init_livechat", "discuss.channel"]);
     await start({
@@ -64,7 +63,7 @@ test("new message from operator displays unread counter", async () => {
             thread_model: "discuss.channel",
         })
     );
-    await contains(".o-mail-ChatWindow-counter", { text: "1" });
+    await contains(".o-mail-ChatBubble-counter", { text: "1" });
 });
 
 test.tags("focus required");
