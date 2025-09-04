@@ -750,3 +750,35 @@ test("Update primary email in recipient without saving", async () => {
     document.querySelector("div[name='email_cc'] input").blur();
     await contains(".o-mail-RecipientsInput .o_tag_badge_text", { text: "test@test.be" });
 });
+
+test("can mark message as unread from chatter", async () => {
+    const pyEnv = await startServer();
+    pyEnv["res.users"].write([serverState.userId], { notification_type: "inbox" });
+    pyEnv["res.partner"].write([serverState.partnerId], { email: "mitchell@odoo.com" });
+    const partnerId = pyEnv["res.partner"].create({
+        name: "John Doe",
+        email: "john@doe.be",
+    });
+    const messageId = pyEnv["mail.message"].create({
+        author_id: null,
+        email_from: "md@oilcompany.fr",
+        body: "an email message",
+        model: "res.partner",
+        needaction: false,
+        res_id: partnerId,
+    });
+    pyEnv["mail.notification"].create({
+        is_read: true,
+        mail_message_id: messageId,
+        notification_status: "sent",
+        notification_type: "inbox",
+        res_partner_id: serverState.partnerId,
+    });
+    await start();
+    await openFormView("res.partner", partnerId);
+    await click("button[title='Mark as Unread']");
+    await contains(".o_notification", { text: "Marked as unread" });
+    await contains(".o_menu_systray .o-mail-MessagingMenu-counter", { text: "1" });
+    await click(".o_menu_systray i[aria-label='Messages']");
+    await contains(".o-mail-NotificationItem", { count: 1 });
+});

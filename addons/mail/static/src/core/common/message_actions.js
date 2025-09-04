@@ -99,7 +99,7 @@ registerMessageAction("toggle-star", {
     sequence: 30,
 });
 registerMessageAction("mark-as-read", {
-    condition: (component) => component.props.thread?.eq(component.store.inbox),
+    condition: (component) => component.props.message.canMarkAsRead(component.props.thread),
     icon: "fa fa-check",
     iconLarge: "fa fa-lg fa-check",
     name: _t("Mark as Read"),
