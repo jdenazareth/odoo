@@ -6,7 +6,7 @@ class KpiProvider(models.AbstractModel):
 
     @api.model
     def get_kpi_summary(self):
-        ret = super().get_kpi_summary()
+        res = super().get_kpi_summary()
 
         AccountMove = self.env['account.move']
         grouped_draft_moves = AccountMove._read_group([('state', '=', 'draft')], ['move_type'], ['move_type:count'])
@@ -17,11 +17,11 @@ class KpiProvider(models.AbstractModel):
             ('field_id.name', '=', 'move_type'),
         ])}
 
-        ret.extend({
+        res.extend({
             'id': f'account_move_type.{move_type}',
             'name': move_type_names[move_type],
             'type': 'integer',
             'value': count,
         } for move_type, count in grouped_draft_moves)
 
-        return ret
+        return res
