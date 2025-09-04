@@ -1107,7 +1107,17 @@ class MrpProduction(models.Model):
     def action_update_bom(self):
         for production in self:
             if production.bom_id:
+                old_durations = {wo.id: wo.duration_expected for wo in production.workorder_ids}
                 production._link_bom(production.bom_id)
+
+                should_replan = any(
+                    wo.state not in ('done', 'cancel') and
+                    old_durations.get(wo.id) != wo.duration_expected
+                    for wo in production.workorder_ids
+                )
+                if production.is_planned and should_replan:
+                    production.button_unplan()
+                    production._plan_workorders()
         self.is_outdated_bom = False
 
     def _get_bom_values(self, ratio=1):
