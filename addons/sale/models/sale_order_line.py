@@ -485,6 +485,10 @@ class SaleOrderLine(models.Model):
 
     @api.depends('product_id')
     def _compute_product_uom_id(self):
+        if (old := self._origin) and old.product_id and self.product_id and \
+                self.product_id != old.product_id and \
+                self.product_template_id == old.product_template_id:
+            return
         for line in self:
             if not line.product_uom_id or (line.product_id.uom_id.id != line.product_uom_id.id):
                 line.product_uom_id = line.product_id.uom_id
@@ -573,6 +577,11 @@ class SaleOrderLine(models.Model):
 
     def _reset_price_unit(self):
         self.ensure_one()
+
+        if (old := self._origin) and old.product_id and self.product_id and \
+                self.product_id != old.product_id and \
+                self.product_template_id == old.product_template_id:
+            return
 
         line = self.with_company(self.company_id)
         price = line._get_display_price()
