@@ -1088,13 +1088,14 @@ foo3,US,0,persons\n""",
         self.env['res.lang']._activate_lang('fr_FR')
         import_wizard = self.env['base_import.import'].create({
             'res_model': 'product.product',
-            'file': """test1,Product 1,Produit 1,<p>My product 1</p><p>Product 1-1</p>,<p>Mon produit 1</p><p>Produit 1-1</p>,My product 1,Mon produit 1\n
-test2,Product 2,Produit 2,<p>My product 2</p><p>Product 2-2</p>,<p>Mon produit 2</p><p>Produit 2-2</p>,My product 2,Mon produit 2\n""",
+            #       |  'name'  |'name:fr_FR'|          'description'           |    'description:fr_FR',        |'description_sale'|'description_sale:fr_FR'
+            'file': ("Product 1,Produit 1,<p>My product 1</p><p>Product 1-1</p>,<p>Mon produit 1</p><p>Produit 1-1</p>,My product 1,Mon produit 1\n"
+                     "Product 2,Produit 2,<p>My product 2</p><p>Product 2-2</p>,<p>Mon produit 2</p><p>Produit 2-2</p>,My product 2,Mon produit 2\n"),
             'file_type': 'text/csv'
         })
 
         results = import_wizard.execute_import(
-            ['id','name', 'name:fr_FR', 'description', 'description:fr_FR', 'description_sale', 'description_sale:fr_FR'],
+            ['name', 'name:fr_FR', 'description', 'description:fr_FR', 'description_sale', 'description_sale:fr_FR'],
             [],
             {
                 'quoting': '"',
@@ -1103,14 +1104,14 @@ test2,Product 2,Produit 2,<p>My product 2</p><p>Product 2-2</p>,<p>Mon produit 2
         )
         self.assertEqual(len(results['ids']), 2, "should have imported 2 records")
 
-        partners = self.env['product.product'].browse(results['ids'])
+        product = self.env['product.product'].browse(results['ids'])
 
-        self.assertEqual(partners[0].name, 'Product 1')
-        self.assertEqual(partners[0].description, 'My product 1')
-        self.assertEqual(partners[0].description_sale, 'My product 1')
-        self.assertEqual(partners[0].with_context(lang="fr_FR").name, 'Produit 1')
-        self.assertEqual(partners[0].with_context(lang="fr_FR").description, 'Mon produit 1')
-        self.assertEqual(partners[0].with_context(lang="fr_FR").description_sale, 'Mon produit 1')
+        self.assertEqual(product[0].name, 'Product 1')
+        self.assertEqual(product[0].description, '<p>My product 1</p><p>Product 1-1</p>')
+        self.assertEqual(product[0].description_sale, 'My product 1')
+        self.assertEqual(product[0].with_context(lang="fr_FR").name, 'Produit 1')
+        self.assertEqual(product[0].with_context(lang="fr_FR").description, '<p>Mon produit 1</p><p>Produit 1-1</p>')
+        self.assertEqual(product[0].with_context(lang="fr_FR").description_sale, 'Mon produit 1')
 
         # if results empty, no errors
         self.assertItemsEqual(results['messages'], [])

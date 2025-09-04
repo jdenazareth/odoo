@@ -1269,10 +1269,10 @@ class Base_ImportImport(models.TransientModel):
         new_return_translation_data = defaultdict(list)
 
         for lang, value in return_translation_data.items():
-            [fields_, data] = value
-            for index_row, value_row in enumerate(data):
+            [fields_, data_] = value
+            for index_row, value_row in enumerate(data_):
                 for index_col, value_col in enumerate(value_row):
-                    for x in range(len(data)):
+                    for x in range(len(data_)):
                         new_return_translation_data[fields_[index_col]].append(defaultdict(str))
                     new_return_translation_data[fields_[index_col]][index_row][lang] = value_col
 
@@ -1587,30 +1587,48 @@ class Base_ImportImport(models.TransientModel):
 
         # import translation if needed
         if import_result['ids']:
-            has_no_id = True
-            for field in import_fields:
-                if field and (field == "id" or field == ".id"):
-                    has_no_id = False
-                    break
+            model_terms_fields = [
+                fname for fname in translation_data if callable(model._fields[fname].translate)
+            ]
+            valid_langs = [lang for lang, _ in model.env['res.lang'].get_installed()]
+            if 'en_US' not in valid_langs:
+                valid_langs.append('en_US')
+            model.with_context(prefetch_langs=True).fetch(model_terms_fields)
+            records = model.browse(import_result['ids']).with_context(prefetch_langs=True)
+            for field_name, translation_data_ in translation_data.items():
+                field = model._fields[field_name]
+                if not field.translate:
+                    continue
+                
+                for record, translation_data__ in zip(records, translation_data_):  # todo use strict=True
+                    # translation_data__: {'en_US': 'value1_en', 'fr_FR': 'value1_fr'}
+                    while field.related:
+                        record = record.mapped(field.related.rsplit('.', 1)[0])
+                        field = field.related_field
 
-            for lang, lang_data in translation_data.items():
-                [lang_field, data_value] = lang_data
-
-                # No id into the original import so we need to extract it from the main load that has create the new records
-                if has_no_id:
-                    lang_field.append('.id')
-                    for index, _values in enumerate(data_value):
-                        _values.append(import_result['ids'][index])
-
-                import_result_translation = model.with_context(
-                    lang=lang,
-                    import_file=True,
-                    name_create_enabled_fields=name_create_enabled_fields,
-                    import_set_empty_fields=options.get('import_set_empty_fields', []),
-                    import_skip_records=options.get('import_skip_records', []),
-                    _import_limit=import_limit
-                ).load(lang_field, data_value)
-                import_result["messages"] += import_result_translation["messages"]
+                    assert field.store
+                    if field.translate is True:
+                        for lang, value in translation_data__.items():
+                            if lang in valid_langs:
+                                record.with_context(lang=lang, prefetch_langs=False)[field_name] = value
+                    else:
+                        value_current = record[field_name]
+                        if not value_current:
+                            continue
+                        non_translated_current = field.translate(lambda x: 'x', value_current)
+                        cache_value = {
+                            lang: value
+                            for lang in valid_langs
+                            # drop fallback values
+                            if (value := record.with_context(lang=lang)[field_name]) != value_current or lang != self.env.lang
+                        }
+                        for lang, value in translation_data__.items():
+                            value = field.convert_to_cache(value, record)
+                            non_translated_lang = field.translate(lambda x: 'x', value)
+                            if non_translated_lang != non_translated_current:
+                                raise ValueError(f"Non translated part are not the same")
+                            cache_value[lang] = value
+                        field._update_cache(record, cache_value, dirty=True)
 
         _logger.info('done')
 
