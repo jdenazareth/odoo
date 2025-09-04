@@ -21,6 +21,23 @@ class MrpBom(models.Model):
                 raise UserError(_("The total cost share for a BoM's component have to be 100"))
         return res
 
+    def explode(self, product, quantity, picking_type=False, never_attribute_values=False):
+        boms_done, lines_done = super().explode(product, quantity, picking_type, never_attribute_values)
+
+        for bom_line, line_done in lines_done:
+            cum_cost_share = bom_line._get_cost_share()
+            parent_line = line_done['parent_line']
+            while parent_line:
+                cum_cost_share *= parent_line._get_cost_share()
+                for bom_done in boms_done:
+                    bom_data = bom_done[1]
+                    if bom_data['parent_line'] == parent_line:
+                        parent_line = bom_data['real_parent_line']
+                        break
+            line_done['cost_share'] = cum_cost_share
+
+        return boms_done, lines_done
+
 
 class MrpBomLine(models.Model):
     _inherit = 'mrp.bom.line'
@@ -32,7 +49,7 @@ class MrpBomLine(models.Model):
 
     def _get_cost_share(self):
         self.ensure_one()
-        if self.cost_share:
+        if self.cost_share or any(bom_line.cost_share != 0.0 for bom_line in self.bom_id.bom_line_ids):
             return self.cost_share / 100
         bom = self.bom_id
         bom_lines_without_cost_share = bom.bom_line_ids.filtered(lambda bl: not bl.cost_share)
