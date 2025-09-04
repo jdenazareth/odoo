@@ -21,6 +21,12 @@ class TestKpiProvider(TransactionCase):
         self.assertDictEqual(actual_dict, expected_dict)
 
     def test_kpi_summary(self):
+        """
+        - Ensure nothing gets reported when there anything to report
+        - all <account.move> in draft should be reported
+        - Posting one <account.move> should reduce the number reported
+        - Posting all <account.move> of move_type should remove that move_type reporting
+        """
         self.assertKpiSummary(self.env['kpi.provider'].get_kpi_summary(), '', [])
 
         company_id = self.ref('base.main_company')
