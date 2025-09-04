@@ -26,7 +26,7 @@
                             <record id="tax_report_line_l10n_at_tva_line_3_zm_igl_tag" model="account.report.expression">
                                 <field name="label">balance</field>
                                 <field name="engine">tax_tags</field>
-                                <field name="formula">AT_ZM_IGL</field>
+                                <field name="formula">-AT_ZM_IGL</field>
                             </record>
                         </field>
                         <field name="sequence" eval="10"/>
@@ -50,7 +50,7 @@
                             <record id="tax_report_line_l10n_at_tva_line_3_zm_dl_tag" model="account.report.expression">
                                 <field name="label">balance</field>
                                 <field name="engine">tax_tags</field>
-                                <field name="formula">AT_ZM_DL</field>
+                                <field name="formula">-AT_ZM_DL</field>
                             </record>
                         </field>
                         <field name="sequence" eval="30"/>
@@ -71,7 +71,7 @@
                             <record id="tax_report_line_l10n_at_tva_line_4_1_tag" model="account.report.expression">
                                 <field name="label">balance</field>
                                 <field name="engine">tax_tags</field>
-                                <field name="formula">KZ 000</field>
+                                <field name="formula">-KZ 000</field>
                             </record>
                         </field>
                     </record>
@@ -83,7 +83,7 @@
                             <record id="tax_report_line_l10n_at_tva_line_4_2_tag" model="account.report.expression">
                                 <field name="label">balance</field>
                                 <field name="engine">tax_tags</field>
-                                <field name="formula">KZ 001</field>
+                                <field name="formula">-KZ 001</field>
                             </record>
                         </field>
                     </record>
@@ -95,7 +95,7 @@
                             <record id="tax_report_line_l10n_at_tva_line_4_3_tag" model="account.report.expression">
                                 <field name="label">balance</field>
                                 <field name="engine">tax_tags</field>
-                                <field name="formula">KZ 021</field>
+                                <field name="formula">-KZ 021</field>
                             </record>
                         </field>
                     </record>
@@ -117,7 +117,7 @@
                                     <record id="tax_report_line_l10n_at_tva_line_4_5_tag" model="account.report.expression">
                                         <field name="label">balance</field>
                                         <field name="engine">tax_tags</field>
-                                        <field name="formula">KZ 011</field>
+                                        <field name="formula">-KZ 011</field>
                                     </record>
                                 </field>
                             </record>
@@ -129,7 +129,7 @@
                                     <record id="tax_report_line_l10n_at_tva_line_4_6_tag" model="account.report.expression">
                                         <field name="label">balance</field>
                                         <field name="engine">tax_tags</field>
-                                        <field name="formula">KZ 012</field>
+                                        <field name="formula">-KZ 012</field>
                                     </record>
                                 </field>
                             </record>
@@ -141,7 +141,7 @@
                                     <record id="tax_report_line_l10n_at_tva_line_4_7_tag" model="account.report.expression">
                                         <field name="label">balance</field>
                                         <field name="engine">tax_tags</field>
-                                        <field name="formula">KZ 015</field>
+                                        <field name="formula">-KZ 015</field>
                                     </record>
                                 </field>
                             </record>
@@ -153,7 +153,7 @@
                                     <record id="tax_report_line_l10n_at_tva_line_4_8_tag" model="account.report.expression">
                                         <field name="label">balance</field>
                                         <field name="engine">tax_tags</field>
-                                        <field name="formula">KZ 017</field>
+                                        <field name="formula">-KZ 017</field>
                                     </record>
                                 </field>
                             </record>
@@ -165,7 +165,7 @@
                                     <record id="tax_report_line_l10n_at_tva_line_4_9_tag" model="account.report.expression">
                                         <field name="label">balance</field>
                                         <field name="engine">tax_tags</field>
-                                        <field name="formula">KZ 018</field>
+                                        <field name="formula">-KZ 018</field>
                                     </record>
                                 </field>
                             </record>
@@ -184,7 +184,7 @@
                                     <record id="tax_report_line_l10n_at_tva_line_4_10_tag" model="account.report.expression">
                                         <field name="label">balance</field>
                                         <field name="engine">tax_tags</field>
-                                        <field name="formula">KZ 019</field>
+                                        <field name="formula">-KZ 019</field>
                                     </record>
                                 </field>
                             </record>
@@ -196,7 +196,7 @@
                                     <record id="tax_report_line_l10n_at_tva_line_4_11_tag" model="account.report.expression">
                                         <field name="label">balance</field>
                                         <field name="engine">tax_tags</field>
-                                        <field name="formula">KZ 016</field>
+                                        <field name="formula">-KZ 016</field>
                                     </record>
                                 </field>
                             </record>
@@ -208,7 +208,7 @@
                                     <record id="tax_report_line_l10n_at_tva_line_4_12_tag" model="account.report.expression">
                                         <field name="label">balance</field>
                                         <field name="engine">tax_tags</field>
-                                        <field name="formula">KZ 020</field>
+                                        <field name="formula">-KZ 020</field>
                                     </record>
                                 </field>
                             </record>
@@ -232,7 +232,7 @@
                                     <record id="tax_report_line_l10n_at_tva_line_4_14_base_tag" model="account.report.expression">
                                         <field name="label">balance</field>
                                         <field name="engine">tax_tags</field>
-                                        <field name="formula">KZ 022 Bemessungsgrundlage</field>
+                                        <field name="formula">-KZ 022 Bemessungsgrundlage</field>
                                     </record>
                                 </field>
                             </record>
@@ -244,7 +244,7 @@
                                     <record id="tax_report_line_l10n_at_tva_line_4_15_base_tag" model="account.report.expression">
                                         <field name="label">balance</field>
                                         <field name="engine">tax_tags</field>
-                                        <field name="formula">KZ 029 Bemessungsgrundlage</field>
+                                        <field name="formula">-KZ 029 Bemessungsgrundlage</field>
                                     </record>
                                 </field>
                             </record>
@@ -256,7 +256,7 @@
                                     <record id="tax_report_line_l10n_at_tva_line_4_16_base_tag" model="account.report.expression">
                                         <field name="label">balance</field>
                                         <field name="engine">tax_tags</field>
-                                        <field name="formula">KZ 006 Bemessungsgrundlage</field>
+                                        <field name="formula">-KZ 006 Bemessungsgrundlage</field>
                                     </record>
                                 </field>
                             </record>
@@ -267,8 +267,18 @@
                                 <field name="expression_ids">
                                     <record id="tax_report_line_l10n_at_tva_line_4_17_base_tag" model="account.report.expression">
                                         <field name="label">balance</field>
+                                        <field name="engine">aggregation</field>
+                                        <field name="formula">AT_037_base.sale + AT_037_base.purchase</field>
+                                    </record>
+                                    <record id="tax_report_line_l10n_at_tva_line_4_17_base_tag_sale" model="account.report.expression">
+                                        <field name="label">sale</field>
                                         <field name="engine">tax_tags</field>
-                                        <field name="formula">KZ 037 Bemessungsgrundlage</field>
+                                        <field name="formula">-KZ 037 Bemessungsgrundlage</field>
+                                    </record>
+                                    <record id="tax_report_line_l10n_at_tva_line_4_17_base_tag_purchase" model="account.report.expression">
+                                        <field name="label">purchase</field>
+                                        <field name="engine">tax_tags</field>
+                                        <field name="formula">KZ 037 Bemessungsgrundlage RC</field>
                                     </record>
                                 </field>
                             </record>
@@ -280,7 +290,7 @@
                                     <record id="tax_report_line_l10n_at_tva_line_4_18_base_tag" model="account.report.expression">
                                         <field name="label">balance</field>
                                         <field name="engine">tax_tags</field>
-                                        <field name="formula">KZ 052 Bemessungsgrundlage</field>
+                                        <field name="formula">-KZ 052 Bemessungsgrundlage</field>
                                     </record>
                                 </field>
                             </record>
@@ -292,7 +302,7 @@
                                     <record id="tax_report_line_l10n_at_tva_line_4_19_base_tag" model="account.report.expression">
                                         <field name="label">balance</field>
                                         <field name="engine">tax_tags</field>
-                                        <field name="formula">KZ 007 Bemessungsgrundlage</field>
+                                        <field name="formula">-KZ 007 Bemessungsgrundlage</field>
                                     </record>
                                 </field>
                             </record>
