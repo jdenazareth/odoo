@@ -8,3 +8,12 @@
         }
     }
 }
+
+.o_wsale_stock_badge {
+    --badge-font-size: #{$font-size-base * .65};
+    margin: var(--o-wsale-card-info-description-margin-bottom, #{map-get($spacers, 2)}) 0;
+
+    :where(.o_wsale_products_opt_layout_list.o_wsale_products_opt_design_cards) & {
+        margin-top: var(--o-wsale-card-info-gap);
+    }
+}

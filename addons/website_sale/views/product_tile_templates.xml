@@ -191,6 +191,7 @@
                             </t>
                         </div>
                     </t>
+                    <t t-out="0"/>
                 </div>
             </div>
             <div class="o_wsale_product_sub justify-content-between gap-2">
