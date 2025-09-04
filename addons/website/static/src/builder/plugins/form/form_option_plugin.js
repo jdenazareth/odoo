@@ -167,6 +167,7 @@ export class FormOptionPlugin extends Plugin {
             SetCustomErrorMessageAction,
             SetDefaultErrorMessageAction,
             SetRequirementComparatorAction,
+            setMultipleFilesAction,
         },
         force_not_editable_selector: ".s_website_form form",
         force_editable_selector: [
@@ -1310,6 +1311,16 @@ export class SetRequirementComparatorAction extends BuilderAction {
     static dependencies = ["websiteFormOption"];
     apply({ editingElement: fieldEl }) {
         this.dependencies.websiteFormOption.clearValidationDataset(fieldEl);
+    }
+}
+export class setMultipleFilesAction extends BuilderAction {
+    static id = "setMultipleFiles";
+    apply({ editingElement }) {
+        if (editingElement.dataset.maxFilesNumber > 1) {
+            editingElement.multiple = true;
+        }else {
+            editingElement.multiple = false;
+        }
     }
 }
 /**

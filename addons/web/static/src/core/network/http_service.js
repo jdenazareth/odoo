@@ -5,6 +5,11 @@ function checkResponseStatus(response) {
     if (response.status === 502) {
         throw new Error("Failed to fetch");
     }
+    if (response.status === 413) {
+        const error = new Error("Payload too large for server");
+        error.status = response.status;
+        throw error;
+    }
 }
 
 export async function get(route, readMethod = "json") {

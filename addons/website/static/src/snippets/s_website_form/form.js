@@ -459,10 +459,19 @@ export class Form extends Interaction {
                     this.restoreBtnLoading();
                 }
             })
-            .catch(error => {
+            .catch((error) => {
+                let fileName = "";
+                if (error && error.status === 413) {
+                    const largestFile = Object.values(formValues)
+                        .filter(value => value instanceof File)
+                        .reduce((max, file) => (!max || file.size > max.size ? file : max), null);
+                    fileName = largestFile?.name || "";
+                }
                 this.updateStatus(
                     "error",
-                    error.status && error.status === 413 ? _t("Uploaded file is too large.") : "",
+                    error.status && error.status === 413
+                        ? _t("The file %(fileName)s is too large for the server to accept. Please choose a smaller file.", { fileName })
+                        : ""
                 );
             });
     }
@@ -656,7 +665,7 @@ export class Form extends Interaction {
             return false;
         }
         // Checking the files size.
-        const maxFileSize = inputEl.dataset.maxFileSize; // in megabytes.
+        const maxFileSize = parseInt(inputEl.dataset.maxFileSize); // in megabytes.
         const bytesInMegabyte = 1_000_000;
         if (maxFileSize) {
             for (const file of Object.values(inputEl.files)) {
@@ -670,6 +679,21 @@ export class Form extends Interaction {
                 }
             }
         }
+        // Checking the allowed file input
+        const onlyAllowPdf = inputEl.dataset.onlyAllowPdf;
+        if (onlyAllowPdf === "true") {
+            for (const file of Object.values(inputEl.files)) {
+                if (file.type !== "application/pdf") {
+                    const errorMessage = _t(
+                        "Please upload a PDF file. The file “%(fileName)s” is not a PDF.",
+                        { fileName: file.name }
+                    );
+                    this.updateStatusInline(errorMessage, inputEl);
+                    return false;
+                }
+            }
+        }
+
         return true;
     }
 
