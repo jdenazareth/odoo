@@ -180,6 +180,18 @@ registerMessageAction("download_files", {
         }),
     sequence: 55,
 });
+registerMessageAction("pin", {
+    condition: (component) =>
+        component.store.self_partner &&
+        component.props.thread &&
+        component.props.thread.model !== "mail.box" &&
+        component.props.thread.model !== "slide.channel",
+    icon: "fa fa-thumb-tack",
+    iconLarge: "fa fa-lg fa-thumb-tack",
+    name: (component) => (component.props.message.pinned_at ? _t("Unpin") : _t("Pin")),
+    onSelected: (component) => component.props.message.pin(),
+    sequence: 65,
+});
 registerMessageAction("toggle-translation", {
     condition: (component) => component.props.message.isTranslatable(component.props.thread),
     icon: (component) =>

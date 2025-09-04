@@ -6,8 +6,10 @@ import {
     htmlToTextContentInline,
     prettifyMessageContent,
 } from "@mail/utils/common/format";
+import { MessageConfirmDialog } from "@mail/core/common/message_confirm_dialog";
 
 import { browser } from "@web/core/browser/browser";
+import { Deferred } from "@web/core/utils/concurrency";
 import { stateToUrl } from "@web/core/browser/router";
 import { loadEmoji } from "@web/core/emoji_picker/emoji_picker";
 import { _t } from "@web/core/l10n/translation";
@@ -142,6 +144,7 @@ export class Message extends Record {
             );
         },
     });
+    pinned_at = fields.Datetime();
     /** @type {string} */
     subject;
     /** @type {Object[]} */
@@ -461,6 +464,69 @@ export class Message extends Record {
             }
         },
     });
+    
+    /** @returns {Deferred<boolean>} */
+    pin() {
+        if (this.pinned_at) {
+            return this.unpin();
+        }
+        const def = new Deferred();
+        this.store.env.services.dialog.add(
+            MessageConfirmDialog,
+            {
+                confirmText: _t("Yeah, pin it!"),
+                message: this,
+                prompt: _t(
+                    "You sure want this message pinned to %(conversation)s forever and ever?",
+                    {
+                        conversation: this.thread.prefix + this.thread.displayName,
+                    }
+                ),
+                size: "md",
+                title: _t("Pin It"),
+                onConfirm: () => {
+                    def.resolve(true);
+                    this.store.env.services.orm.call(
+                        "discuss.channel",
+                        "set_message_pin",
+                        [this.thread.id],
+                        { message_id: this.id, pinned: true, model: this.model}
+                    );
+                },
+            },
+            { onClose: () => def.resolve(false) }
+        );
+        return def;
+    }
+
+    /** @returns {Deferred<boolean>} */
+    unpin() {
+        const def = new Deferred();
+        this.store.env.services.dialog.add(
+            MessageConfirmDialog,
+            {
+                confirmColor: "btn-danger",
+                confirmText: _t("Yes, remove it please"),
+                message: this,
+                prompt: _t(
+                    "Well, nothing lasts forever, but are you sure you want to unpin this message?"
+                ),
+                size: "md",
+                title: _t("Unpin Message"),
+                onConfirm: () => {
+                    def.resolve(true);
+                    this.store.env.services.orm.call(
+                        "discuss.channel",
+                        "set_message_pin",
+                        [this.thread.id],
+                        { message_id: this.id, pinned: false, model: this.model }
+                    );
+                },
+            },
+            { onClose: () => def.resolve(false) }
+        );
+        return def;
+    }
 
     get previewIcon() {
         const { attachment_ids: attachments } = this;
