@@ -128,6 +128,7 @@ class AccountEdiXmlUblTr(models.AbstractModel):
         payment_means_node['cbc:InstructionID'] = None
         payment_means_node['cbc:PaymentID'] = None
 
+<<<<<<< 308e75bd5c03da4c0ba1e45731515b75cdd22bf0
     def _add_invoice_exchange_rate_nodes(self, document_node, vals):
         invoice = vals['invoice']
         if vals['currency_id'] != vals['company_currency_id']:
@@ -136,6 +137,155 @@ class AccountEdiXmlUblTr(models.AbstractModel):
                 'cbc:TargetCurrencyCode': {'_text': vals['company_currency_id'].name},
                 'cbc:CalculationRate': {'_text': round(invoice.currency_id._get_conversion_rate(invoice.currency_id, invoice.company_id.currency_id, invoice.company_id, invoice.invoice_date), 6)},
                 'cbc:Date': {'_text': invoice.invoice_date},
+||||||| 79b07d61c59bbf8605728de25055113f72950828
+    def _get_partner_party_identification_vals_list(self, partner):
+        # EXTENDS account.edi.xml.ubl_21
+        vals = super()._get_partner_party_identification_vals_list(partner)
+        # Nilvera will reject any <ID> without a <schemeID>, so remove all items not
+        # having the following structure : {'id': '...', 'id_attrs': {'schemeID': '...'}}
+        vals = [v for v in vals if v.get('id') and v.get('id_attrs', {}).get('schemeID')]
+        vals.append({
+            'id_attrs': {
+                'schemeID': 'VKN' if partner.is_company else 'TCKN',
+            },
+            'id': partner.vat,
+        })
+        return vals
+
+    def _get_partner_address_vals(self, partner):
+        # EXTENDS account.edi.xml.ubl_21
+        vals = super()._get_partner_address_vals(partner)
+        vals.update({
+            'city_subdivision_name ': partner.city,
+            'city_name': partner.state_id.name,
+            'country_subentity': False,
+            'country_subentity_code': False,
+        })
+        return vals
+
+    def _get_partner_party_tax_scheme_vals_list(self, partner, role):
+        # EXTENDS account.edi.xml.ubl_21
+        # Cleans the PartyTaxScheme node values for Turkey (TR).
+        #
+        # Expected XML structure:
+        # <cac:PartyTaxScheme t-foreach="vals.get('party_tax_scheme_vals', [])" t-as="foreach_vals">
+        #     <cac:TaxScheme>
+        #         <cbc:Name>TAX OFFICE NAME</cbc:Name>
+        #     </cac:TaxScheme>
+        # </cac:PartyTaxScheme>
+        #
+        # Note: Adding any extra nodes may cause blocking validation errors on Nilvera's side
+        # when tax office is not set on E-Archive Invoice.
+
+        vals_list = super()._get_partner_party_tax_scheme_vals_list(partner, role)
+        for vals in vals_list:
+            vals.pop('registration_address_vals', None)
+            vals.pop('registration_name', None)
+            vals.pop('company_id', None)
+            vals.pop('tax_level_code', None)
+            vals["tax_scheme_vals"].update(
+                {
+                    "id": "",
+                    "name": partner.ref,
+                },
+            )
+        return vals_list
+
+    def _get_partner_party_legal_entity_vals_list(self, partner):
+        # EXTENDS account.edi.xml.ubl_21
+        vals_list = super()._get_partner_party_legal_entity_vals_list(partner)
+        for vals in vals_list:
+            vals.pop('registration_address_vals', None)
+        return vals_list
+
+    def _get_partner_person_vals(self, partner):
+        if not partner.is_company:
+            name_parts = partner.name.split(' ', 1)
+            return {
+                'first_name': name_parts[0],
+                # If no family name is present, use a zero-width space (U+200B) to ensure the XML tag is rendered. This is required by Nilvera.
+                'family_name': name_parts[1] if len(name_parts) > 1 else '\u200B',
+=======
+    def _get_partner_party_identification_vals_list(self, partner):
+        # EXTENDS account.edi.xml.ubl_21
+        vals = super()._get_partner_party_identification_vals_list(partner)
+        # Nilvera will reject any <ID> without a <schemeID>, so remove all items not
+        # having the following structure : {'id': '...', 'id_attrs': {'schemeID': '...'}}
+        vals = [v for v in vals if v.get('id') and v.get('id_attrs', {}).get('schemeID')]
+        vals.append({
+            'id_attrs': {
+                'schemeID': 'VKN' if partner.is_company else 'TCKN',
+            },
+            'id': partner.vat,
+        })
+
+        official_categories = partner.category_id._get_l10n_tr_official_categories()
+        for category in partner.category_id:
+            if category.parent_id not in official_categories:
+                continue
+            vals.append({
+                'id_attrs': {
+                    'schemeID': category.parent_id.name,
+                },
+                'id': category.name,
+            })
+
+        return vals
+
+    def _get_partner_address_vals(self, partner):
+        # EXTENDS account.edi.xml.ubl_21
+        vals = super()._get_partner_address_vals(partner)
+        vals.update({
+            'city_subdivision_name ': partner.city,
+            'city_name': partner.state_id.name,
+            'country_subentity': False,
+            'country_subentity_code': False,
+        })
+        return vals
+
+    def _get_partner_party_tax_scheme_vals_list(self, partner, role):
+        # EXTENDS account.edi.xml.ubl_21
+        # Cleans the PartyTaxScheme node values for Turkey (TR).
+        #
+        # Expected XML structure:
+        # <cac:PartyTaxScheme t-foreach="vals.get('party_tax_scheme_vals', [])" t-as="foreach_vals">
+        #     <cac:TaxScheme>
+        #         <cbc:Name>TAX OFFICE NAME</cbc:Name>
+        #     </cac:TaxScheme>
+        # </cac:PartyTaxScheme>
+        #
+        # Note: Adding any extra nodes may cause blocking validation errors on Nilvera's side
+        # when tax office is not set on E-Archive Invoice.
+
+        vals_list = super()._get_partner_party_tax_scheme_vals_list(partner, role)
+        for vals in vals_list:
+            vals.pop('registration_address_vals', None)
+            vals.pop('registration_name', None)
+            vals.pop('company_id', None)
+            vals.pop('tax_level_code', None)
+            vals["tax_scheme_vals"].update(
+                {
+                    "id": "",
+                    "name": partner.ref,
+                },
+            )
+        return vals_list
+
+    def _get_partner_party_legal_entity_vals_list(self, partner):
+        # EXTENDS account.edi.xml.ubl_21
+        vals_list = super()._get_partner_party_legal_entity_vals_list(partner)
+        for vals in vals_list:
+            vals.pop('registration_address_vals', None)
+        return vals_list
+
+    def _get_partner_person_vals(self, partner):
+        if not partner.is_company:
+            name_parts = partner.name.split(' ', 1)
+            return {
+                'first_name': name_parts[0],
+                # If no family name is present, use a zero-width space (U+200B) to ensure the XML tag is rendered. This is required by Nilvera.
+                'family_name': name_parts[1] if len(name_parts) > 1 else '\u200B',
+>>>>>>> 63d8124c9aaf0bdb6e592936d30272aa76ef1cb3
             }
 
     def _l10n_tr_get_total_invoice_discount_amount(self, vals):
