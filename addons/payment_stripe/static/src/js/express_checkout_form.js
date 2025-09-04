@@ -17,13 +17,11 @@ paymentExpressCheckoutForm.include({
      */
     _getOrderDetails(deliveryAmount, amountFreeShipping) {
         const pending = this.txContext.shippingInfoRequired && deliveryAmount === undefined;
-        const amount = deliveryAmount
-            ? this.txContext.minorAmount + deliveryAmount + amountFreeShipping
-            : this.txContext.minorAmount;
+        const minorAmount = this.txContext.minorAmount;
         const displayItems = [
             {
                 label: _t("Your order"),
-                amount: this.txContext.minorAmount,
+                amount: minorAmount,
             },
         ];
         if (this.txContext.shippingInfoRequired && deliveryAmount !== undefined) {
@@ -41,7 +39,7 @@ paymentExpressCheckoutForm.include({
         return {
             total: {
                 label: this.txContext.merchantName,
-                amount: amount,
+                amount: minorAmount + (deliveryAmount || 0) + (amountFreeShipping || 0),
                 // Delay the display of the amount until the shipping price is retrieved.
                 pending: pending,
             },
