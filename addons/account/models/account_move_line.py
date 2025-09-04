@@ -339,21 +339,16 @@ class AccountMoveLine(models.Model):
     collapse_composition = fields.Boolean(
         string="Hide Composition",
         help="If checked, the lines below this section will not be displayed in reports and portal.",
-        compute="_compute_section_visibility_fields", store=True, readonly=False,
     )
     collapse_prices = fields.Boolean(
         string="Hide Prices",
         help="If checked, the prices of the lines below this section will not be displayed in reports and portal.",
-        compute="_compute_section_visibility_fields", store=True, readonly=False,
     )
     parent_id = fields.Many2one(
         'account.move.line',
         string="Parent Section Line",
         compute='_compute_parent_id',
-        search='_search_parent_id',
-        copy=False,
     )
-    child_ids = fields.One2many(comodel_name='account.move.line', inverse_name='parent_id')
     product_id = fields.Many2one(
         comodel_name='product.product',
         string='Product',
@@ -383,11 +378,6 @@ class AccountMoveLine(models.Model):
         tracking=True,
         help="This field is used for payable and receivable journal entries. "
              "You can put the limit date for the payment of this line.",
-    )
-    section_line_id = fields.Many2one(
-        comodel_name='account.move.line',
-        compute='_compute_section_line_id',
-        store=True,
     )
 
     # === Price fields === #
@@ -888,17 +878,6 @@ class AccountMoveLine(models.Model):
             else:
                 line.quantity = False
 
-    @api.depends('move_id.line_ids.sequence')
-    def _compute_section_line_id(self):
-        for move, lines in self.grouped('move_id').items():
-            current_section_line = False
-            for line in lines.sorted('sequence'):
-                if line.display_type == 'line_section':
-                    current_section_line = line
-                    line.section_line_id = False
-                else:
-                    line.section_line_id = current_section_line
-
     @api.depends('display_type')
     def _compute_sequence(self):
         seq_map = {
@@ -1195,35 +1174,26 @@ class AccountMoveLine(models.Model):
             )
             line.reconciled_lines_excluding_exchange_diff_ids = all_lines - excluded_ids
 
-    @api.depends('sequence', 'move_id')
     def _compute_parent_id(self):
-        for _move, lines in self.grouped('move_id').items():
+        amls = set(self)
+        for move, lines in self.grouped('move_id').items():
+            if not move:
+                lines.parent_id = False
+                continue
             last_section = False
             last_sub = False
-            for line in lines.sorted('sequence'):
+            for line in move.invoice_line_ids.sorted('sequence'):
                 if line.display_type == 'line_section':
                     last_section = line
-                    line.parent_id = False
+                    if line in amls:
+                        line.parent_id = False
                     last_sub = False
                 elif line.display_type == 'line_subsection':
-                    line.parent_id = last_section
+                    if line in amls:
+                        line.parent_id = last_section
                     last_sub = line
-                elif line.display_type == 'product':
-                    line.parent_id = last_sub or last_section or False
-                else:
-                    line.parent_id = False
-
-    @api.depends('parent_id')
-    def _compute_section_visibility_fields(self):
-        for line in self:
-            if line.display_type in ('line_section', 'line_subsection'):
-                continue
-
-            line.collapse_prices = line.parent_id.collapse_prices
-            line.collapse_composition = line.parent_id.collapse_composition
-
-    def _search_parent_id(self, operator, value):
-        return [('id', operator, value)]
+                elif line in amls:
+                    line.parent_id = last_sub or last_section
 
     @api.depends('move_id.move_type')
     def _compute_no_followup(self):
@@ -3393,16 +3363,21 @@ class AccountMoveLine(models.Model):
         self.ensure_one()
         return self.move_id.state == 'posted'
 
-    def get_lines_grouped_by_section(self):
+    def get_lines_grouped_by_section(self, grouped=True):
         """
         Return a tax-wise summary of sale order lines linked to section.
         Groups lines by their tax IDs and computes subtotal and total for each group.
         """
         self.ensure_one()
 
-        section_lines = self.child_ids + self.child_ids.child_ids
+        section_lines = self._get_section_lines()
         result = []
         for taxes, lines in groupby(section_lines, key=lambda l: l.tax_ids):
+            amls = sum(lines, start=self.env['account.move.line'])
+            for aml in amls.sorted('sequence'):
+                if aml.parent_id != self and aml.parent_id not in amls:
+                    amls += aml.parent_id
+
             tax_labels = [tax.tax_label for tax in taxes if tax.tax_label]
             subtotal = sum(l.price_subtotal for l in lines)
             price_total = sum(l.price_total for l in lines)
@@ -3411,10 +3386,28 @@ class AccountMoveLine(models.Model):
                 result.append({
                     'name': self.name,
                     'taxes': tax_labels,
-                    'ids': [line.id for line in section_lines],
+                    'ids': (section_lines | self).ids,
                     'price_subtotal': subtotal,
                     'price_total': price_total,
+                    'display_type': self.display_type if not grouped else 'product',
+                    'quantity': 1,
+                    'discount': self.discount,
                 })
+
+                if not grouped:
+                    for line in amls.sorted('sequence'):
+                        if line != self:
+                            result.append({
+                                'name': line.name,
+                                'ids': [line.id],
+                                'price_subtotal': sum(l.price_subtotal for l in amls.filtered_domain([('id', 'child_of', line.id)])),
+                                'price_total': sum(l.price_total for l in amls.filtered_domain([('id', 'child_of', line.id)])),
+                                'display_type': line.display_type,
+                                'quantity': line.quantity,
+                                'line_uom': line.product_uom_id,
+                                'product_uom': line.product_id.uom_id,
+                                'discount': line.discount,
+                            })
 
         return result or [{
             'name': self.name,
@@ -3422,11 +3415,35 @@ class AccountMoveLine(models.Model):
             'ids': [],
             'price_subtotal': 0.0,
             'price_total': 0.0,
+            'quantity': 0,
+            'display_type': 'product',
         }]
 
     def get_section_subtotal(self):
-        section_lines = self.child_ids + self.child_ids.child_ids
+        section_lines = self._get_section_lines()
         return sum(section_lines.mapped('price_subtotal'))
+
+    def get_parent_section_line(self):
+        if self.display_type == 'product' and self.parent_id.display_type == 'line_subsection':
+            return self.parent_id.parent_id
+
+        return self.parent_id
+
+    def _get_section_lines(self):
+        self.ensure_one()
+        return self.move_id.invoice_line_ids.filtered(self._is_line_in_section)
+
+    def _is_line_in_section(self, line):
+        """Return whether the line is a direct or indirect child of the section."""
+        self.ensure_one()
+        is_direct_child = line.parent_id == self and not line.display_type
+        is_indirect_child = (
+            self.display_type == 'line_section'
+            and line.parent_id
+            and line.parent_id.display_type == 'line_subsection'
+            and line.parent_id.parent_id == self
+        )
+        return is_direct_child or is_indirect_child
 
     # -------------------------------------------------------------------------
     # PUBLIC ACTIONS
