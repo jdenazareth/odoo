@@ -40,14 +40,14 @@ test("receive and display simple notification with specific type", async () => {
 test("receive and display simple notification as sticky", async () => {
     mockService("notification", {
         add(_, options) {
-            expect(options.sticky).toBe(true);
+            expect(options.autocloseDelay).toBe(0);
             asyncStep("add notification");
         },
     });
     await makeMockEnv();
     MockServer.env["bus.bus"]._sendone(serverState.partnerId, "simple_notification", {
         message: "simple notification",
-        sticky: true,
+        autocloseDelay: 0,
     });
     await waitForSteps(["add notification"]);
 });

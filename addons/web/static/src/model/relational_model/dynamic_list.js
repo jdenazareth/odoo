@@ -249,7 +249,7 @@ export class DynamicList extends DataPoint {
 
             if (resIds.length > copiedRecords.length) {
                 this.model.notification.add(_t("Some records could not be duplicated"), {
-                    title: _t("Warning"),
+                    title: "warning",
                 });
             }
             return this.model.load();

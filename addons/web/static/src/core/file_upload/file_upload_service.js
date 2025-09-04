@@ -81,8 +81,8 @@ export const fileUploadService = {
                     params.displayErrorNotification
                 ) {
                     notificationService.add(_t("An error occured while uploading."), {
-                        title: _t("Error"),
-                        sticky: true,
+                        type: "danger",
+                        autocloseDelay: 0,
                     });
                 }
                 bus.trigger("FILE_UPLOAD_ERROR", { upload });

@@ -567,7 +567,7 @@ export class WebsiteBuilderClientAction extends Component {
                 const message = _t("Could not install module %s", snippet.moduleDisplayName);
                 this.notification.add(message, {
                     type: "danger",
-                    sticky: true,
+                    autocloseDelay: 0,
                 });
                 return;
             }

@@ -328,7 +328,7 @@ test("test display_notification client action", async () => {
         params: {
             title: "title",
             message: "message",
-            sticky: true,
+            autocloseDelay: 0,
         },
     });
     await animationFrame(); // wait for the notification to be displayed
@@ -351,7 +351,7 @@ test("test display_notification client action with links", async () => {
         params: {
             title: "title",
             message: "message %s <R&D>",
-            sticky: true,
+            autocloseDelay: 0,
             links: [
                 {
                     label: "test <R&D>",
@@ -376,7 +376,7 @@ test("test display_notification client action with links", async () => {
         tag: "display_notification",
         params: {
             message: "message %s <R&D>",
-            sticky: true,
+            autocloseDelay: 0,
             links: [
                 {
                     label: "test <R&D>",
@@ -404,7 +404,7 @@ test("test next action on display_notification client action", async () => {
             params: {
                 title: "title",
                 message: "message",
-                sticky: true,
+                autocloseDelay: 0,
                 next: {
                     type: "ir.actions.act_window_close",
                 },

@@ -295,7 +295,7 @@ FullCalendar.TimeGrid = (function (exports, core, internal$1, preact, internal$2
                 sections.push({
                     key: 'footer',
                     type: 'footer',
-                    isSticky: true,
+                    isautocloseDelay: 0,
                     chunks: [
                         {
                             key: 'axis',

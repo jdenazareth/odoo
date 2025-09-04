@@ -1644,7 +1644,8 @@ test("multi_edit: edit a required field with invalid value", async () => {
     await contains(`.o_field_widget[name=foo] input`).clear();
 
     expect(`.o_notification`).toHaveCount(1);
-    expect(`.o_notification`).toHaveText("Invalid fields:\nFoo");
+    expect(".o_notification_title").toHaveText("Invalid fields:");
+    expect(".o_notification_content").toHaveText("Foo");
     expect(`.o_data_row:eq(0) .o_data_cell[name='foo']`).toHaveText("yop");
     expect(`.o_data_row:eq(0)`).toHaveClass("o_data_row_selected");
     expect(`.o_data_row:eq(0)`).not.toHaveClass("o_selected_row");
