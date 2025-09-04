@@ -155,7 +155,7 @@ function applyFilters(filters, nodes) {
 }
 
 function compilePseudoClassRegex() {
-    const customKeys = [...customPseudoClasses.keys()].filter((k) => k !== "has" && k !== "not");
+    const customKeys = [...customPseudoClasses.keys()].filter((k) => k !== "not");
     return new RegExp(`:(${customKeys.join("|")})`);
 }
 
@@ -404,7 +404,23 @@ function isElement(object) {
  * @param {Node} node
  */
 function isNodeHaving(selector, node) {
-    return !!_queryAll(selector, { root: node }).length;
+    let expectedCount = null;
+    const lastCommaIndex = selector.lastIndexOf(', ');
+    if (lastCommaIndex !== -1) {
+        const afterComma = selector.slice(lastCommaIndex + 2).trim();
+        const count = parseInt(afterComma, 10);
+        const hasInteger = !isNaN(count) && count.toString() === afterComma;
+        if (hasInteger) {
+            selector = selector.slice(0, lastCommaIndex).trim();
+            expectedCount = count;
+        }
+    }
+    const results = _queryAll(selector, { root: node });
+    if (expectedCount !== null) {
+        return results.length === expectedCount;
+    } else {
+        return !!results.length;
+    }
 }
 
 /** @type {NodeFilter} */

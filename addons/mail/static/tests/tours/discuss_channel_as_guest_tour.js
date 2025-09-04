@@ -31,12 +31,11 @@ registry.category("web_tour.tours").add("discuss_channel_as_guest_tour.js", {
             run: "fill @",
         },
         {
-            trigger: ".o-mail-DiscussCommand",
+            trigger: ".o-mail-DiscussCommand:has(.fa-user, 0)",
             async run() {
                 await contains(".fa-hashtag", {
                     parent: [".o-mail-DiscussCommand", { text: "Test channel" }],
                 });
-                await contains(".fa-user", { count: 0 });
             },
         },
     ],
