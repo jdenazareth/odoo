@@ -8,6 +8,7 @@ import unittest
 
 import pytz
 import werkzeug
+# from werkzeug.exceptions import HTTPException
 
 import odoo
 from odoo import api, models, tools
@@ -267,6 +268,15 @@ class IrHttp(models.AbstractModel):
 
     @classmethod
     def _post_dispatch(cls, response):
+        # req_page = request.httprequest.path
+        # website = request.env['website'].get_current_website()
+        # homepage_url = website._get_cached('homepage_url') if website else '/'
+        # is_homepage_reroute = request._is_homepage_reroute if hasattr(request, '_is_homepage_reroute') else False
+        # response_code = getattr(response, 'status_code', 0)
+
+        # if homepage_url != '/' and req_page == homepage_url and response_code != 404 and not is_homepage_reroute:
+        #     raise HTTPException(response=request.redirect('/', code=301))
+
         super()._post_dispatch(response)
         cls._register_website_track(response)
 

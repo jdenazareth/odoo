@@ -108,6 +108,7 @@ class Website(Home):
 
         homepage_url = request.website._get_cached('homepage_url')
         if homepage_url and homepage_url != '/':
+            # request._is_homepage_reroute = True
             request.reroute(homepage_url)
 
         # Check for page
@@ -278,11 +279,18 @@ class Website(Home):
 
             pages = 0
             locs = request.website.with_user(request.website.user_id)._enumerate_pages()
+            homepage_url = request.website._get_cached('homepage_url')
             while True:
                 values = {
                     'locs': islice(locs, 0, LOC_PER_SITEMAP),
                     'url_root': url_root[:-1],
                 }
+                # Delete the homepage loc if the homepage is not /
+                locs_list = list(values["locs"])
+                if homepage_url and homepage_url != "/":
+                    locs_list = [page for page in locs_list if page.get("loc") != homepage_url]
+                values["locs"] = locs_list
+
                 urls = View._render_template('website.sitemap_locs', values)
                 if urls.strip():
                     content = View._render_template('website.sitemap_xml', {'content': urls})
