@@ -47,3 +47,4 @@ from . import res_users_settings
 from . import res_users_deletion
 
 from . import decimal_precision
+from . import kpi_provider
