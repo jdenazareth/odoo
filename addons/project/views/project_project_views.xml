@@ -93,10 +93,16 @@
                                     <field name="alias_id" invisible="1"/>
                                     <label for="alias_name" string="Email Alias" invisible="is_template"/>
                                     <field name="alias_email" widget="email" readonly="1" nolabel="1" groups="!project.group_project_manager" invisible="is_template"/>
-                                    <div class="d-inline-flex" groups="project.group_project_manager" invisible="is_template">
-                                        <field name="alias_name" placeholder="alias"/>@
-                                        <field name="alias_domain_id" placeholder="e.g. mycompany.com"
-                                            options="{'no_create': True, 'no_open': True}"/>
+                                    <div class="row" groups="project.group_project_manager" invisible="is_template">
+                                        <div class="d-flex col-10">
+                                            <field name="alias_name" placeholder="alias"/>@
+                                            <field name="alias_domain_id" placeholder="e.g. mycompany.com"
+                                                options="{'no_create': True, 'no_open': True}"/>
+                                        </div>
+                                        <div class="col-2" invisible="not alias_email">
+                                            <field name="alias_email" widget="EmailAliasCopyClipboardButtonField"
+                                                options="{'btn_class': 'link'}" string=""/>
+                                        </div>
                                     </div>
                                     <!-- the alias contact must appear when the user start typing and it must disappear
                                         when the string is deleted. -->
@@ -332,12 +338,20 @@
                     <field name="user_id" invisible="1"/>
                     <div class="row o_settings_container"/>
                     <div name="alias_def" class="mt-2" colspan="2">
-                        <label for="alias_name" string="Create tasks by sending an email to"/>
-                        <span>
-                            <field name="alias_id" invisible="1"/>
-                            <field name="alias_name" placeholder="e.g. office-party"/>@
-                            <field name="alias_domain_id" class="oe_inline" placeholder="e.g. mycompany.com"
-                                   options="{'no_create': True, 'no_open': True}"/>
+                        <span class="row">
+                            <div class="col-4">
+                                <label for="alias_name" string="Create tasks by sending an email to"/>
+                                <field name="alias_id" invisible="1"/>
+                            </div>
+                            <div class="d-flex col-6">
+                                <field name="alias_name" placeholder="e.g. office-party"/>@
+                                <field name="alias_domain_id" placeholder="e.g. mycompany.com"
+                                    options="{'no_create': True, 'no_open': True}"/>
+                            </div>
+                            <div class="col-2" invisible="not alias_email">
+                                <field name="alias_email" widget="EmailAliasCopyClipboardButtonField"
+                                    options="{'btn_class': 'link'}" string=""/>
+                            </div>
                         </span>
                     </div>
                 </form>
