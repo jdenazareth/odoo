@@ -1,11 +1,11 @@
 from odoo import Command
 from odoo.tests import new_test_user
-from odoo.addons.im_livechat.tests.common import TestImLivechatCommon
+from odoo.addons.im_livechat.tests.common import TestImLivechatCommon, TestGetOperatorCommon
 from odoo.tests.common import users, tagged
 
 
 @tagged("-at_install", "post_install")
-class TestImLivechatSessionViews(TestImLivechatCommon):
+class TestImLivechatSessionViews(TestImLivechatCommon, TestGetOperatorCommon):
     def test_session_history_navigation_back_and_forth(self):
         operator = new_test_user(
             self.env,
@@ -94,4 +94,19 @@ class TestImLivechatSessionViews(TestImLivechatCommon):
             f"/odoo/action-{looking_for_help_action.id}?view_type=kanban",
             "im_livechat.looking_for_help_kanban_real_time_update_tour",
             login="bob_looking_for_help",
+        )
+
+    def test_agent_display_name(self):
+        operator = self._create_operator()
+        company = self.env["res.partner"].create({
+            "name": "TestCompany",
+            "is_company": True,
+        })
+        operator.partner_id.parent_id = company.id
+        self._create_conversation(self.livechat_channel, operator)
+        action = self.env.ref("im_livechat.discuss_channel_action")
+        self.start_tour(
+            f"/odoo/action-{action.id}",
+            "im_livechat_session_agent_display_name_tour",
+            login="admin",
         )
