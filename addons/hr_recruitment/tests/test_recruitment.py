@@ -423,3 +423,34 @@ class TestRecruitment(TransactionCase):
 
         res = A1.action_open_applications()
         self.assertEqual(len(res['domain'][0][2]), 3, "The list view should display 3 applications")
+
+    def test_make_similar_applicants_obsolete(self):
+        """
+        Ensure that the 'is_obsolete' field is correctly computed and stored
+        for related applicants based on email, phone and LinkedIn profile.
+        """
+        A1, A2, A3 = self.env["hr.applicant"].create(
+            [
+                {"partner_name": "Legit-Email", "email_from": "a@odoo.com"},
+                {"partner_name": "Legit-Phone", "partner_phone": "1000"},
+                {"partner_name": "Legit-LinkedIn", "linkedin_profile": "odoo"},
+            ]
+        )
+        legit_applicants = [A1, A2, A3]
+        self.assertTrue(
+            all(not app.is_obsolete for app in legit_applicants),
+            "All applicants must be legit as they have unique email, phone and LinkedIn.",
+        )
+
+        B1, B2, B3 = self.env["hr.applicant"].create(
+            [
+                {"partner_name": "Duplicated-Email", "email_from": "a@odoo.com"},
+                {"partner_name": "Duplicated-Phone", "partner_phone": "1000"},
+                {"partner_name": "Duplicated-LinkedIn", "linkedin_profile": "odoo"},
+            ]
+        )
+        obsolete_applicants = [B1, B2, B3]
+        self.assertTrue(
+            all(app.is_obsolete for app in legit_applicants + obsolete_applicants),
+            "All applicants must be obsolete as they have a duplicated email, phone or LinkedIn.",
+        )
