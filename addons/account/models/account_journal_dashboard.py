@@ -1072,6 +1072,16 @@ class AccountJournal(models.Model):
             action['views'] = [[False, 'form']]
         return action
 
+    def open_server_action_with_context(self):
+        if not self.env.context.get('action_name'):
+            return False
+        ctx = dict(self.env.context, active_model='account.journal', active_id=self.id)
+        moves_to_validate = self.env['account.move'].search([
+            ('journal_id', '=', self.id),
+            ('state', '=', 'draft')
+        ]).filtered('line_ids')
+        return moves_to_validate.with_context(ctx).action_validate_moves()
+
     def open_action_with_context(self):
         action_name = self.env.context.get('action_name', False)
         if not action_name:
