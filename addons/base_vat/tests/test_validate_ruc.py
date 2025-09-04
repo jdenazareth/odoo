@@ -148,6 +148,11 @@ class TestStructure(TransactionCase):
         with self.assertRaisesRegex(ValidationError, msg):
             test_partner.write({'vat': '0123457890-11134'})
 
+    def test_vat_do(self):
+        test_partner = self.env["res.partner"].create({"name": "DO Company", "country_id": self.env.ref("base.do").id})
+        test_partner.write({"vat": "152-0000706-8"})
+        self.assertEqual(test_partner.vat, "152-0000706-8")
+
 
 @tagged('-standard', 'external')
 class TestStructureVIES(TestStructure):
