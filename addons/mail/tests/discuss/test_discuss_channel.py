@@ -399,15 +399,72 @@ class TestChannelInternals(MailCommon, HttpCase):
         )
 
     @users('employee')
-    def test_set_last_seen_message_should_send_notification_only_once(self):
+    def test_set_last_seen_message_should_always_send_notification(self):
         chat = self.env['discuss.channel'].with_user(self.user_admin)._get_or_create_chat((self.partner_employee | self.user_admin.partner_id).ids)
+        # avoid testing behavior when member has no seen_message_id
+        read_message = self._add_messages(chat, "Read message", author=self.user_employee.partner_id)
         msg_1 = self._add_messages(chat, 'Body1', author=self.user_employee.partner_id)
         member = chat.channel_member_ids.filtered(lambda m: m.partner_id == self.user_admin.partner_id)
+<<<<<<< 81a71a20d5d76db026bed5e813f080de004c743c
+||||||| 8cbd634823b757547b37ccfb96a31fa8ed229a5e
+        self._reset_bus()
+=======
+        member.seen_message_id = read_message
+        self._reset_bus()
+
+        mark_as_read_notifs = [
+            {
+                "type": "mail.record/insert",
+                "payload": {
+                    "discuss.channel.member": [
+                        {
+                            "id": member.id,
+                            "message_unread_counter": 0,
+                            "message_unread_counter_bus_id": 0,
+                            "new_message_separator": msg_1.id + 1,
+                            "partner_id": {"id": self.user_admin.partner_id.id, "type": "partner"},
+                            "channel_id": {
+                                "id": chat.id,
+                                "model": "discuss.channel",
+                            },
+                        },
+                    ],
+                },
+            },
+            {
+                "type": "mail.record/insert",
+                "payload": {
+                    "discuss.channel.member": [
+                        {
+                            "id": member.id,
+                            "partner_id": {"id": self.user_admin.partner_id.id, "type": "partner"},
+                            "seen_message_id": msg_1.id,
+                            "channel_id": {"id": chat.id, "model": "discuss.channel"},
+                        },
+                    ],
+                    "res.partner": self._filter_partners_fields(
+                        {
+                            "avatar_128_access_token": self.user_admin.partner_id._get_avatar_128_access_token(),
+                            "id": self.user_admin.partner_id.id,
+                            "im_status": self.user_admin.im_status,
+                            "im_status_access_token": self.user_admin.partner_id._get_im_status_access_token(),
+                            "name": self.user_admin.partner_id.name,
+                            "write_date": fields.Datetime.to_string(
+                                self.user_admin.partner_id.write_date
+                            ),
+                        },
+                    ),
+                },
+            },
+        ]
+
+>>>>>>> 793754967238a0418559a5b8e50c12d6623f2b70
         with self.assertBus(
             [
                 (self.env.cr.dbname, "discuss.channel", chat.id),
                 (self.env.cr.dbname, "res.partner", self.user_admin.partner_id.id),
             ],
+<<<<<<< 81a71a20d5d76db026bed5e813f080de004c743c
             [
                 {
                     "type": "mail.record/insert",
@@ -454,11 +511,76 @@ class TestChannelInternals(MailCommon, HttpCase):
                     },
                 },
             ],
+||||||| 8cbd634823b757547b37ccfb96a31fa8ed229a5e
+            [
+                {
+                    "type": "mail.record/insert",
+                    "payload": {
+                        "discuss.channel.member": [
+                            {
+                                "id": member.id,
+                                "message_unread_counter": 0,
+                                "message_unread_counter_bus_id": 0,
+                                "new_message_separator": msg_1.id + 1,
+                                "partner_id": {"id": self.user_admin.partner_id.id, "type": "partner"},
+                                "channel_id": {
+                                    "id": chat.id,
+                                    "model": "discuss.channel",
+                                },
+                            },
+                        ],
+                    },
+                },
+                {
+                    "type": "mail.record/insert",
+                    "payload": {
+                        "discuss.channel.member": [
+                            {
+                                "id": member.id,
+                                "partner_id": {"id": self.user_admin.partner_id.id, "type": "partner"},
+                                "seen_message_id": msg_1.id,
+                                "channel_id": {"id": chat.id, "model": "discuss.channel"},
+                            },
+                        ],
+                        "res.partner": self._filter_partners_fields(
+                            {
+                                "avatar_128_access_token": self.user_admin.partner_id._get_avatar_128_access_token(),
+                                "id": self.user_admin.partner_id.id,
+                                "im_status": self.user_admin.im_status,
+                                "im_status_access_token": self.user_admin.partner_id._get_im_status_access_token(),
+                                "name": self.user_admin.partner_id.name,
+                                "write_date": fields.Datetime.to_string(
+                                    self.user_admin.partner_id.write_date
+                                ),
+                            },
+                        ),
+                    },
+                },
+            ],
+=======
+            mark_as_read_notifs,
+>>>>>>> 793754967238a0418559a5b8e50c12d6623f2b70
         ):
             member._mark_as_read(msg_1.id)
+<<<<<<< 81a71a20d5d76db026bed5e813f080de004c743c
         # There should be no channel member to be set as seen in the second time
         # So no notification should be sent
         with self.assertBus([], []):
+||||||| 8cbd634823b757547b37ccfb96a31fa8ed229a5e
+        # There should be no channel member to be set as seen in the second time
+        # So no notification should be sent
+        self._reset_bus()
+        with self.assertBus([], []):
+=======
+        self._reset_bus()
+        with self.assertBus(
+            [
+                (self.env.cr.dbname, "res.partner", self.user_admin.partner_id.id),
+                (self.env.cr.dbname, "res.partner", self.user_admin.partner_id.id),
+            ],
+            mark_as_read_notifs
+        ):
+>>>>>>> 793754967238a0418559a5b8e50c12d6623f2b70
             member._mark_as_read(msg_1.id)
 
     def test_channel_message_post_should_not_allow_adding_wrong_parent(self):
