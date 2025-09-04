@@ -183,6 +183,10 @@ class PurchaseOrder(models.Model):
         return self._get_action_view_picking(self.picking_ids)
 
     @api.model
+    def _get_rfq_not_acknowledge_domain(self):
+        return [('state', '=', 'purchase'), ('acknowledged', '=', False), ('picking_ids.state', 'not in', ['done'])]
+
+    @api.model
     def retrieve_dashboard(self):
         result = super().retrieve_dashboard()
         three_months_ago = fields.Datetime.to_string(fields.Datetime.now() - relativedelta(months=3))
