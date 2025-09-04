@@ -294,13 +294,23 @@ test("join/leave sounds are only played on main tab", async () => {
     });
     await openDiscuss(channelId, { target: env1 });
     await openDiscuss(channelId, { target: env2 });
+<<<<<<< 6879abbd76aabb89bec258b093bf17c6ec051f19
     await click("[title='Start Call']", { target: env1 });
     await contains(".o-discuss-Call", { target: env1 });
     await contains(".o-discuss-Call", { target: env2 });
+||||||| 3ea370373038aa50510d70494004e3203cd76e48
+    await click("[title='Start a Call']", { target: env1 });
+    await contains(".o-discuss-Call", { target: env1 });
+    await contains(".o-discuss-Call", { target: env2 });
+=======
+    await click(`${env1.selector} [title='Start a Call']`);
+    await contains(`${env1.selector} .o-discuss-Call`);
+    await contains(`${env2.selector} .o-discuss-Call`);
+>>>>>>> 16b2bc393bc48fbe8d9869e8c93c101f1f520853
     await waitForSteps(["tab1 - play - call-join"]);
-    await click("[title='Disconnect']:not([disabled])", { target: env1 });
-    await contains(".o-discuss-Call", { target: env1, count: 0 });
-    await contains(".o-discuss-Call", { target: env2, count: 0 });
+    await click(`${env1.selector} [title='Disconnect']:not([disabled])`);
+    await contains(`${env1.selector} .o-discuss-Call`, { count: 0 });
+    await contains(`${env2.selector} .o-discuss-Call`, { count: 0 });
     await waitForSteps(["tab1 - play - call-leave"]);
 });
 
