@@ -265,3 +265,30 @@ class TestDiscussChannelMember(MailCommon):
             1,  # channel 2 user 1: received 1 message (from message post)
             1,  # channel 2 user 3: received 1 message (from message post)
         ])
+
+    # ------------------------------------------------------------
+    # ANNOUNCEMENT CHANNELS
+    # ------------------------------------------------------------
+    def test_announcement_admins_can_manage_members(self):
+        announcement_channel = self.env["discuss.channel"].with_user(self.user_1).create(
+            {
+                "name": "Announcement channel",
+                "channel_type": "announcement",
+                "channel_member_ids": [(0, 0, {
+                    "partner_id": self.user_1.partner_id.id,
+                    "member_type": "admin",
+                })],
+            }
+        )
+        announcement_channel._add_members(users=self.user_2)
+        channel_members = self.env["discuss.channel.member"].search(
+            [("channel_id", "=", announcement_channel.id)]
+        )
+        self.assertEqual(
+            channel_members.mapped("partner_id"), self.user_1.partner_id | self.user_2.partner_id
+        )
+        channel_members.filtered(lambda cm: cm.partner_id == self.user_2.partner_id).unlink()
+        channel_members = self.env["discuss.channel.member"].search(
+            [("channel_id", "=", announcement_channel.id)]
+        )
+        self.assertEqual(channel_members.mapped("partner_id"), self.user_1.partner_id)
