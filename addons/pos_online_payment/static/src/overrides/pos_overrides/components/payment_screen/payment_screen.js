@@ -11,8 +11,10 @@ patch(PaymentScreen.prototype, {
     async addNewPaymentLine(paymentMethod) {
         if (paymentMethod.is_online_payment && typeof this.currentOrder.id === "string") {
             this.currentOrder.date_order = serializeDateTime(luxon.DateTime.now());
+            this.env.services.ui.block();
             this.pos.addPendingOrder([this.currentOrder.id]);
             await this.pos.syncAllOrders();
+            this.env.services.ui.unblock();
         }
         return await super.addNewPaymentLine(...arguments);
     },
