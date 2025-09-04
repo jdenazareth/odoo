@@ -16,8 +16,15 @@
     --bg: #{$o-we-toolbar-bg};
     --text-rgb: #{red($o-we-toolbar-color-text)}, #{green($o-we-toolbar-color-text)}, #{blue($o-we-toolbar-color-text)};
     --border-rgb: var(--text-rgb);
-    width: 250px;
+    width: 208px;
+    max-height: inherit;
+    overflow-y: auto;
+    border-radius: inherit;
+    background-color: inherit;
     box-shadow: $box-shadow;
+    &::-webkit-scrollbar {
+        display: none;
+    }
 }
 
 .o_color_button {
@@ -161,6 +168,7 @@
 }
 .o_font_color_selector .o_colorpicker_widget {
     width: 100%;
+    margin-top: 2px;
     .o_hex_input {
         border: 1px solid !important;
         padding: 0 2px !important;
