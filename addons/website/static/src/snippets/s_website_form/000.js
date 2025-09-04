@@ -313,6 +313,11 @@ import wUtils from '@website/js/utils';
             }
 
             // Prepare form inputs
+            // Set a placeholder name to input fields without
+            // a label to allow FormData to function correctly
+            this.el.querySelectorAll("[name=''].s_website_form_input ").forEach((input) => {
+                input.setAttribute("name", "unknown_field");
+            });
             this.form_fields = this.$el.serializeArray();
             $.each(this.$el.find('input[type=file]:not([disabled])'), (outer_index, input) => {
                 $.each($(input).prop('files'), function (index, file) {
