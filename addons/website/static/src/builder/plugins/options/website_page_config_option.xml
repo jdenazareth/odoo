@@ -21,7 +21,7 @@
 
 <t t-name="website.HideFooterOption">
     <BuilderRow label.translate="Page Visibility">
-        <BuilderCheckbox action="'setWebsiteFooterVisible'"/>
+        <BuilderCheckbox preview="false" action="'setWebsiteFooterVisible'"/>
     </BuilderRow>
 </t>
 
