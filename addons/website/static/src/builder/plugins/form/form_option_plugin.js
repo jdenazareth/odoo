@@ -63,6 +63,7 @@ export class FormOptionPlugin extends Plugin {
         "setLabelsMark",
         "clearValidationDataset",
         "defaultMessage",
+        "setSendCopyEmailField",
     ];
     resources = {
         builder_header_middle_buttons: [
@@ -86,6 +87,9 @@ export class FormOptionPlugin extends Plugin {
             },
         ],
         clone_disabled_reason_providers: ({ el, reasons }) => {
+            if (el.classList.contains("s_website_form_copy_email")) {
+                reasons.push(_t("You can't duplicate this field, for the option 'Send a Copy'."));
+            }
             if (
                 el.classList.contains("s_website_form_field") &&
                 !el.classList.contains("s_website_form_custom")
@@ -97,6 +101,9 @@ export class FormOptionPlugin extends Plugin {
             }
         },
         remove_disabled_reason_providers: ({ el, reasons }) => {
+            if (el.classList.contains("s_website_form_copy_email")) {
+                reasons.push(_t("This field is mandatory for the option 'Send a Copy'."));
+            }
             if (el.classList.contains("s_website_form_model_required")) {
                 reasons.push(
                     _t(
@@ -167,6 +174,7 @@ export class FormOptionPlugin extends Plugin {
             SetCustomErrorMessageAction,
             SetDefaultErrorMessageAction,
             SetRequirementComparatorAction,
+            PrepareEmailFieldAction,
         },
         force_not_editable_selector: ".s_website_form form",
         force_editable_selector: [
@@ -485,6 +493,25 @@ export class FormOptionPlugin extends Plugin {
         const newFieldEl = renderField(field);
         fieldEl.insertAdjacentElement("afterend", newFieldEl);
         this.dependencies["builderOptions"].setNextTarget(newFieldEl);
+    }
+    setSendCopyEmailField(formEl) {
+        const emailInputEl = formEl.querySelector("input[type='email']");
+        const emailFieldEl = emailInputEl?.closest("div[data-name='Field']");
+        if (emailInputEl && emailFieldEl) {
+            emailFieldEl.classList.add("s_website_form_copy_email");
+            this.dependencies.builderOptions.updateContainers(emailFieldEl, {
+                forceUpdate: true,
+            });
+        } else {
+            const field = getCustomField("email", _t("Your Email"), "email_from");
+            field.formatInfo = getDefaultFormat(formEl);
+            const fieldEl = renderField(field);
+            const locationEl = formEl.querySelector(
+                ".s_website_form_submit, .s_website_form_recaptcha"
+            );
+            fieldEl.classList.add("s_website_form_copy_email", "s_send_a_copy_field_remove");
+            locationEl.insertAdjacentElement("beforebegin", fieldEl);
+        }
     }
     /**
      * To be used in load for any action that uses getActiveField or
@@ -924,6 +951,10 @@ export class SelectAction extends BuilderAction {
             parseInt(modelId),
             loadResult.formInfo
         );
+
+        if (el.classList.contains("o_website_form_copy_enabled")) {
+            this.dependencies.websiteFormOption.setSendCopyEmailField(el);
+        }
     }
     isApplied({ editingElement: el, value: modelId }) {
         const models = this.dependencies.websiteFormOption.getModelsCache(el);
@@ -1431,6 +1462,27 @@ class PropertyAction extends BuilderAction {
 
     apply({ editingElement, params: { property, format } = {}, value }) {
         editingElement[property] = format ? format(value) : value;
+    }
+}
+
+export class PrepareEmailFieldAction extends BuilderAction {
+    static id = "prepareEmailField";
+    static dependencies = ["websiteFormOption", "builderOptions"];
+    apply({ editingElement: formEl }) {
+        this.dependencies.websiteFormOption.setSendCopyEmailField(formEl);
+    }
+    clean({ editingElement: formEl }) {
+        formEl.querySelector("div.s_send_a_copy_field_remove")?.remove();
+        const email_field = formEl.querySelector("div.s_website_form_copy_email");
+        if (email_field) {
+            email_field.classList.remove("s_website_form_copy_email");
+            this.dependencies.builderOptions.updateContainers(email_field, {
+                forceUpdate: true,
+            });
+        }
+    }
+    isApplied({ editingElement: formEl }) {
+        return !!formEl.classList.contains("o_website_form_copy_enabled");
     }
 }
 
