@@ -252,11 +252,6 @@ class Website(models.Model):
         compute="_compute_pricelist_ids",
     )
 
-    _check_gmc_ecommerce_access = models.Constraint(
-        'CHECK (NOT enabled_gmc_src OR ecommerce_access = \'everyone\')',
-        "eCommerce must be accessible to all users for Google Merchant Center to operate properly.",
-    )
-
     #=== COMPUTE METHODS ===#
 
     def _compute_pricelist_ids(self):
@@ -1007,3 +1002,12 @@ class Website(models.Model):
 
     def _get_snippet_defaults(self, snippet):
         return super()._get_snippet_defaults(snippet) | const.SNIPPET_DEFAULTS.get(snippet, {})
+
+    def _populate_product_feeds(self):
+        """Populate product feeds for the website with default values."""
+        for website in self:
+            website.env['product.feed'].create({
+                'name': website.env._("GMC 1"),
+                'website_id': website.id,
+                'lang_id': website.default_lang_id.id,
+            })
