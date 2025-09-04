@@ -103,19 +103,17 @@ class TestSubcontractingFlows(TestMrpSubcontractingCommon):
         self.assertFalse(mo.picking_type_id.active)
 
         # Create a RR
-        pg1 = self.env['procurement.group'].create({})
         self.env['stock.warehouse.orderpoint'].create({
             'name': 'xxx',
             'product_id': self.comp1.id,
             'product_min_qty': 0,
             'product_max_qty': 0,
             'location_id': self.env.user.company_id.subcontracting_location_id.id,
-            'group_id': pg1.id,
         })
 
         # Run the scheduler and check the created picking
-        self.env['procurement.group'].run_scheduler()
-        picking = self.env['stock.picking'].search([('group_id', '=', pg1.id)])
+        self.env['stock.rule'].run_scheduler()
+        picking = self.env['stock.picking'].search([('product_id', '=', self.comp1.id)])
         self.assertEqual(len(picking), 1)
         self.assertEqual(picking.picking_type_id, wh.subcontracting_resupply_type_id)
         picking_receipt.move_ids.quantity = 1
@@ -258,7 +256,7 @@ class TestSubcontractingFlows(TestMrpSubcontractingCommon):
         self.assertEqual(len(picking_delivery), 1)
         self.assertEqual(len(picking_delivery.move_ids), 2)
         self.assertEqual(picking_delivery.origin, picking_receipt.name)
-        self.assertEqual(picking_delivery.partner_id, picking_receipt.partner_id)
+        self.assertEqual(picking_delivery.partner_id, picking_receipt.partner_id.parent_id)
 
         # The picking should be a delivery order
         wh = picking_receipt.picking_type_id.warehouse_id
@@ -1212,19 +1210,17 @@ class TestSubcontractingTracking(TransactionCase):
         self.assertFalse(mo.picking_type_id.active)
 
         # Create a RR
-        pg1 = self.env['procurement.group'].create({})
         self.env['stock.warehouse.orderpoint'].create({
             'name': 'xxx',
             'product_id': self.comp1_sn.id,
             'product_min_qty': 0,
             'product_max_qty': 0,
             'location_id': self.env.user.company_id.subcontracting_location_id.id,
-            'group_id': pg1.id,
         })
 
         # Run the scheduler and check the created picking
-        self.env['procurement.group'].run_scheduler()
-        picking = self.env['stock.picking'].search([('group_id', '=', pg1.id)])
+        self.env['stock.rule'].run_scheduler()
+        picking = self.env['stock.picking'].search([('product_id', '=', self.comp1_sn.id)])
         self.assertEqual(len(picking), 1)
         self.assertEqual(picking.picking_type_id, wh.subcontracting_resupply_type_id)
 
@@ -1573,14 +1569,14 @@ class TestSubcontractingTracking(TransactionCase):
         wizard.save().action_apply()
 
         # One MO - multiple serials
-        self.assertRecordValues(mo.procurement_group_id.mrp_production_ids.sorted("name"), [
+        self.assertRecordValues(mo.production_group_id.production_ids.sorted("name"), [
             {"name": initial_name, "state": "to_close"},
         ])
-        self.assertRecordValues(mo.procurement_group_id.mrp_production_ids.move_raw_ids, [
+        self.assertRecordValues(mo.production_group_id.production_ids.move_raw_ids, [
             {"quantity": 3.0, "state": "assigned"},
         ])
-        mo.procurement_group_id.mrp_production_ids.button_mark_done()
-        self.assertEqual(mo.procurement_group_id.mrp_production_ids.mapped("state"), ['done'])
+        mo.production_group_id.production_ids.button_mark_done()
+        self.assertEqual(mo.production_group_id.production_ids.mapped("state"), ['done'])
 
 
 @tagged('post_install', '-at_install')

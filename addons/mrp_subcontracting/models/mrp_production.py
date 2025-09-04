@@ -80,7 +80,7 @@ class MrpProduction(models.Model):
 
         if self.move_raw_ids and not any(self.move_raw_ids.mapped('quantity')):
             raise UserError(_("You must indicate a non-zero amount consumed for at least one of your components"))
-        consumption_issues = self._get_consumption_issues()
+        consumption_issues = self.sudo()._get_consumption_issues()
         if consumption_issues:
             return self._action_generate_consumption_wizard(consumption_issues)
         self.sudo()._update_finished_move()  # Portal user may need sudo rights to update pickings
