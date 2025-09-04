@@ -634,7 +634,7 @@ class TestAccountPayment(AccountTestInvoicingCommon, MailCommon):
             with patch.object(self.env.registry['account.move'], '_get_invoice_in_payment_state', patched_get_invoice_in_payment_state):
                 payment = self.env['account.payment.register'].with_context(
                     active_model='account.move',
-                    active_ids=move.ids
+                    active_ids=move.ids,
                 ).create({'amount': amount})._create_payments()
 
                 self.assertEqual(payment.state, 'paid' if is_community else 'in_process')
