@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="website.s_avatars.more">
+        <div class="o_avatar s_avatars_more d-flex justify-content-center align-items-center align-middle text-bg-light">
+            10+
+        </div>
+    </t>
+
+    <t t-name="website.s_avatars.label">
+        <p class="s_avatars_label o_small m-0">
+            <strong>100+<br/></strong>
+            Happy customers
+        </p>
+    </t>
+
+</templates>

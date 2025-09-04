@@ -25,33 +25,36 @@
                     </h2>
                     <p>Elevate your living space with furniture that blends modern aesthetics and classic charm, crafted to bring both comfort and style to your home.</p>
                     <div
-                        class="s_customers_avatars o_avatar_medium d-flex align-items-center justify-content-start"
-                        data-snippet="s_customers_avatars"
-                        data-name="Customers Avatars"
+                        class="s_avatars d-flex flex-row flex-wrap"
+                        data-snippet="s_avatars"
+                        data-name="Avatars"
+                        style="--avatars-size: 3rem"
                     >
-                        <div class="s_customers_avatars_wrapper d-flex">
-                            <img
-                                src="/web/image/website.s_company_team_image_1"
-                                class="img border o_avatar rounded-5"
-                                style="border-width: 3px !important; border-color: rgb(255, 255, 255) !important;"
-                                alt=""
-                            />
-                            <img
-                                src="/web/image/website.s_company_team_image_3"
-                                class="img border rounded-5 o_avatar" style="border-width: 3px !important; border-color: rgb(255, 255, 255) !important;"
-                                alt=""
-                            />
-                            <img
-                                src="/web/image/website.s_company_team_image_4"
-                                class="img border o_avatar rounded-5"
-                                style="border-width: 3px !important; border-color: rgb(255, 255, 255) !important;"
-                                alt=""
-                            />
-                            <div class="o_avatar_count d-none">10+</div>
+                        <div class="s_avatars_wrapper d-flex">
+                            <div
+                                class="s_avatars_rules_collector d-contents rounded-circle"
+                                style="border: 3px solid var(--body-bg);"
+                            >
+                                <img
+                                    src="/web/image/website.s_company_team_image_1"
+                                    class="oe_unremovable img o_avatar"
+                                    alt=""
+                                />
+                                <img
+                                    src="/web/image/website.s_company_team_image_3"
+                                    class="img o_avatar"
+                                    alt=""
+                                />
+                                <img
+                                    src="/web/image/website.s_company_team_image_4"
+                                    class="img o_avatar"
+                                    alt=""
+                                />
+                            </div>
                         </div>
-                        <p class="o_small s_customers_avatars_label d-block">
-                            <strong>5,000+<br/></strong>
-                            Interior Specialists
+                        <p class="s_avatars_label o_small m-0">
+                            <strong>100+<br/></strong>
+                            Happy customers
                         </p>
                     </div>
                 </div>
