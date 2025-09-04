@@ -66,6 +66,11 @@ describe("restaurant pos_store.js", () => {
         store.computeTableCount();
         expect(table.uiState.orderCount).toBe(1);
     });
+    test("categoryCount", async () => {
+        const store = await setupPosEnv();
+        await getFilledOrder(store);
+        expect(store.categoryCount).toHaveLength(2);
+    });
 
     test("sync dirty order when unsetting table", async () => {
         const store = await setupPosEnv();
