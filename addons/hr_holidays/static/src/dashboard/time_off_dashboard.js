@@ -7,7 +7,7 @@ import { Component, useState, onWillStart } from "@odoo/owl";
 export class TimeOffDashboard extends Component {
     static components = { TimeOffCard, DateTimeInput };
     static template = "hr_holidays.TimeOffDashboard";
-    static props = ["employeeId"];
+    static props = ["employeeId", "model"];
 
     setup() {
         this.orm = useService("orm");
@@ -21,6 +21,20 @@ export class TimeOffDashboard extends Component {
         });
         useBus(this.env.timeOffBus, "update_dashboard", async () => {
             await this.loadDashboardData();
+        });
+        useBus(this.props.model.bus, "update", async () => {
+                const calDate = this.props.model.date;
+                if (calDate && this.state.date && !this.state.date.hasSame(calDate, "year")) {
+                    const today = this.state.today;
+                    if (calDate.year > today.year) {
+                        this.state.date = this.props.model.data.range.start;
+                    } else if (calDate.year === today.year) {
+                        this.state.date = today;
+                    } else {
+                        this.state.date = calDate;
+                    }
+                    await this.loadDashboardData();
+                }
         });
 
         onWillStart(async () => {
