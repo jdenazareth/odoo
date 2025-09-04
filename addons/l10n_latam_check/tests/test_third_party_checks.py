@@ -139,3 +139,62 @@ class TestThirdChecks(L10nLatamCheckTest):
         check2 = payment2.l10n_latam_new_check_ids[0]
         self.env['l10n_latam.payment.mass.transfer'].with_context(
             active_model='l10n_latam.check', active_ids=[check.id, check2.id]).create({'destination_journal_id': self.third_party_check_journal.id})._create_payments()
+
+    def test_05_check_current_journal_with_both_operations(self):
+        """ Test that current_journal_id is False when check has both inbound and outbound operations """
+
+        # -------------------------------
+        # Case 1: inbound first, then outbound
+        # -------------------------------
+        inbound_payment = self.create_third_party_check()
+        check = inbound_payment.l10n_latam_new_check_ids[0]
+
+        # Check should be on hand after receiving
+        self.assertEqual(
+            check.current_journal_id,
+            self.third_party_check_journal,
+            "Check should be available after inbound operation"
+        )
+
+        # Create outbound payment and consume check
+        outbound_payment = self.env['account.payment'].create({
+            'l10n_latam_move_check_ids': [Command.set([check.id])],
+            'partner_id': self.partner_a.id,
+            'payment_type': 'outbound',
+            'journal_id': self.third_party_check_journal.id,
+            'payment_method_line_id': self.third_party_check_journal
+                ._get_available_payment_method_lines('outbound')
+                .filtered(lambda x: x.code == 'out_third_party_checks').id,
+        })
+        outbound_payment.action_post()
+
+        # Check should not be on hand after both operations
+        self.assertFalse(
+            check.current_journal_id,
+            "Check with both inbound and outbound operations should not have current_journal_id set"
+        )
+
+        # -------------------------------
+        # Case 2: outbound first, then inbound
+        # -------------------------------
+        outbound_payment_2 = self.env['account.payment'].create({
+            'partner_id': self.partner_a.id,
+            'payment_type': 'outbound',
+            'journal_id': self.third_party_check_journal.id,
+            'payment_method_line_id': self.third_party_check_journal
+                ._get_available_payment_method_lines('outbound')
+                .filtered(lambda x: x.code == 'out_third_party_checks').id,
+        })
+
+        inbound_payment_2 = self.create_third_party_check()
+        check_2 = inbound_payment_2.l10n_latam_new_check_ids[0]
+
+        # Link check to outbound afterwards
+        outbound_payment_2.write({'l10n_latam_move_check_ids': [Command.set([check_2.id])]})
+        outbound_payment_2.action_post()
+
+        # Check should also not be on hand in this order
+        self.assertFalse(
+            check_2.current_journal_id,
+            "Check should not be on hand even if outbound was created before inbound"
+        )
