@@ -2747,7 +2747,7 @@ class AccountMove(models.Model):
         grouped_lines = defaultdict(lambda: self.env['account.move.line'])
         for line in self.line_ids:
             if (
-                line.section_line_id.id == selected_section_id
+                line.get_parent_section_line().id == selected_section_id
                 and line.display_type == 'product'
                 and line.product_id.id in product_ids
             ):
@@ -2772,10 +2772,10 @@ class AccountMove(models.Model):
                  sale order and the quantity selected.
         :rtype: float
         """
-        move_line = self.line_ids.filtered_domain([
-            ('product_id', '=', product_id),
-            ('section_line_id', '=', selected_section_id),
-        ])
+        move_line = self.line_ids.filtered(
+            lambda line: line.product_id.id == product_id
+            and line.get_parent_section_line().id == selected_section_id,
+        )
         if move_line:
             if quantity != 0:
                 move_line.quantity = quantity
@@ -6833,6 +6833,21 @@ class AccountMove(models.Model):
         """
         # TO OVERRIDE
         return []
+
+    def _get_move_lines_to_report(self):
+        def show_line(line):
+            return (
+                line.display_type == 'line_section'
+                or (not (
+                    line.parent_id.collapse_composition
+                    or line.parent_id.parent_id.collapse_composition
+                ) and not(
+                    line.parent_id.collapse_prices
+                    or line.parent_id.parent_id.collapse_prices
+                ))
+            )
+
+        return self.invoice_line_ids.filtered(show_line).sorted('sequence')
 
     @staticmethod
     def _can_commit():
