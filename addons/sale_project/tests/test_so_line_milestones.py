@@ -314,3 +314,64 @@ class TestSoLineMilestones(TestSaleCommon):
         self.assertEqual(tasks[0].sale_line_id,
                          tasks[0].project_id.sale_line_id,
                          "Task should have the correct sale line based on project.")
+
+    def _assert_task_creation(self, sale_lines, expected_project):
+        """Helper to assert task creation and project assignment for sale lines."""
+        for line in sale_lines:
+            self.assertTrue(line.task_id, "Task should be created")
+            self.assertEqual(line.task_id.project_id, expected_project, "Task should be in correct project")
+
+    def _assert_milestone_creation(self, sale_lines, expected_project, expected_count):
+        """Helper to assert milestone creation and properties for sale lines."""
+        milestones = expected_project.milestone_ids.filtered(lambda m: m.sale_line_id in sale_lines)
+        self.assertEqual(len(milestones), expected_count, f"{expected_count} milestone(s) should be created")
+        for milestone in milestones:
+            self.assertEqual(milestone.quantity_percentage, 1.0, "Milestone should have 100% quantity")
+
+    def test_milestone_created_for_task_global_project_with_milestones_policy(self):
+        """Test milestone creation for task_global_project line with milestone policy."""
+        self.product_delivery_milestones1.write({
+            'service_tracking': 'task_global_project',
+            'project_id': self.project.id,
+        })
+
+        sale_order = self.env['sale.order'].create({
+            'partner_id': self.partner_a.id,
+            'order_line': [Command.create({
+                'product_id': self.product_delivery_milestones1.id,
+                'product_uom_qty': 10,
+            })],
+        })
+        sale_order.action_confirm()
+
+        self._assert_task_creation(sale_order.order_line, self.project)
+        self._assert_milestone_creation(sale_order.order_line, self.project, 1)
+
+    def test_milestone_created_for_multiple_task_global_project_lines(self):
+        """Test milestone creation for multiple task_global_project lines with mixed project assignment."""
+        self.product_delivery_milestones1.write({
+            'service_tracking': 'task_global_project',
+            'project_id': self.project.id,
+        })
+        self.product_delivery_milestones2.write({
+            'service_tracking': 'task_global_project',
+            'project_id': False,
+        })
+
+        sale_order = self.env['sale.order'].create({
+            'partner_id': self.partner_a.id,
+            'order_line': [
+                Command.create({
+                    'product_id': self.product_delivery_milestones1.id,
+                    'product_uom_qty': 10,
+                }),
+                Command.create({
+                    'product_id': self.product_delivery_milestones2.id,
+                    'product_uom_qty': 15,
+                }),
+            ],
+        })
+        sale_order.action_confirm()
+
+        self._assert_task_creation(sale_order.order_line, self.project)
+        self._assert_milestone_creation(sale_order.order_line, self.project, 2)
