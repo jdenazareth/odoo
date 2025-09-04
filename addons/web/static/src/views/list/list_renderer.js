@@ -323,7 +323,8 @@ export class ListRenderer extends Component {
         return !!(
             this.displayOptionalFields ||
             this.activeActions.onDelete ||
-            this.hasOptionalOpenFormViewColumn
+            this.hasOptionalOpenFormViewColumn ||
+            this.props.list.isGrouped
         );
     }
 
@@ -1057,6 +1058,7 @@ export class ListRenderer extends Component {
         const index = reversedColumns.findIndex(
             (col) =>
                 col.name in aggregates &&
+                col.widget !== "handle" &&
                 AGGREGATABLE_FIELD_TYPES.includes(this.fields[col.name].type)
         );
         return index > -1 ? this.columns.length - index - 1 : -1;
@@ -1090,9 +1092,6 @@ export class ListRenderer extends Component {
         let colspan;
         if (lastAggregateIndex > -1) {
             colspan = this.columns.length - lastAggregateIndex - 1;
-            if (this.displayOptionalFields) {
-                colspan++;
-            }
         } else {
             colspan = this.columns.length > 1 ? DEFAULT_GROUP_PAGER_COLSPAN : 0;
         }
@@ -1936,7 +1935,9 @@ export class ListRenderer extends Component {
             return false;
         }
         const focusableEls = getTabableElements(cell).filter(
-            (el) => el === document.activeElement || ["INPUT", "BUTTON", "TEXTAREA"].includes(el.tagName)
+            (el) =>
+                el === document.activeElement ||
+                ["INPUT", "BUTTON", "TEXTAREA"].includes(el.tagName)
         );
         const index = focusableEls.indexOf(document.activeElement);
         return (
