@@ -723,7 +723,10 @@ class SaleOrder(models.Model):
     def onchange(self, values, field_names, fields_spec):
         self_with_context = self
         if not field_names: # Some warnings should not be displayed for the first onchange
-            self_with_context = self.with_context(sale_onchange_first_call=True)
+            self_with_context = self.with_context(
+                sale_onchange_first_call=True,
+                res_partner_search_mode='customer',
+            )
         return super(SaleOrder, self_with_context).onchange(values, field_names, fields_spec)
 
     @api.onchange('commitment_date', 'expected_date')
