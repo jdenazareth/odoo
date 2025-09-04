@@ -19,7 +19,7 @@ class TestKpiProvider(TransactionCase):
     def test_kpi_summary(self):
         # Clean things for the test
         self.env['account.move'].search([('state', '=', 'draft')]).unlink()
-        self.assertKpiSummary
+        self.assertKpiSummary(self.env['kpi.provider'].get_kpi_summary(), '', [])
 
         company_id = self.ref('base.main_company')
         account_id = self.env['account.account'].search([('company_ids', '=', company_id)], limit=1)
