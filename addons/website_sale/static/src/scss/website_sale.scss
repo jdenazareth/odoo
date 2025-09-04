@@ -30,11 +30,6 @@
             top: $-container-top-gap;
         }
 
-        .css_attribute_color {
-            height: 32px;
-            width: 32px;
-        }
-
         .o_wsale_products_grid_before_rail{
             scrollbar-width: none;
             -ms-overflow-style: none;
@@ -1110,6 +1105,10 @@ $-product-radius-map: (
                 --o-wsale-product-col-details-padding-left: #{$grid-gutter-width * 2};
             }
         }
+    }
+
+    .o_wsale_product_page_subnavigation {
+        min-height: calc(#{$btn-padding-y + (#{$btn-border-width} * 2) + #{$btn-line-height}});
     }
 }
 #product_detail_main:where(.flex-lg-row-reverse) #product_details {
