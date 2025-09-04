@@ -858,12 +858,9 @@ async function mail_thread_messages(request) {
     const MailMessage = this.env["mail.message"];
 
     const { fetch_params = {}, thread_id, thread_model } = await parseRequestParams(request);
-    const domain = [
-        ["res_id", "=", thread_id],
-        ["model", "=", thread_model],
-        ["message_type", "!=", "user_notification"],
-    ];
-    const res = MailMessage._message_fetch(domain, makeKwArgs(fetch_params));
+    const thread = this.env[thread_model].browse(thread_id);
+    const domain = [["message_type", "!=", "user_notification"]];
+    const res = MailMessage._message_fetch(domain, thread, makeKwArgs(fetch_params));
     const { messages } = res;
     delete res.messages;
     MailMessage.set_message_done(messages.map((message) => message.id));
