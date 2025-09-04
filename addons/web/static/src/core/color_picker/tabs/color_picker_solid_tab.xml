@@ -1,0 +1,28 @@
+<templates xml:space="preserve">
+    <t t-name="web.ColorPickerSolidTab">
+        <div class="d-flex flex-column align-items-center p-1"
+            t-on-click="props.parent.onColorApply.bind(props.parent)"
+            t-on-mouseover="props.parent.onColorHover.bind(props.parent)"
+            t-on-mouseout="props.parent.onColorHoverOut.bind(props.parent)"
+            t-on-focusin="props.parent.onColorFocusin.bind(props.parent)"
+            t-on-focusout="props.parent.onColorFocusout.bind(props.parent)"
+            t-ref="solidTabRef"
+            t-on-keydown="props.parent.colorPickerNavigation.bind(props.parent)"
+            >
+            <div class="o_colorpicker_section">
+                <t t-foreach="props.parent.DEFAULT_THEME_COLOR_VARS" t-as="color" t-key="color">
+                    <button t-att-data-color="color" t-att-class="{'selected': color === props.parent.defaultColorSet}" 
+                        t-att-style="`background-color: var(--${props.parent.props.themeColorPrefix + color})` + (color_index === 3 ? '; grid-column: 5' : '')" class="btn p-0 o_color_button"/>
+                </t>
+            </div>
+
+            <div class="o_color_section">
+                <t t-foreach="props.parent.DEFAULT_COLORS" t-as="line" t-key="line_index">
+                    <t t-foreach="line" t-as="color" t-key="color_index">
+                        <button class="o_color_button btn p-0" t-att-class="{'selected': color === props.parent.state.currentCustomColor.toUpperCase() and !props.parent.defaultColorSet}" t-att-data-color="color" t-attf-style="background-color: {{color}}"/>
+                    </t>
+                </t>
+            </div>
+        </div>
+    </t>
+</templates>

@@ -1,10 +1,11 @@
-import { Component, useEffect, useRef, useState } from "@odoo/owl";
+import { Component, reactive, useEffect, useRef, useState } from "@odoo/owl";
 import { CustomColorPicker } from "@web/core/color_picker/custom_color_picker/custom_color_picker";
 import { usePopover } from "@web/core/popover/popover_hook";
-import { applyOpacityToGradient, isCSSColor, isColorGradient } from "@web/core/utils/colors";
+import { isCSSColor, isColorGradient } from "@web/core/utils/colors";
 import { cookie } from "@web/core/browser/cookie";
-import { GradientPicker } from "./gradient_picker/gradient_picker";
 import { POSITION_BUS } from "../position/position_hook";
+import { ColorPickerCustomTab } from "./tabs/color_picker_custom_tab";
+import { ColorPickerSolidTab } from "./tabs/color_picker_solid_tab";
 
 // These colors are already normalized as per normalizeCSSColor in @web/legacy/js/widgets/colorpicker
 export const DEFAULT_COLORS = [
@@ -16,17 +17,6 @@ export const DEFAULT_COLORS = [
     ["#CE0000", "#E79439", "#EFC631", "#6BA54A", "#4A7B8C", "#3984C6", "#634AA5", "#A54A7B"],
     ["#9C0000", "#B56308", "#BD9400", "#397B21", "#104A5A", "#085294", "#311873", "#731842"],
     ["#630000", "#7B3900", "#846300", "#295218", "#083139", "#003163", "#21104A", "#4A1031"],
-];
-
-const DEFAULT_GRADIENT_COLORS = [
-    "linear-gradient(135deg, rgb(255, 204, 51) 0%, rgb(226, 51, 255) 100%)",
-    "linear-gradient(135deg, rgb(102, 153, 255) 0%, rgb(255, 51, 102) 100%)",
-    "linear-gradient(135deg, rgb(47, 128, 237) 0%, rgb(178, 255, 218) 100%)",
-    "linear-gradient(135deg, rgb(203, 94, 238) 0%, rgb(75, 225, 236) 100%)",
-    "linear-gradient(135deg, rgb(214, 255, 127) 0%, rgb(0, 179, 204) 100%)",
-    "linear-gradient(135deg, rgb(255, 222, 69) 0%, rgb(69, 33, 0) 100%)",
-    "linear-gradient(135deg, rgb(222, 222, 222) 0%, rgb(69, 69, 69) 100%)",
-    "linear-gradient(135deg, rgb(255, 222, 202) 0%, rgb(202, 115, 69) 100%)",
 ];
 
 const DEFAULT_GRAYSCALES = {
@@ -41,9 +31,14 @@ export const DEFAULT_THEME_COLOR_VARS = [
     "o-color-5",
 ];
 
+const DEFAULT_TABS = [
+    { name: "solid", component: ColorPickerSolidTab },
+    { name: "custom", component: ColorPickerCustomTab },
+];
+
 export class ColorPicker extends Component {
     static template = "web.ColorPicker";
-    static components = { CustomColorPicker, GradientPicker };
+    static components = { CustomColorPicker };
     static props = {
         state: {
             type: Object,
@@ -60,6 +55,7 @@ export class ColorPicker extends Component {
         applyColorPreview: Function,
         applyColorResetPreview: Function,
         enabledTabs: { type: Array, optional: true },
+        extraTabs: { type: Array, optional: true },
         colorPrefix: { type: String },
         themeColorPrefix: { type: String, optional: true },
         showRgbaField: { type: Boolean, optional: true },
@@ -72,17 +68,20 @@ export class ColorPicker extends Component {
     static defaultProps = {
         close: () => {},
         defaultOpacity: 100,
-        enabledTabs: ["solid", "gradient", "custom"],
+        enabledTabs: ["solid", "custom"],
         showRgbaField: false,
         themeColorPrefix: "",
+        extraTabs: [],
     };
-    applyOpacityToGradient = applyOpacityToGradient;
+    reactive = reactive;
 
     setup() {
         this.DEFAULT_COLORS = DEFAULT_COLORS;
-        this.DEFAULT_GRADIENT_COLORS = DEFAULT_GRADIENT_COLORS;
         this.grayscales = Object.assign({}, DEFAULT_GRAYSCALES);
         this.grayscales = Object.assign(this.grayscales, this.props.grayscales);
+        this.tabs = [...DEFAULT_TABS, ...this.props.extraTabs].filter((tab) =>
+            this.props.enabledTabs.includes(tab.name)
+        );
         this.DEFAULT_THEME_COLOR_VARS = DEFAULT_THEME_COLOR_VARS;
         this.defaultColorSet = this.getDefaultColorSet();
         this.root = useRef("root");
@@ -92,7 +91,6 @@ export class ColorPicker extends Component {
         this.state = useState({
             activeTab: this.getDefaultTab(),
             currentCustomColor: this.props.state.selectedColor,
-            showGradientPicker: false,
         });
         this.usedCustomColors = this.props.getUsedCustomColors();
         useEffect(
@@ -210,12 +208,6 @@ export class ColorPicker extends Component {
         }
     }
 
-    getCurrentGradientColor() {
-        if (isColorGradient(this.props.state.selectedColor)) {
-            return this.props.state.selectedColor;
-        }
-    }
-
     getDefaultColorSet() {
         if (!this.props.state.getTargetedElements || !this.props.state.mode) {
             return;
@@ -264,9 +256,6 @@ export class ColorPicker extends Component {
                 return false;
             }
         }
-    }
-    toggleGradientPicker() {
-        this.state.showGradientPicker = !this.state.showGradientPicker;
     }
 
     colorPickerNavigation(ev) {

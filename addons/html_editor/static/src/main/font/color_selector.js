@@ -10,6 +10,7 @@ import { toolbarButtonProps } from "../toolbar/toolbar";
 import { getCSSVariableValue, getHtmlStyle } from "@html_editor/utils/formatting";
 import { useChildRef } from "@web/core/utils/hooks";
 import { useDropdownAutoVisibility } from "@html_editor/dropdown_autovisibility_hook";
+import { ColorPickerGradientTab } from "./color_picker_gradient_tab";
 
 export class ColorSelector extends Component {
     static template = "html_editor.ColorSelector";
@@ -30,6 +31,7 @@ export class ColorSelector extends Component {
     };
     static defaultProps = {
         themeColorPrefix: "",
+        enabledTabs: ["solid", "gradient", "custom"],
     };
 
     setup() {
@@ -68,6 +70,7 @@ export class ColorSelector extends Component {
                 colorPrefix: this.props.colorPrefix,
                 enabledTabs: this.props.enabledTabs,
                 themeColorPrefix: this.props.themeColorPrefix,
+                extraTabs: [{ name: "gradient", component: ColorPickerGradientTab }],
             },
             {
                 onClose: () => {

@@ -1,0 +1,38 @@
+<templates xml:space="preserve">
+    <t t-name="web.ColorPickerCustomTab">
+        <div class="d-flex flex-column align-items-start p-1" t-on-keydown="props.parent.colorPickerNavigation.bind(props.parent)">
+            <div class="o_colorpicker_section"
+                t-on-click="props.parent.onColorApply.bind(props.parent)"
+                t-on-mouseover="props.parent.onColorHover.bind(props.parent)"
+                t-on-mouseout="props.parent.onColorHoverOut.bind(props.parent)"
+                t-on-focusin="props.parent.onColorFocusin.bind(props.parent)"
+                t-on-focusout="props.parent.onColorFocusout.bind(props.parent)"
+                >
+                <t t-foreach="props.parent.props.getUsedCustomColors()" t-as="color" t-key="color_index">
+                    <button t-if="color.toLowerCase() !== props.parent.state.currentCustomColor?.toLowerCase()" class="o_color_button btn p-0" t-att-data-color="color" t-attf-style="background-color: {{color}}"/>
+                </t>
+                <button t-if="!props.parent.defaultColorSet" class="o_color_button btn p-0" t-att-class="{'selected': props.parent.defaultColorSet === false}" t-att-data-color="props.parent.state.currentCustomColor" t-attf-style="background-color: {{props.parent.state.currentCustomColor}}"/>
+            </div>
+            <t t-foreach="Object.values(props.parent.grayscales)" t-as="grayscaleColors" t-key="grayscaleColors">
+                <div class="o_colorpicker_section"
+                    t-on-click="props.parent.onColorApply.bind(props.parent)"
+                    t-on-mouseover="props.parent.onColorHover.bind(props.parent)"
+                    t-on-mouseout="props.parent.onColorHoverOut.bind(props.parent)"
+                    t-on-focusin="props.parent.onColorFocusin.bind(props.parent)"
+                    t-on-focusout="props.parent.onColorFocusout.bind(props.parent)"
+                    >
+                    <t t-foreach="grayscaleColors" t-as="color" t-key="color">
+                        <button t-att-data-color="color" class="o_color_button btn p-0" t-att-class="{'selected': color === props.parent.defaultColorSet}" t-attf-style="background-color: var(--{{color}})" />
+                    </t>
+                </div>
+            </t>
+            <CustomColorPicker
+                selectedColor="props.parent.state.currentCustomColor"
+                onColorSelect.bind="(color) => props.parent.applyColor(color.hex)"
+                onColorPreview.bind="props.parent.onCustomColorPreview.bind(props.parent)"
+                showRgbaField="props.parent.props.showRgbaField"
+                noTransparency="props.parent.props.noTransparency"
+                defaultOpacity="props.parent.props.defaultOpacity" />
+        </div>
+    </t>
+</templates>
