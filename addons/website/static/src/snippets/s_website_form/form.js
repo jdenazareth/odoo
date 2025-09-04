@@ -631,7 +631,7 @@ export class Form extends Interaction {
             return false;
         }
         // Checking the files size.
-        const maxFileSize = inputEl.dataset.maxFileSize; // in megabytes.
+        const maxFileSize = parseInt(inputEl.dataset.maxFileSize); // in megabytes.
         const bytesInMegabyte = 1_000_000;
         if (maxFileSize) {
             for (const file of Object.values(inputEl.files)) {
