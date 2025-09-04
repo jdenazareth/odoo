@@ -1,39 +1,36 @@
 .css_attribute_color {
-    --o-wsale-css-attribute-color__height: 1.6rem;
-    --o-wsale-css-attribute-color__border-width: .25rem;
+    --o-wsale-css-attribute-color__size: 1.6rem;
 
     position: relative;
     display: inline-block;
-    height: calc(var(--o-wsale-css-attribute-color__height) - var(--o-wsale-css-attribute-color__border-width));
-    width: calc(var(--o-wsale-css-attribute-color__height) - var(--o-wsale-css-attribute-color__border-width));
-    border: var(--o-wsale-css-attribute-color__border-width) solid var(--body-bg);
+    height: var(--o-wsale-css-attribute-color__size);
+    width: var(--o-wsale-css-attribute-color__size);
+    border: $border-width solid $border-color;
     border-radius: 50%;
     transition: $transition-base;
-    outline: $border-width solid var(--o-wsale-css-attribute-color__outline-color, transparent);
-    outline-offset: calc(var(--o-wsale-css-attribute-color__border-width) * -0.5) ;
-    box-shadow: inset 0 0 0 $border-width $border-color;
-    box-sizing: content-box;
+    cursor: pointer;
 
     input {
         opacity: 0;
+        cursor: pointer;
     }
 
     &:hover {
-        --o-wsale-css-attribute-color__outline-color: var(--body-color);
-        outline-offset: $border-width * -1;
+        border-color: $body-color;
+        box-shadow: inset 0 0 0 ($border-width * 2) $body-bg;
     }
 
     &.active, &.active:hover {
-        --o-wsale-css-attribute-color__outline-color: #{map-get($theme-colors, 'primary')};
-        outline-offset: $border-width * -1;
+        border-color: $primary;
+        box-shadow: inset 0 0 0 ($border-width * 2) $body-bg;
     }
 
     &:has(input:focus-visible)::before {
         @include o-position-absolute($top: 50%, $left: 50%);
 
         content:" ";
-        width: 160%;
-        height: 160%;
+        width: 140%;
+        height: 140%;
         border-radius: 100%;
         z-index: -1;
         background-color: $focus-ring-color;
@@ -46,6 +43,10 @@
 
     &.transparent {
         background-image: url(/web/static/img/transparent.png);
+    }
+
+    @include media-breakpoint-down(sm) {
+        --o-wsale-css-attribute-color__size: 2rem;
     }
 }
 
