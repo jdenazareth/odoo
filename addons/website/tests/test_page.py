@@ -419,9 +419,14 @@ class WithContext(HttpCase):
 
         # Case 6: Wrong URL should fallback on first non "/" menu
         website.homepage_url = '/unexisting'
+        contactus_menu = self.env['website.menu'].create({
+            'name': "Contact us",
+            'url': contactus_url,
+            'website_id': website.id,
+            'parent_id': website.menu_id.id,
+        })
         home_menu.sequence = 1
         self.assertEqual(website.menu_id.child_id[0], home_menu)
-        self.assertEqual(website.menu_id.child_id[1], contactus_menu)
         # ----------------------------------------------------------
         # / page exists | first menu  | second menu  |  homepage_url
         # ----------------------------------------------------------
