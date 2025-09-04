@@ -622,17 +622,28 @@ class DiscussChannelMember(models.Model):
             last seen message.
         """
         self.ensure_one()
-        if self.seen_message_id.id >= message.id:
-            return
-        self.fetched_message_id = max(self.fetched_message_id.id, message.id)
-        self.seen_message_id = message.id
-        self.last_seen_dt = fields.Datetime.now()
+        bus_channel = self._bus_channel()
+        if self.seen_message_id.id < message.id:
+            self.fetched_message_id = max(self.fetched_message_id.id, message.id)
+            self.seen_message_id = message.id
+            self.last_seen_dt = fields.Datetime.now()
+            if self.channel_id.channel_type in self.channel_id._types_allowing_seen_infos():
+                bus_channel = self.channel_id
         if not notify:
             return
+<<<<<<< 81a71a20d5d76db026bed5e813f080de004c743c
         bus_channel = self._bus_channel()
         if self.channel_id.channel_type in self.channel_id._types_allowing_seen_infos():
             bus_channel = self.channel_id
         Store(bus_channel=bus_channel).add(
+||||||| 8cbd634823b757547b37ccfb96a31fa8ed229a5e
+        bus_channel = self._bus_channel()
+        if self.channel_id.channel_type in self.channel_id._types_allowing_seen_infos():
+            bus_channel = self.channel_id
+        Store(
+=======
+        Store(
+>>>>>>> 793754967238a0418559a5b8e50c12d6623f2b70
             self,
             [
                 Store.One("channel_id", [], as_thread=True),
@@ -647,9 +658,44 @@ class DiscussChannelMember(models.Model):
             separator should be displayed.
         """
         self.ensure_one()
+<<<<<<< 81a71a20d5d76db026bed5e813f080de004c743c
         if message_id == self.new_message_separator:
             return
         self.new_message_separator = message_id
+||||||| 8cbd634823b757547b37ccfb96a31fa8ed229a5e
+        if message_id == self.new_message_separator:
+            return
+        self.new_message_separator = message_id
+        # sudo: bus.bus: reading non-sensitive last id
+        bus_last_id = self.env["bus.bus"].sudo()._bus_last_id()
+        Store(
+            self,
+            [
+                Store.One("channel_id", [], as_thread=True),
+                "message_unread_counter",
+                {"message_unread_counter_bus_id": bus_last_id},
+                "new_message_separator",
+                *self.env["discuss.channel.member"]._to_store_persona([]),
+            ],
+            bus_channel=self._bus_channel(),
+        ).bus_send()
+=======
+        if message_id != self.new_message_separator:
+            self.new_message_separator = message_id
+        # sudo: bus.bus: reading non-sensitive last id
+        bus_last_id = self.env["bus.bus"].sudo()._bus_last_id()
+        Store(
+            self,
+            [
+                Store.One("channel_id", [], as_thread=True),
+                "message_unread_counter",
+                {"message_unread_counter_bus_id": bus_last_id},
+                "new_message_separator",
+                *self.env["discuss.channel.member"]._to_store_persona([]),
+            ],
+            bus_channel=self._bus_channel(),
+        ).bus_send()
+>>>>>>> 793754967238a0418559a5b8e50c12d6623f2b70
 
     def _get_html_link_title(self):
         return self.partner_id.name if self.partner_id else self.guest_id.name
