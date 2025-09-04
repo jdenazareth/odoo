@@ -184,6 +184,7 @@ export class ImagePlugin extends Plugin {
         selectionchange_handlers: this.updateImageParams.bind(this),
         post_undo_handlers: this.updateImageParams.bind(this),
         post_redo_handlers: this.updateImageParams.bind(this),
+        normalize_handlers: this.normalize.bind(this),
 
         /** Overrides */
         paste_url_overrides: this.handlePasteUrl.bind(this),
@@ -213,6 +214,13 @@ export class ImagePlugin extends Plugin {
 
     destroy() {
         super.destroy();
+    }
+
+    normalize(root) {
+        const images = root.querySelectorAll("[data-oe-zws-empty-inline] img");
+        for (const image of images) {
+            image.parentElement.replaceWith(image);
+        }
     }
 
     get imageSizeName() {
