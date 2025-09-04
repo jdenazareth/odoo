@@ -203,6 +203,7 @@ registry.category("web_tour.tours").add("self_order_mobile_meal_cancel", {
         CartPage.checkProduct("Coca-Cola", "2.53", "1"),
         CartPage.clickBack(),
         ...ProductPage.clickCancel(),
+        ProductPage.checkOrderLineDeletedAfterOrderCancel(),
         Utils.clickBtn("Order Now"),
         LandingPage.selectLocation("Test-Takeout"),
         ProductPage.clickProduct("Coca-Cola"),

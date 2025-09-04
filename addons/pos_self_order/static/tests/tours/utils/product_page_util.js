@@ -1,3 +1,5 @@
+/* global posmodel */
+
 export function clickProduct(productName) {
     return {
         content: `Click on product '${productName}'`,
@@ -48,6 +50,20 @@ export function clickCancel() {
             run: "click",
         },
     ];
+}
+export function checkOrderLineDeletedAfterOrderCancel() {
+    return {
+        content: "ensure non-synced orderlines have been deleted if order get cancelled",
+        trigger: "body",
+        run: async () => {
+            const lines = await posmodel.data.indexedDB.readAll(["pos.order.line"]);
+            if (lines["pos.order.line"].filter((line) => typeof line.id === "string").length > 0) {
+                throw new Error(
+                    "Orderlines were not deleted, even though the order was cancelled!"
+                );
+            }
+        },
+    };
 }
 
 export function clickDiscard() {
