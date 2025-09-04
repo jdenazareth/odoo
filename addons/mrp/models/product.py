@@ -78,8 +78,8 @@ class ProductTemplate(models.Model):
 
     def action_used_in_bom(self):
         self.ensure_one()
-        action = self.env["ir.actions.actions"]._for_xml_id("mrp.mrp_bom_form_action")
-        action['domain'] = [('bom_line_ids.product_tmpl_id', '=', self.id)]
+        action = self.env["ir.actions.actions"]._for_xml_id("mrp.mrp_bom_line_form_action")
+        action['domain'] = [('product_tmpl_id', '=', self.id)]
         return action
 
     def _compute_mrp_product_qty(self):
@@ -234,8 +234,8 @@ class ProductProduct(models.Model):
 
     def action_used_in_bom(self):
         self.ensure_one()
-        action = self.env["ir.actions.actions"]._for_xml_id("mrp.mrp_bom_form_action")
-        action['domain'] = [('bom_line_ids.product_id', '=', self.id)]
+        action = self.env["ir.actions.actions"]._for_xml_id("mrp.mrp_bom_line_form_action")
+        action['domain'] = [('product_id', '=', self.id)]
         return action
 
     def _compute_mrp_product_qty(self):
