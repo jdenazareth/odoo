@@ -20,7 +20,7 @@ the methods over HTTP, with examples in various programming languages.
     'assets': {
         'api_doc.assets': [
             # Libs
-            'web/static/src/libs/fontawesome/css/font-awesome.css',
+            ('include', 'web.fonts_fontawesome'),
             'web/static/src/scss/fontawesome_overridden.scss',
 
             # Core
