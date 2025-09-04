@@ -52,7 +52,7 @@ class PurchaseOrder(models.Model):
     def _compute_effective_date(self):
         for order in self:
             pickings = order.picking_ids.filtered(lambda x: x.state == 'done' and x.location_dest_id.usage != 'supplier' and x.date_done)
-            order.effective_date = min(pickings.mapped('date_done'), default=False)
+            order.effective_date = max(pickings.mapped('date_done'), default=False)
 
     @api.depends('picking_ids', 'picking_ids.state')
     def _compute_is_shipped(self):
@@ -101,6 +101,10 @@ class PurchaseOrder(models.Model):
                         to_log[order_line] = (order_line.product_qty, pre_order_line_qty[order_line])
                 if to_log:
                     order._log_decrease_ordered_quantity(to_log)
+        if vals.get('date_planned'):
+            for picking in self.picking_ids:
+                if picking.state not in ['done', 'cancel'] and picking.picking_type_code == "incoming":
+                    picking.scheduled_date = vals['date_planned']
         return res
 
     # --------------------------------------------------

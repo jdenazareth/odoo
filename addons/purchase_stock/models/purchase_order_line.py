@@ -95,7 +95,11 @@ class PurchaseOrderLine(models.Model):
         values = vals
         if values.get('date_planned'):
             new_date = fields.Datetime.to_datetime(values['date_planned'])
-            self.filtered(lambda l: not l.display_type)._update_move_date_deadline(new_date)
+            self.filtered(lambda l: not l.display_type)._update_move_dates(new_date)
+        if values.get('date_promised'):
+            new_date = fields.Datetime.to_datetime(values['date_promised'])
+            self.filtered(lambda l: not l.display_type)._update_move_dates(new_date, date_planned=False)
+
         lines = self.filtered(lambda l: l.order_id.state == 'purchase'
                                         and not l.display_type)
 
@@ -151,13 +155,17 @@ class PurchaseOrderLine(models.Model):
     # Business methods
     # --------------------------------------------------
 
-    def _update_move_date_deadline(self, new_date):
-        """ Updates corresponding move picking line deadline dates that are not yet completed. """
+    def _update_move_dates(self, new_date, date_planned=True):
+        """ Updates corresponding move picking line deadline dates or dates scheduled that are not yet completed. """
         moves_to_update = self.move_ids.filtered(lambda m: m.state not in ('done', 'cancel'))
         if not moves_to_update:
             moves_to_update = self.move_dest_ids.filtered(lambda m: m.state not in ('done', 'cancel'))
         for move in moves_to_update:
-            move.date_deadline = new_date
+            if move.picking_id.picking_type_code == "incoming" and date_planned:
+                move.date = new_date
+            else:
+                # In this case the new_date = date_promised if its a receipt else new_date = date_planned
+                move.date_deadline = new_date
 
     def _create_or_update_picking(self):
         for line in self:
@@ -409,7 +417,7 @@ class PurchaseOrderLine(models.Model):
         if not self.move_ids or move_to_update:  # Only change the date if there is no move done or none
             super()._update_date_planned(updated_date)
         if move_to_update:
-            self._update_move_date_deadline(updated_date)
+            self._update_move_dates(updated_date)
 
     @api.model
     def _update_qty_received_method(self):
