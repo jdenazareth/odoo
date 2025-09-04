@@ -212,10 +212,10 @@ class Employee(models.Model):
         unusual_days = {}
         date_from_date = datetime.strptime(date_from, '%Y-%m-%d %H:%M:%S').date()
         date_to_date = datetime.strptime(date_to, '%Y-%m-%d %H:%M:%S').date() if date_to else None
-        if selected_contract:
-            tmp_date_from = max(date_from_date, selected_contract.date_start)
-            tmp_date_to = min(date_to_date, selected_contract.date_end) if selected_contract.date_end else date_to_date
-            unusual_days.update(selected_contract.resource_calendar_id.sudo(False)._get_unusual_days(
+        for contract in selected_contract:
+            tmp_date_from = max(date_from_date, contract.date_start)
+            tmp_date_to = min(date_to_date, contract.date_end) if contract.date_end else date_to_date
+            unusual_days.update(contract.resource_calendar_id.sudo(False)._get_unusual_days(
                 datetime.combine(fields.Date.from_string(tmp_date_from), time.min).replace(tzinfo=UTC),
                 datetime.combine(fields.Date.from_string(tmp_date_to), time.max).replace(tzinfo=UTC),
                 self.company_id,
