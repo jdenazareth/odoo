@@ -217,10 +217,10 @@ export class LinkPopover extends Component {
         }
         const onPointerDown = (ev) => {
             if (!this.state.url) {
-                this.props.onDiscard();
-            } else if (
+                this.state.url = "#";
+            }
+            if (
                 this.editingWrapper?.el &&
-                !this.state.isImage &&
                 !this.editingWrapper.el.contains(ev.target)
             ) {
                 this.onClickApply();
