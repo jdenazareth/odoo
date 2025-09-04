@@ -18,10 +18,17 @@ class MrpProduction(models.Model):
         for order in self:
             order.show_valuation = any(m.state == 'done' for m in order.move_finished_ids)
 
+    def _get_related_analytic_distribution(self):
+        self.ensure_one()
+        return {}
+
     @api.depends('bom_id', 'product_id')
     def _compute_analytic_distribution(self):
         for record in self:
-            if record.bom_id.analytic_distribution:
+            related_analytic_distribution = record._get_related_analytic_distribution()
+            if related_analytic_distribution:
+                record.analytic_distribution = related_analytic_distribution
+            elif record.bom_id.analytic_distribution:
                 record.analytic_distribution = record.bom_id.analytic_distribution
             else:
                 record.analytic_distribution = record.env['account.analytic.distribution.model']._get_distribution({
