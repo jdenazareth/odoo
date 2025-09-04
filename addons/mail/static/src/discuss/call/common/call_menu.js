@@ -2,7 +2,7 @@ import { Component } from "@odoo/owl";
 
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
-import { callActionsRegistry, useCallActions } from "./call_actions";
+import { useCallActions } from "./call_actions";
 
 export class CallMenu extends Component {
     static props = [];
@@ -15,9 +15,11 @@ export class CallMenu extends Component {
     }
 
     get icon() {
-        const res = callActionsRegistry.get(this.rtc.lastSelfCallAction, undefined)?.icon;
+        const res = this.rtc.callActions.find(
+            (action) => action.id === this.rtc.lastSelfCallAction
+        )?.icon;
         if (typeof res === "function") {
-            return res.call({ isActive: true }) ?? "fa fa-microphone";
+            return res() ?? "fa fa-microphone";
         }
         return res ?? "fa fa-microphone";
     }

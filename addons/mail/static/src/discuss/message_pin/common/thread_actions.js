@@ -7,13 +7,10 @@ import { _t } from "@web/core/l10n/translation";
 
 registerThreadAction("pinned-messages", {
     actionPanelComponent: PinnedMessagesPanel,
-    condition(component) {
-        return (
-            component.thread?.model === "discuss.channel" &&
-            (!component.props.chatWindow || component.props.chatWindow.isOpen) &&
-            !component.isDiscussSidebarChannelActions
-        );
-    },
+    condition: ({ owner }) =>
+        owner.thread?.model === "discuss.channel" &&
+        (!owner.props.chatWindow || owner.props.chatWindow.isOpen) &&
+        !owner.isDiscussSidebarChannelActions,
     panelOuterClass: "o-discuss-PinnedMessagesPanel bg-inherit",
     icon: "fa fa-fw fa-thumb-tack",
     name: _t("Pinned Messages"),

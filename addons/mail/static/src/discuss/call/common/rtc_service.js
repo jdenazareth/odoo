@@ -320,10 +320,14 @@ export class Rtc extends Record {
 
     callActions = fields.Attr([], {
         compute() {
-            return registry
+            const transformedActions = registry
                 .category("discuss.call/actions")
                 .getEntries()
-                .map(([id, action]) => new CallAction({ rtc: this }, id, action));
+                .map(([id, action]) => new CallAction(this, id, action));
+            for (const action of transformedActions) {
+                action.setup();
+            }
+            return transformedActions;
         },
         onUpdate() {
             for (const action of this.callActions) {

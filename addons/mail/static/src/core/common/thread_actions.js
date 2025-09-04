@@ -6,6 +6,7 @@ import { SearchMessagesPanel } from "@mail/core/common/search_messages_panel";
 import { markEventHandled } from "@web/core/utils/misc";
 import { Action, UseActions } from "./action";
 import { MeetingChat } from "@mail/discuss/call/common/meeting_chat";
+import { useService } from "@web/core/utils/hooks";
 
 export const threadActionsRegistry = registry.category("mail.thread/actions");
 
@@ -39,86 +40,63 @@ export function registerThreadAction(id, definition) {
 }
 
 registerThreadAction("fold-chat-window", {
-    condition(component) {
-        return component.props.chatWindow && !component.isDiscussSidebarChannelActions;
-    },
+    condition: ({ owner }) => owner.props.chatWindow && !owner.isDiscussSidebarChannelActions,
     icon: "oi oi-fw oi-minus",
-    name(component) {
-        return !component.props.chatWindow?.isOpen ? _t("Open") : _t("Fold");
-    },
-    open(component) {
-        component.toggleFold();
-    },
-    displayActive(component) {
-        return !component.props.chatWindow?.isOpen;
-    },
+    name: ({ owner }) => (!owner.props.chatWindow?.isOpen ? _t("Open") : _t("Fold")),
+    open: ({ owner }) => owner.toggleFold(),
+    displayActive: ({ owner }) => !owner.props.chatWindow?.isOpen,
     sequence: 99,
     sequenceQuick: 20,
 });
 registerThreadAction("rename-thread", {
-    condition(component) {
-        return (
-            component.thread &&
-            component.props.chatWindow?.isOpen &&
-            (component.thread.is_editable || component.thread.channel_type === "chat") &&
-            !component.isDiscussSidebarChannelActions
-        );
-    },
+    condition: ({ owner }) =>
+        owner.thread &&
+        owner.props.chatWindow?.isOpen &&
+        (owner.thread.is_editable || owner.thread.channel_type === "chat") &&
+        !owner.isDiscussSidebarChannelActions,
     icon: "fa fa-fw fa-pencil",
     name: _t("Rename Thread"),
-    open(component) {
-        component.state.editingName = true;
-    },
+    open: ({ owner }) => (owner.state.editingName = true),
     sequence: 30,
     sequenceGroup: 20,
 });
 registerThreadAction("close", {
-    condition(component) {
-        return component.props.chatWindow && !component.isDiscussSidebarChannelActions;
-    },
+    condition: ({ owner }) => owner.props.chatWindow && !owner.isDiscussSidebarChannelActions,
     icon: "oi fa-fw oi-close",
     name: _t("Close Chat Window (ESC)"),
-    open(component) {
-        component.close();
-    },
+    open: ({ owner }) => owner.close(),
     sequence: 100,
     sequenceQuick: 10,
 });
 registerThreadAction("search-messages", {
     actionPanelComponent: SearchMessagesPanel,
-    condition(component) {
-        return (
-            ["discuss.channel", "mail.box"].includes(component.thread?.model) &&
-            (!component.props.chatWindow || component.props.chatWindow.isOpen) &&
-            !component.isDiscussSidebarChannelActions
-        );
-    },
+    condition: ({ owner }) =>
+        ["discuss.channel", "mail.box"].includes(owner.thread?.model) &&
+        (!owner.props.chatWindow || owner.props.chatWindow.isOpen) &&
+        !owner.isDiscussSidebarChannelActions,
     panelOuterClass: "o-mail-SearchMessagesPanel bg-inherit",
     icon: "oi oi-fw oi-search",
     name: _t("Search Messages"),
     nameActive: _t("Close Search"),
     sequence: 20,
     sequenceGroup: 20,
-    setup() {
+    setup: (action) =>
         useSubEnv({
             searchMenu: {
-                open: () => this.open(),
+                open: () => action.open(),
                 close: () => {
-                    if (this.isActive) {
-                        this.close();
+                    if (action.isActive) {
+                        action.close();
                     }
                 },
             },
-        });
-    },
+        }),
     toggle: true,
 });
 registerThreadAction("meeting-chat", {
     actionPanelComponent: MeetingChat,
-    actionPanelComponentProps(component, action) {
-        return { close: () => action.close() };
-    },
-    condition: (component) => component.env.inMeetingView,
+    actionPanelComponentProps: (action) => ({ close: () => action.close() }),
+    condition: ({ owner }) => owner.env.inMeetingView,
     icon: "fa fa-fw fa-comments",
     name: _t("Chat"),
     panelOuterClass: "bg-100 border border-secondary",
@@ -142,26 +120,25 @@ class ThreadAction extends Action {
 
     /** Props to pass to the action panel component of this action. */
     get actionPanelComponentProps() {
-        return this.explicitDefinition.actionPanelComponentProps?.(this._component, this);
+        return this.explicitDefinition.actionPanelComponentProps?.call(this, this);
     }
 
     /** Closes this action. */
     close() {
         if (this.toggle) {
-            this._component.threadActions.activeAction =
-                this._component.threadActions.actionStack.pop();
+            this.owner.threadActions.activeAction = this.owner.threadActions.actionStack.pop();
         }
-        this.explicitDefinition.close?.(this._component, this);
+        this.explicitDefinition.close?.call(this, this);
     }
 
     /** Condition to display this action. */
     get condition() {
-        return threadActionsInternal.condition(this._component, this.id, this.explicitDefinition);
+        return threadActionsInternal.condition.call(this, this);
     }
 
     /** States whether this action is currently active. */
     get isActive() {
-        return this.id === this._component.threadActions.activeAction?.id;
+        return this.id === this.owner.threadActions.activeAction?.id;
     }
 
     /** @override **/
@@ -170,13 +147,13 @@ class ThreadAction extends Action {
             this.isActive && this.explicitDefinition.nameActive
                 ? this.explicitDefinition.nameActive
                 : this.explicitDefinition.name;
-        return typeof res === "function" ? res(this._component) : res;
+        return typeof res === "function" ? res.call(this, this) : res;
     }
 
     /** ClassName on name of this action */
     get nameClass() {
         return typeof this.explicitDefinition.nameClass === "function"
-            ? this.explicitDefinition.nameClass(this._component)
+            ? this.explicitDefinition.nameClass.call(this, this)
             : this.explicitDefinition.nameClass;
     }
 
@@ -209,23 +186,23 @@ class ThreadAction extends Action {
      * */
     open({ keepPrevious } = {}) {
         if (this.toggle) {
-            if (this._component.threadActions.activeAction) {
+            if (this.owner.threadActions.activeAction) {
                 if (keepPrevious) {
-                    this._component.threadActions.actionStack.push(
-                        this._component.threadActions.activeAction
+                    this.owner.threadActions.actionStack.push(
+                        this.owner.threadActions.activeAction
                     );
                 } else {
-                    this._component.threadActions.activeAction.close();
+                    this.owner.threadActions.activeAction.close();
                 }
             }
-            this._component.threadActions.activeAction = this;
+            this.owner.threadActions.activeAction = this;
         }
-        this.explicitDefinition.open?.(this._component, this);
+        this.explicitDefinition.open?.call(this, this);
     }
 
     get panelOuterClass() {
         return typeof this.explicitDefinition.panelOuterClass === "function"
-            ? this.explicitDefinition.panelOuterClass(this._component)
+            ? this.explicitDefinition.panelOuterClass.call(this, this)
             : this.explicitDefinition.panelOuterClass;
     }
 
@@ -236,13 +213,14 @@ class ThreadAction extends Action {
 }
 
 export const threadActionsInternal = {
-    condition(component, id, action) {
-        if (!action?.condition) {
+    /** @this ThreadAction */
+    condition(action) {
+        if (!action.explicitDefinition.condition) {
             return true;
         }
-        return typeof action.condition === "function"
-            ? action.condition(component)
-            : action.condition;
+        return typeof this.explicitDefinition.condition === "function"
+            ? this.explicitDefinition.condition.call(this, this)
+            : this.explicitDefinition.condition;
     },
 };
 
@@ -256,9 +234,9 @@ export function useThreadActions() {
     const component = useComponent();
     const transformedActions = threadActionsRegistry
         .getEntries()
-        .map(([id, action]) => new ThreadAction(component, id, action));
+        .map(([id, definition]) => new ThreadAction(component, id, definition));
     for (const action of transformedActions) {
         action.setup();
     }
-    return useState(new UseThreadActions(component, transformedActions));
+    return useState(new UseThreadActions(component, transformedActions, useService("mail.store")));
 }

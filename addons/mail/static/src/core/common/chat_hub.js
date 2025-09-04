@@ -69,27 +69,42 @@ export class ChatHub extends Component {
         const actions = [];
         if (this.chatHub.showConversations && !this.chatHub.compact) {
             actions.push(
-                new Action(this, "hide-all", {
-                    name: _t("Hide all conversations"),
-                    icon: "fa fa-eye-slash",
-                    onSelected: () => this.chatHub.hideAll(),
-                })
+                new Action(
+                    this,
+                    "hide-all",
+                    {
+                        name: _t("Hide all conversations"),
+                        icon: "fa fa-eye-slash",
+                        onSelected: () => this.chatHub.hideAll(),
+                    },
+                    this.store
+                )
             );
             actions.push(
-                new Action(this, "close-all", {
-                    name: _t("Close all conversations"),
-                    icon: "oi oi-close",
-                    onSelected: () => this.chatHub.closeAll(),
-                })
+                new Action(
+                    this,
+                    "close-all",
+                    {
+                        name: _t("Close all conversations"),
+                        icon: "oi oi-close",
+                        onSelected: () => this.chatHub.closeAll(),
+                    },
+                    this.store
+                )
             );
         }
         if (this.position.dragged) {
             actions.push(
-                new Action(this, "reset-position", {
-                    name: _t("Reset initial position"),
-                    icon: "fa fa-undo",
-                    onSelected: () => this.resetPosition(),
-                })
+                new Action(
+                    this,
+                    "reset-position",
+                    {
+                        name: _t("Reset initial position"),
+                        icon: "fa fa-undo",
+                        onSelected: () => this.resetPosition(),
+                    },
+                    this.store
+                )
             );
         }
         return actions;

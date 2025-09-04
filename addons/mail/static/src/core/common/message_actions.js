@@ -3,13 +3,13 @@ import { toRaw, useComponent, useState } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 import { download } from "@web/core/network/download";
 import { registry } from "@web/core/registry";
-import { useService } from "@web/core/utils/hooks";
 import { discussComponentRegistry } from "./discuss_component_registry";
 import { Deferred } from "@web/core/utils/concurrency";
 import { useEmojiPicker } from "@web/core/emoji_picker/emoji_picker";
 import { QuickReactionMenu } from "@mail/core/common/quick_reaction_menu";
 import { isMobileOS } from "@web/core/browser/feature_detection";
 import { Action, ACTION_TAGS, UseActions } from "./action";
+import { useService } from "@web/core/utils/hooks";
 
 const { DateTime } = luxon;
 
@@ -38,99 +38,97 @@ export function registerMessageAction(id, definition) {
 
 registerMessageAction("reaction", {
     component: QuickReactionMenu,
-    componentProps: (component) => ({
-        message: component.props.message,
+    componentProps: ({ owner }) => ({
+        message: owner.props.message,
         action: messageActionsRegistry.get("reaction"),
-        messageActive: component.isActive,
+        messageActive: owner.isActive,
     }),
     componentCondition: () => !isMobileOS(),
-    condition: (component) => component.props.message.canAddReaction(component.props.thread),
+    condition: ({ owner }) => owner.props.message.canAddReaction(owner.props.thread),
     icon: "oi oi-smile-add",
     name: _t("Add a Reaction"),
-    onSelected: async (component, action) =>
-        component.reactionPicker.open({
-            el: component.root?.el?.querySelector(`[name="${action.id}"]`),
-        }),
-    setup(component) {
-        component.reactionPicker = useEmojiPicker(undefined, {
-            onSelect: (emoji) => {
-                const reaction = component.props.message.reactions.find(
-                    ({ content, personas }) =>
-                        content === emoji && component.props.thread.effectiveSelf.in(personas)
-                );
-                if (!reaction) {
-                    component.props.message.react(emoji);
-                }
-            },
+    onSelected({ owner }) {
+        return owner.reactionPicker.open({
+            el: owner.root?.el?.querySelector(`[name="${this.id}"]`),
         });
     },
+    setup: ({ owner }) =>
+        (owner.reactionPicker = useEmojiPicker(undefined, {
+            onSelect: (emoji) => {
+                const reaction = owner.props.message.reactions.find(
+                    ({ content, personas }) =>
+                        content === emoji && owner.props.thread.effectiveSelf.in(personas)
+                );
+                if (!reaction) {
+                    owner.props.message.react(emoji);
+                }
+            },
+        })),
     sequence: 10,
 });
 registerMessageAction("reply-to", {
-    condition: (component) => component.props.message.canReplyTo(component.props.thread),
+    condition: ({ owner }) => owner.props.message.canReplyTo(owner.props.thread),
     icon: "fa fa-reply",
     name: _t("Reply"),
-    onSelected: (component) => {
-        const message = toRaw(component.props.message);
-        const thread = toRaw(component.props.thread);
+    onSelected: ({ owner }) => {
+        const message = toRaw(owner.props.message);
+        const thread = toRaw(owner.props.thread);
         if (message.eq(thread.composer.replyToMessage)) {
             thread.composer.replyToMessage = undefined;
         } else {
             thread.composer.replyToMessage = message;
         }
     },
-    sequence: (component) =>
-        component.props.thread?.eq(component.store.inbox) || component.props.message.isSelfAuthored
-            ? 55
-            : 20,
+    sequence: ({ owner, store }) =>
+        owner.props.thread?.eq(store.inbox) || owner.props.message.isSelfAuthored ? 55 : 20,
 });
 registerMessageAction("toggle-star", {
-    condition: (component) => component.props.message.canToggleStar,
-    icon: (component) =>
-        component.props.message.starred ? "fa fa-star o-mail-Message-starred" : "fa fa-star-o",
+    condition: ({ owner }) => owner.props.message.canToggleStar,
+    icon: ({ owner }) =>
+        owner.props.message.starred ? "fa fa-star o-mail-Message-starred" : "fa fa-star-o",
     name: _t("Mark as Todo"),
-    onSelected: (component) => component.props.message.toggleStar(),
+    onSelected: ({ owner }) => owner.props.message.toggleStar(),
     sequence: 30,
 });
 registerMessageAction("mark-as-read", {
-    condition: (component) => component.props.thread?.eq(component.store.inbox),
+    condition: ({ owner, store }) => owner.props.thread?.eq(store.inbox),
     icon: "fa fa-check",
     name: _t("Mark as Read"),
-    onSelected: (component) => component.props.message.setDone(),
+    onSelected: ({ owner }) => owner.props.message.setDone(),
     sequence: 40,
 });
 registerMessageAction("reactions", {
-    condition: (component) => component.message.reactions.length,
+    condition: ({ owner }) => owner.message.reactions.length,
     icon: "fa fa-smile-o",
     name: _t("View Reactions"),
-    onSelected: (component) => component.openReactionMenu(),
+    onSelected: ({ owner }) => owner.openReactionMenu(),
     sequence: 50,
 });
 registerMessageAction("unfollow", {
-    condition: (component) => component.props.message.canUnfollow(component.props.thread),
+    condition: ({ owner }) => owner.props.message.canUnfollow(owner.props.thread),
     icon: "fa fa-user-times",
     name: _t("Unfollow"),
-    onSelected: (component) => component.props.message.unfollow(),
+    onSelected: ({ owner }) => owner.props.message.unfollow(),
     sequence: 60,
 });
 registerMessageAction("edit", {
-    condition: (component) => component.props.message.editable,
+    condition: ({ owner }) => owner.props.message.editable,
     icon: "fa fa-pencil",
     name: _t("Edit"),
-    onSelected: (component) => {
-        component.props.message.enterEditMode(component.props.thread);
-        component.optionsDropdown?.close();
+    onSelected: ({ owner }) => {
+        owner.props.message.enterEditMode(owner.props.thread);
+        owner.optionsDropdown?.close();
     },
-    sequence: (component) => (component.props.message.isSelfAuthored ? 20 : 55),
+    sequence: ({ owner }) => (owner.props.message.isSelfAuthored ? 20 : 55),
 });
 registerMessageAction("delete", {
-    condition: (component) => component.props.message.editable,
+    condition: ({ owner }) => owner.props.message.editable,
     icon: "fa fa-trash",
     name: _t("Delete"),
-    onSelected: async (component) => {
-        const message = toRaw(component.message);
+    onSelected: async ({ owner, store }) => {
+        const message = toRaw(owner.message);
         const def = new Deferred();
-        component.dialog.add(
+        store.env.services.dialog.add(
             discussComponentRegistry.get("MessageConfirmDialog"),
             {
                 message,
@@ -138,30 +136,26 @@ registerMessageAction("delete", {
                 onConfirm: () => {
                     def.resolve(true);
                     message.remove({
-                        removeFromThread: component.shouldHideFromMessageListOnDelete,
+                        removeFromThread: owner.shouldHideFromMessageListOnDelete,
                     });
                 },
             },
-            { context: component, onClose: () => def.resolve(false) }
+            { context: owner, onClose: () => def.resolve(false) }
         );
         return def;
-    },
-    setup: (component) => {
-        component.dialog = useService("dialog");
     },
     sequence: 120,
     tags: ACTION_TAGS.DANGER,
 });
 registerMessageAction("download_files", {
-    condition: (component) =>
-        component.message.attachment_ids.length > 1 &&
-        component.store.self.main_user_id?.share === false,
+    condition: ({ owner, store }) =>
+        owner.message.attachment_ids.length > 1 && store.self.main_user_id?.share === false,
     icon: "fa fa-download",
     name: _t("Download Files"),
-    onSelected: (component) =>
+    onSelected: ({ owner }) =>
         download({
             data: {
-                file_ids: component.message.attachment_ids.map((rec) => rec.id),
+                file_ids: owner.message.attachment_ids.map((rec) => rec.id),
                 zip_name: `attachments_${DateTime.local().toFormat("HHmmddMMyyyy")}.zip`,
             },
             url: "/mail/attachment/zip",
@@ -169,50 +163,52 @@ registerMessageAction("download_files", {
     sequence: 55,
 });
 registerMessageAction("toggle-translation", {
-    condition: (component) => component.props.message.isTranslatable(component.props.thread),
-    icon: (component) =>
-        `fa fa-language ${component.state.showTranslation ? "o-mail-Message-translated" : ""}`,
-    name: (component) => (component.state.showTranslation ? _t("Revert") : _t("Translate")),
-    onSelected: (component) => component.onClickToggleTranslation(),
+    condition: ({ owner }) => owner.props.message.isTranslatable(owner.props.thread),
+    icon: ({ owner }) =>
+        `fa fa-language ${owner.state.showTranslation ? "o-mail-Message-translated" : ""}`,
+    name: ({ owner }) => (owner.state.showTranslation ? _t("Revert") : _t("Translate")),
+    onSelected: ({ owner }) => owner.onClickToggleTranslation(),
     sequence: 100,
 });
 registerMessageAction("copy-message", {
-    condition: (component) => isMobileOS() && !component.message.isBodyEmpty,
-    onSelected: (component) => component.message.copyMessageText(),
+    condition: ({ owner }) => isMobileOS() && !owner.message.isBodyEmpty,
+    onSelected: ({ owner }) => owner.message.copyMessageText(),
     name: _t("Copy to Clipboard"),
     icon: "fa fa-copy",
     sequence: 30,
 });
 registerMessageAction("copy-link", {
-    condition: (component) =>
-        component.message.message_type &&
-        component.message.message_type !== "user_notification" &&
-        component.props.thread &&
-        (!component.props.thread.access_token || component.props.thread.hasReadAccess),
+    condition: ({ owner }) =>
+        owner.message.message_type &&
+        owner.message.message_type !== "user_notification" &&
+        owner.props.thread &&
+        (!owner.props.thread.access_token || owner.props.thread.hasReadAccess),
     icon: "fa fa-link",
     name: _t("Copy Link"),
-    onSelected: (component) => component.message.copyLink(),
+    onSelected: ({ owner }) => owner.message.copyLink(),
     sequence: 110,
 });
 
 class MessageAction extends Action {
     /** Condition to display this action. */
     get condition() {
-        return messageActionsInternal.condition(this._component, this.id, this.explicitDefinition);
+        return messageActionsInternal.condition.call(this, this);
     }
 }
 
 export const messageActionsInternal = {
-    condition(component, id, action) {
-        if (!action?.condition) {
+    condition() {
+        if (!this.explicitDefinition.condition) {
             return true;
         }
-        return typeof action.condition === "function"
-            ? action.condition(component)
-            : action.condition;
+        return typeof this.explicitDefinition.condition === "function"
+            ? this.explicitDefinition.condition.call(this, this)
+            : this.explicitDefinition.condition;
     },
-    sequence(component, id, action) {
-        return typeof action.sequence === "function" ? action.sequence(component) : action.sequence;
+    sequence() {
+        typeof this.explicitDefinition.sequence === "function"
+            ? this.explicitDefinition.sequence.call(this, this)
+            : this.explicitDefinition.sequence;
     },
 };
 
@@ -224,10 +220,12 @@ export function useMessageActions() {
     const component = useComponent();
     const transformedActions = messageActionsRegistry
         .getEntries()
-        .map(([id, action]) => new MessageAction(component, id, action));
+        .map(([id, definition]) => new MessageAction(component, id, definition));
     for (const action of transformedActions) {
         action.setup();
     }
-    const state = useState(new UseMessageActions(component, transformedActions));
+    const state = useState(
+        new UseMessageActions(component, transformedActions, useService("mail.store"))
+    );
     return state;
 }

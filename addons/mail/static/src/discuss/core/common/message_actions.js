@@ -8,22 +8,20 @@ import { createDocumentFragmentFromContent } from "@web/core/utils/html";
 import { patch } from "@web/core/utils/patch";
 
 registerMessageAction("set-new-message-separator", {
-    /** @param {import("@mail/core/common/message").Message} component */
-    condition: (component) => {
-        const thread = component.props.thread;
+    condition: ({ owner }) => {
+        const thread = owner.props.thread;
         return (
             thread &&
             thread.self_member_id &&
-            thread.eq(component.message.thread) &&
-            !component.message.hasNewMessageSeparator &&
-            component.message.persistent
+            thread.eq(owner.message.thread) &&
+            !owner.message.hasNewMessageSeparator &&
+            owner.message.persistent
         );
     },
     icon: "fa fa-eye-slash",
     name: _t("Mark as Unread"),
-    /** @param {import("@mail/core/common/message").Message} component */
-    onSelected: (component) => {
-        const message = toRaw(component.message);
+    onSelected: ({ owner }) => {
+        const message = toRaw(owner.message);
         const selfMember = message.thread?.self_member_id;
         if (selfMember) {
             selfMember.new_message_separator = message.id;
@@ -41,18 +39,17 @@ registerMessageAction("set-new-message-separator", {
 const editAction = messageActionsRegistry.get("edit");
 
 patch(editAction, {
-    /** @param {import("@mail/core/common/message").Message} component */
-    onSelected(component) {
-        const doc = createDocumentFragmentFromContent(component.message.body);
+    onSelected({ owner, store }) {
+        const doc = createDocumentFragmentFromContent(owner.message.body);
         const mentionedChannelElements = doc.querySelectorAll(".o_channel_redirect");
-        component.message.mentionedChannelPromises = Array.from(mentionedChannelElements)
+        owner.message.mentionedChannelPromises = Array.from(mentionedChannelElements)
             .filter((el) => el.dataset.oeModel === "discuss.channel")
             .map(async (el) =>
-                component.store.Thread.getOrFetch({
+                store.Thread.getOrFetch({
                     id: el.dataset.oeId,
                     model: el.dataset.oeModel,
                 })
             );
-        return super.onSelected(component);
+        return super.onSelected(...arguments);
     },
 });

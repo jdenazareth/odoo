@@ -3,22 +3,22 @@ import { Component, xml } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 
 registerComposerAction("voice-start", {
-    condition: (component) =>
-        component.thread?.model === "discuss.channel" &&
-        component.voiceRecorder &&
-        !component.voiceRecorder?.recording &&
-        !component.props.composer.voiceAttachment,
+    condition: ({ owner }) =>
+        owner.thread?.model === "discuss.channel" &&
+        owner.voiceRecorder &&
+        !owner.voiceRecorder?.recording &&
+        !owner.props.composer.voiceAttachment,
     icon: "fa fa-microphone",
     name: _t("Voice Message"),
-    onSelected: (component) => component.voiceRecorder.onClick(),
+    onSelected: ({ owner }) => owner.voiceRecorder.onClick(),
     sequence: 10,
 });
 registerComposerAction("voice-stop", {
-    condition: (component) =>
-        component.thread?.model === "discuss.channel" && component.voiceRecorder?.recording,
+    condition: ({ owner }) =>
+        owner.thread?.model === "discuss.channel" && owner.voiceRecorder?.recording,
     icon: "fa fa-circle text-danger o-mail-VoiceRecorder-dot",
     name: _t("Stop Recording"),
-    onSelected: (component) => component.voiceRecorder.onClick(),
+    onSelected: ({ owner }) => owner.voiceRecorder.onClick(),
     sequence: 10,
 });
 registerComposerAction("voice-recording", {
@@ -36,11 +36,11 @@ registerComposerAction("voice-recording", {
             return _t("Stop Recording");
         }
     },
-    componentProps: (component) => ({
-        composer: component.props.composer,
-        state: component.voiceRecorder,
+    componentProps: ({ owner }) => ({
+        composer: owner.props.composer,
+        state: owner.voiceRecorder,
     }),
-    condition: (component) =>
-        component.thread?.model === "discuss.channel" && component.voiceRecorder?.recording,
+    condition: ({ owner }) =>
+        owner.thread?.model === "discuss.channel" && owner.voiceRecorder?.recording,
     sequenceQuick: 10,
 });

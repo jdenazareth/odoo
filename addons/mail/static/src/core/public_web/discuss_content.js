@@ -30,6 +30,7 @@ export class DiscussContent extends Component {
     setup() {
         super.setup();
         this.store = useService("mail.store");
+        this.ui = useService("ui");
         this.notification = useService("notification");
         this.threadActions = useThreadActions();
         this.root = useRef("root");

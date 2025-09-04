@@ -1,4 +1,6 @@
-import { toRaw, useComponent } from "@odoo/owl";
+import { isRecord, STORE_SYM } from "@mail/model/misc";
+import { toRaw } from "@odoo/owl";
+import { useService } from "@web/core/utils/hooks";
 import { Reactive } from "@web/core/utils/reactive";
 
 export const ACTION_TAGS = Object.freeze({
@@ -10,63 +12,75 @@ export const ACTION_TAGS = Object.freeze({
 });
 
 /** @typedef {import("@odoo/owl").Component} Component */
+/** @typedef {import("@mail/model/record").Record} Record */
+/** @typedef {Component|Record} ActionOwner */
 
 /**
  * @typedef {Object} ActionDefinition
- * @property {string|(comp: Component) => string} [activeClass]
- * @property {Object|(comp: Component) => Object} [btnAttrs]
- * @property {string|(comp: Component) => string} [btnClass]
+ * @property {string|(action: Action) => string} [activeClass]
+ * @property {Object|(action: Action) => Object} [btnAttrs]
+ * @property {string|(action: Action) => string} [btnClass]
  * @property {Component} [component]
- * @property {boolean|(comp: Component) => boolean} [componentCondition=true]
- * @property {(comp: Component) => Component<Props, Env>} [componentProps]
- * @property {boolean|(comp: Component) => boolean} [disabledCondition]
+ * @property {boolean|(action: Action) => boolean} [componentCondition=true]
+ * @property {(action: Action) => Component<Props, Env>} [componentProps]
+ * @property {boolean|(action: Action) => boolean} [disabledCondition]
  * @property {boolean} [dropdown]
- * @property {string|(comp: Component) => string} [dropdownMenuClass]
- * @property {string|(comp: Component) => string} [dropdownPosition]
- * @property {string|(comp: Component) => string} [dropdownTemplate]
- * @property {Object|(comp: Component) => Object} [dropdownTemplateParams]
- * @property {string|(comp: Component) => string} [hotkey]
- * @property {string|(comp: Component) => string} [icon]
- * @property {boolean|(comp: Component) => boolean} [inlineName=false]
- * @property {boolean|(comp: Component) => boolean} [isActive]
- * @property {string|(comp: Component) => string} [name]
- * @property {(component: Component, ev: Event) => void} [onSelected]
- * @property {number|(comp: Component) => number} [sequence]
- * @property {boolean|(comp: Component) => boolean} [sequenceGroup]
- * @property {boolean|(comp: Component) => boolean} [sequenceQuick]
+ * @property {string|(action: Action) => string} [dropdownMenuClass]
+ * @property {string|(action: Action) => string} [dropdownPosition]
+ * @property {string|(action: Action) => string} [dropdownTemplate]
+ * @property {Object|(action: Action) => Object} [dropdownTemplateParams]
+ * @property {string|(action: Action) => string} [hotkey]
+ * @property {string|(action: Action) => string} [icon]
+ * @property {boolean|(action: Action) => boolean} [inlineName=false]
+ * @property {boolean|(action: Action) => boolean} [isActive]
+ * @property {string|(action: Action) => string} [name]
+ * @property {(action: Action, ev: Event) => void} [onSelected]
+ * @property {number|(action: Action) => number} [sequence]
+ * @property {boolean|(action: Action) => boolean} [sequenceGroup]
+ * @property {boolean|(action: Action) => boolean} [sequenceQuick]
  * @property {() => void} [setup]
- * @property {string|string[]|(comp: Component) => string|string[]} [tags]
+ * @property {string|string[]|(action: Action) => string|string[]} [tags]
  */
 
 export class Action {
-    /** User-defined explicit definition of this action */
+    /** @type {ActionDefinition}  User-defined explicit definition of this action */
     explicitDefinition;
-    /** Component in which the action is being used */
-    _component;
-    /** Unique id of this action. */
+    /** @type {ActionOwner} Entity that is using this action */
+    owner;
+    /** @type {string} Unique id of this action. */
     id;
+    /** @type {import("models").Store} */
+    store;
 
-    constructor(component, id, explicitDefinition) {
+    /** param `store` is required for actions made with new Action() by hand in components and outside component.setup() */
+    constructor(owner, id, explicitDefinition, store) {
         this.explicitDefinition = explicitDefinition;
         this.id = id;
-        this._component = component;
+        this.owner = owner;
+        const rawOwner = toRaw(owner);
+        this.store =
+            store ?? rawOwner[STORE_SYM]
+                ? owner
+                : isRecord(owner)
+                ? owner.store
+                : useService("mail.store");
     }
 
     get activeClass() {
         return typeof this.explicitDefinition.activeClass === "function"
-            ? this.explicitDefinition.activeClass.call(this, this._component)
+            ? this.explicitDefinition.activeClass.call(this, this)
             : this.explicitDefinition.activeClass;
     }
 
     get btnAttrs() {
         return typeof this.explicitDefinition.btnAttrs === "function"
-            ? this.explicitDefinition.btnAttrs.call(this, this._component)
+            ? this.explicitDefinition.btnAttrs.call(this, this)
             : this.explicitDefinition.btnAttrs;
     }
 
     get btnClass() {
         return typeof this.explicitDefinition.btnClass === "function"
-            ? this.explicitDefinition.btnClass.call(this, this._component)
+            ? this.explicitDefinition.btnClass.call(this, this)
             : this.explicitDefinition.btnClass;
     }
 
@@ -78,18 +92,18 @@ export class Action {
     /** When provided, action.component is conditionally picked based on this condition. When condition is false, the usual UI/UX of action from other explicit definitions is chosen */
     get componentCondition() {
         return typeof this.explicitDefinition.componentCondition === "function"
-            ? this.explicitDefinition.componentCondition.call(this, this._component)
+            ? this.explicitDefinition.componentCondition.call(this, this)
             : this.explicitDefinition.componentCondition ?? true;
     }
 
     /** Props to pass to the component of this action. */
     get componentProps() {
-        return this.explicitDefinition.componentProps?.call(this, this._component, this);
+        return this.explicitDefinition.componentProps?.call(this, this);
     }
 
     /** Condition to disable the button of this action (but still display it). */
     get disabledCondition() {
-        return this.explicitDefinition.disabledCondition?.call(this, this._component);
+        return this.explicitDefinition.disabledCondition?.call(this, this);
     }
 
     /** Determines whether this action opens a dropdown on selection. Value is shaped { template, menuClass } */
@@ -100,21 +114,21 @@ export class Action {
     /** When action is a dropdown @see dropdown, this determines an optional menu class for the dropdown, in addition to default dropdown menu classes */
     get dropdownMenuClass() {
         return typeof this.explicitDefinition.dropdownMenuClass === "function"
-            ? this.explicitDefinition.dropdownMenuClass.call(this, this._component)
+            ? this.explicitDefinition.dropdownMenuClass.call(this, this)
             : this.explicitDefinition.dropdownMenuClass;
     }
 
     /** When action is a dropdown @see dropdown, this determines the preferred position of the dropdown */
     get dropdownPosition() {
         return typeof this.explicitDefinition.dropdownPosition === "function"
-            ? this.explicitDefinition.dropdownPosition.call(this, this._component)
+            ? this.explicitDefinition.dropdownPosition.call(this, this)
             : this.explicitDefinition.dropdownPosition;
     }
 
     /** When action is a dropdown @see dropdown, this determines an optional template to use for the content slot */
     get dropdownTemplate() {
         return typeof this.explicitDefinition.dropdownTemplate === "function"
-            ? this.explicitDefinition.dropdownTemplate.call(this, this._component)
+            ? this.explicitDefinition.dropdownTemplate.call(this, this)
             : this.explicitDefinition.dropdownTemplate;
     }
 
@@ -125,14 +139,14 @@ export class Action {
      */
     get dropdownTemplateParams() {
         return typeof this.explicitDefinition.dropdownTemplateParams === "function"
-            ? this.explicitDefinition.dropdownTemplateParams.call(this, this._component)
+            ? this.explicitDefinition.dropdownTemplateParams.call(this, this)
             : this.explicitDefinition.dropdownTemplateParams;
     }
 
     /** Determines whether this action has a keyboard hotkey to trigger the onSelected */
     get hotkey() {
         return typeof this.explicitDefinition.hotkey === "function"
-            ? this.explicitDefinition.hotkey.call(this, this._component)
+            ? this.explicitDefinition.hotkey.call(this, this)
             : this.explicitDefinition.hotkey;
     }
 
@@ -144,7 +158,7 @@ export class Action {
      */
     get icon() {
         return typeof this.explicitDefinition.icon === "function"
-            ? this.explicitDefinition.icon.call(this, this._component)
+            ? this.explicitDefinition.icon.call(this, this)
             : this.explicitDefinition.icon;
     }
 
@@ -152,7 +166,7 @@ export class Action {
     get inlineName() {
         return (
             (typeof this.explicitDefinition.inlineName === "function"
-                ? this.explicitDefinition.inlineName.call(this, this._component)
+                ? this.explicitDefinition.inlineName.call(this, this)
                 : this.explicitDefinition.inlineName) ?? false
         );
     }
@@ -160,52 +174,51 @@ export class Action {
     /** States whether this action is currently active. */
     get isActive() {
         return typeof this.explicitDefinition.isActive === "function"
-            ? this.explicitDefinition.isActive.call(this, this._component)
+            ? this.explicitDefinition.isActive.call(this, this)
             : this.explicitDefinition.isActive;
     }
 
     /** Name of this action, displayed to the user. */
     get name() {
         return typeof this.explicitDefinition.name === "function"
-            ? this.explicitDefinition.name.call(this, this._component)
+            ? this.explicitDefinition.name.call(this, this)
             : this.explicitDefinition.name;
     }
 
     /** Action to execute when this action is selected */
     onSelected(ev) {
-        return this.explicitDefinition.onSelected?.call(this, this._component, this, ev);
+        return this.explicitDefinition.onSelected?.call(this, this, ev);
     }
 
     /** Determines the order of this action (smaller first). */
     get sequence() {
         return typeof this.explicitDefinition.sequence === "function"
-            ? this.explicitDefinition.sequence.call(this, this._component)
+            ? this.explicitDefinition.sequence.call(this, this)
             : this.explicitDefinition.sequence;
     }
 
     get sequenceGroup() {
         return typeof this.explicitDefinition.sequenceGroup === "function"
-            ? this.explicitDefinition.sequenceGroup(this._component)
+            ? this.explicitDefinition.sequenceGroup(this)
             : this.explicitDefinition.sequenceGroup;
     }
 
     get sequenceQuick() {
         return typeof this.explicitDefinition.sequenceQuick === "function"
-            ? this.explicitDefinition.sequenceQuick(this._component)
+            ? this.explicitDefinition.sequenceQuick(this)
             : this.explicitDefinition.sequenceQuick;
     }
 
-    /** Component setup to execute when this action is registered. */
+    /** setup is executed when the owner is being setup. */
     setup() {
-        const component = useComponent();
-        return this.explicitDefinition.setup?.call(this, component);
+        return this.explicitDefinition.setup?.call(this, this);
     }
 
     /** If set, list of tags of this action. */
     get tags() {
         const res =
             typeof this.explicitDefinition.tags === "function"
-                ? this.explicitDefinition.tags.call(this, this._component)
+                ? this.explicitDefinition.tags.call(this, this)
                 : this.explicitDefinition.tags;
         return Array.isArray(res) ? res : [res];
     }
@@ -217,14 +230,20 @@ export class Action {
 
 export class UseActions extends Reactive {
     ActionClass = Action;
+    /** @type {Component} */
     component;
+    /** @type {Map<string, Action>} */
     moreActions = new Map();
+    /** @type {Action[]} */
     transformedActions;
+    /** @type {import("models").Store} */
+    store;
 
-    constructor(component, transformedActions) {
+    constructor(component, transformedActions, store) {
         super();
         this.component = component;
         this.transformedActions = transformedActions;
+        this.store = store;
     }
 
     /**
@@ -238,13 +257,18 @@ export class UseActions extends Reactive {
         if (moreAction) {
             moreAction.explicitDefinition.actions = data.actions;
         } else {
-            moreAction = new this.ActionClass(this.component, `more-action:${id}`, {
-                ...data,
-                dropdown: 1,
-                icon: data?.icon ?? "oi oi-ellipsis-v",
-                isMoreAction: true,
-                sequence: data.sequence ?? 1000,
-            });
+            moreAction = new this.ActionClass(
+                this.component,
+                `more-action:${id}`,
+                {
+                    ...data,
+                    dropdown: 1,
+                    icon: data?.icon ?? "oi oi-ellipsis-v",
+                    isMoreAction: true,
+                    sequence: data.sequence ?? 1000,
+                },
+                this.store
+            );
             toRaw(this).moreActions.set(data.id, moreAction);
         }
         return moreAction;
