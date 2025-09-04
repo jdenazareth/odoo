@@ -3,6 +3,7 @@
 import re
 
 from collections import defaultdict
+import calendar
 
 from pytz import timezone, UTC, utc
 from datetime import datetime, time, timedelta, date
@@ -210,6 +211,13 @@ class HrEmployee(models.Model):
     message_has_error = fields.Boolean(groups="hr.group_hr_user")
     message_has_error_counter = fields.Integer(groups="hr.group_hr_user")
     message_attachment_count = fields.Integer(groups="hr.group_hr_user")
+    birthday_month = fields.Selection(
+        selection=[(str(i), calendar.month_name[i]) for i in range(1, 13)],
+        string="Birthday Month",
+        store=True,
+        compute='_compute_birthday_month',
+        groups="hr.group_hr_user"
+    )
 
     _barcode_uniq = models.Constraint(
         'unique (barcode)',
@@ -317,6 +325,11 @@ class HrEmployee(models.Model):
         for employee in self:
             employee.hr_icon_display = 'presence_' + employee.hr_presence_state
             employee.show_hr_icon_display = bool(employee.user_id)
+
+    @api.depends('birthday')
+    def _compute_birthday_month(self):
+        for emp in self:
+            emp.birthday_month = str(emp.birthday.month) if emp.birthday else False
 
     @api.model
     def _get_certificate_selection(self):
