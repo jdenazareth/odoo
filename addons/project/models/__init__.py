@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+from . import project_task_template
 from . import account_analytic_account
 from . import mail_message
 from . import project_project_stage
@@ -8,6 +9,7 @@ from . import project_task_recurrence
 # `project_task_stage_personal` has to be loaded before `project_project` and `project_milestone`
 from . import project_task_stage_personal
 from . import project_milestone
+from . import project_project_template
 from . import project_project
 from . import project_role
 from . import project_task

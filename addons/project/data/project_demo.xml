@@ -216,9 +216,8 @@
         </record>
 
         <!-- Project Template -->
-        <record id="project_template_1" model="project.project">
+        <record id="project_template_1" model="project.project.template">
             <field name="name">Product Launch Campaign</field>
-            <field name="is_template" eval="True"/>
             <field name="date_start">2025-06-01 09:00:00</field>
             <field name="date">2025-06-30 18:00:00</field>
             <field name="user_id" ref="base.user_admin"/>
@@ -232,54 +231,54 @@
 
         <record id="project_template_1_task_1" model="project.task">
             <field name="name">Market Analysis</field>
-            <field name="project_id" ref="project_template_1"/>
+            <field name="project_template_id" ref="project_template_1"/>
         </record>
 
         <record id="project_template_1_task_2" model="project.task">
             <field name="name">Define Target Audience</field>
-            <field name="project_id" ref="project_template_1"/>
+            <field name="project_template_id" ref="project_template_1"/>
             <field name="depend_on_ids" eval="[Command.link(ref('project_template_1_task_1'))]"/>
         </record>
 
         <record id="project_template_1_task_3" model="project.task">
             <field name="name">Write Press Release</field>
-            <field name="project_id" ref="project_template_1"/>
+            <field name="project_template_id" ref="project_template_1"/>
             <field name="depend_on_ids" eval="[Command.link(ref('project_template_1_task_2'))]"/>
         </record>
 
         <record id="project_template_1_task_4" model="project.task">
             <field name="name">Design Visual Assets</field>
-            <field name="project_id" ref="project_template_1"/>
+            <field name="project_template_id" ref="project_template_1"/>
             <field name="depend_on_ids" eval="[Command.link(ref('project_template_1_task_2'))]"/>
         </record>
 
         <record id="project_template_1_task_5" model="project.task">
             <field name="name">Publish Landing Page</field>
-            <field name="project_id" ref="project_template_1"/>
+            <field name="project_template_id" ref="project_template_1"/>
             <field name="depend_on_ids" eval="[Command.link(ref('project_template_1_task_4'))]"/>
         </record>
 
         <record id="project_template_1_task_6" model="project.task">
             <field name="name">Send Press Kit</field>
-            <field name="project_id" ref="project_template_1"/>
+            <field name="project_template_id" ref="project_template_1"/>
             <field name="depend_on_ids" eval="[Command.link(ref('project_template_1_task_3'))]"/>
         </record>
 
         <record id="project_template_1_task_7" model="project.task">
             <field name="name">Social Media Follow-up</field>
-            <field name="project_id" ref="project_template_1"/>
+            <field name="project_template_id" ref="project_template_1"/>
             <field name="depend_on_ids" eval="[Command.link(ref('project_template_1_task_6'))]"/>
         </record>
 
         <record id="project_template_1_task_8" model="project.task">
             <field name="name">Collect Customer Feedback</field>
-            <field name="project_id" ref="project_template_1"/>
+            <field name="project_template_id" ref="project_template_1"/>
             <field name="depend_on_ids" eval="[Command.link(ref('project_template_1_task_5'))]"/>
         </record>
 
         <record id="project_template_1_task_9" model="project.task">
             <field name="name">Campaign Performance Review</field>
-            <field name="project_id" ref="project_template_1"/>
+            <field name="project_template_id" ref="project_template_1"/>
             <field name="depend_on_ids" eval="[
                 Command.link(ref('project_template_1_task_7')),
                 Command.link(ref('project_template_1_task_8'))
@@ -847,7 +846,7 @@
             <field name="parent_id" ref="project.project_1_task_16"/>
             <field name="stage_id" ref="project_stage_2"/>
         </record>
-        <record id="project_1_task_18" model="project.task">
+        <record id="project_1_task_18" model="project.task.template">
             <field name="name">[Room Name] Layout Planning</field>
             <field name="description">
                 <![CDATA[
@@ -870,9 +869,8 @@
             <field name="project_id" ref="project.project_project_1"/>
             <field name="user_ids" eval="[Command.link(ref('base.user_demo'))]"/>
             <field name="tag_ids" eval="[Command.set([ref('project_tags_08')])]"/>
-            <field name="is_template">True</field>
         </record>
-        <record id="project_1_task_19" model="project.task">
+        <record id="project_1_task_19" model="project.task.template">
             <field name="name">[Vendor Name] Furniture Coordination</field>
             <field name="description">
                 <![CDATA[
@@ -882,19 +880,18 @@
             <field name="project_id" ref="project.project_project_1"/>
             <field name="user_ids" eval="[Command.link(ref('base.user_demo'))]"/>
             <field name="tag_ids" eval="[Command.set([ref('project_tags_05'), ref('project_tags_09')])]"/>
-            <field name="is_template">True</field>
         </record>
-        <record id="project_1_task_19_subtask_1" model="project.task">
+        <record id="project_1_task_19_subtask_1" model="project.task.template">
             <field name="name">Confirm Order and Delivery Date</field>
             <field name="project_id" ref="project.project_project_1"/>
             <field name="parent_id" ref="project_1_task_19"/>
         </record>
-        <record id="project_1_task_19_subtask_2" model="project.task">
+        <record id="project_1_task_19_subtask_2" model="project.task.template">
             <field name="name">Prepare Site for Delivery</field>
             <field name="project_id" ref="project.project_project_1"/>
             <field name="parent_id" ref="project_1_task_19"/>
         </record>
-        <record id="project_1_task_19_subtask_3" model="project.task">
+        <record id="project_1_task_19_subtask_3" model="project.task.template">
             <field name="name">Log Delivery and Report Issues</field>
             <field name="project_id" ref="project.project_project_1"/>
             <field name="parent_id" ref="project_1_task_19"/>

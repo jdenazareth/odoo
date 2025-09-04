@@ -41,7 +41,7 @@ export class ProjectTaskTemplateDropdown extends Component {
     }
 
     async onWillStart() {
-        if (this.props.projectId && !this.props.context.default_is_template) {
+        if (this.props.projectId) {
             this.state.taskTemplates = await this.orm
                 .cache({
                     type: "disk",
@@ -63,7 +63,7 @@ export class ProjectTaskTemplateDropdown extends Component {
         }
         this.action.switchView("form", {
             resId: await this.orm.call(
-                "project.task",
+                "project.task.template",
                 "action_create_from_template",
                 [templateId],
                 {
