@@ -118,7 +118,11 @@ class WebsiteSlides(WebsiteProfile):
             most_viewed_slides, related_slides = request.env['slide.slide'], request.env['slide.slide']
 
         channel_slides_ids = slide.channel_id.slide_content_ids.ids
-        slide_index = channel_slides_ids.index(slide.id)
+        channel_category_ids = slide.channel_id.slide_category_ids.ids
+        if slide.is_category:
+            slide_index = channel_category_ids.index(slide.id)
+        else:
+            slide_index = channel_slides_ids.index(slide.id)
         previous_slide = slide.channel_id.slide_content_ids[slide_index-1] if slide_index > 0 else None
         next_slide = slide.channel_id.slide_content_ids[slide_index+1] if slide_index < len(channel_slides_ids) - 1 else None
 
