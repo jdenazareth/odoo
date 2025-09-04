@@ -75,7 +75,7 @@ patch(Thread.prototype, {
         if (
             this.store.env.services.ui.isSmall &&
             this.model !== "mail.box" &&
-            !this.store.shouldDisplayWelcomeViewInitially
+            !this.store.isWelcomePageDisplayed
         ) {
             this.open({ focus: true });
         }
