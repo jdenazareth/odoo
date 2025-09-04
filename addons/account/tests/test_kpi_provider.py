@@ -1,5 +1,3 @@
-import re
-
 from odoo import Command
 from odoo.tests import tagged
 from odoo.tests.common import TransactionCase
@@ -12,7 +10,7 @@ class TestKpiProvider(TransactionCase):
         expected_dict = {x['id']: x for x in expected}
         assert len(expected_dict) == len(expected), "Duplicated id in expected"
 
-        actual = [x for x in actual if re.match(filter, x['id'])]
+        actual = [x for x in actual if x['id'].startswith(filter)]
         actual_dict = {x['id']: x for x in actual}
         self.assertEqual(len(actual_dict), len(actual), f"Duplicated id in {actual=}")
 
@@ -38,7 +36,7 @@ class TestKpiProvider(TransactionCase):
             [{**base_move, 'move_type': 'out_receipt'}] * 7 +
             [{**base_move, 'move_type': 'in_receipt'}] * 8
         )
-        self.assertKpiSummary(self.env['kpi.provider'].get_kpi_summary(), r'^account_move_type\.', [
+        self.assertKpiSummary(self.env['kpi.provider'].get_kpi_summary(), 'account_move_type.', [
             {'id': 'account_move_type.entry', 'name': 'Journal Entry', 'type': 'integer', 'value': 2},
             {'id': 'account_move_type.out_invoice', 'name': 'Customer Invoice', 'type': 'integer', 'value': 3},
             {'id': 'account_move_type.out_refund', 'name': 'Customer Credit Note', 'type': 'integer', 'value': 4},
@@ -49,7 +47,7 @@ class TestKpiProvider(TransactionCase):
         ])
 
         all_moves[0].action_post()
-        self.assertKpiSummary(self.env['kpi.provider'].get_kpi_summary(), r'^account_move_type\.', [
+        self.assertKpiSummary(self.env['kpi.provider'].get_kpi_summary(), 'account_move_type.', [
             {'id': 'account_move_type.entry', 'name': 'Journal Entry', 'type': 'integer', 'value': 1},
             {'id': 'account_move_type.out_invoice', 'name': 'Customer Invoice', 'type': 'integer', 'value': 3},
             {'id': 'account_move_type.out_refund', 'name': 'Customer Credit Note', 'type': 'integer', 'value': 4},
