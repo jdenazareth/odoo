@@ -134,14 +134,19 @@ class l10nLatamAccountPaymentCheck(models.Model):
     @api.depends('payment_id.state', 'operation_ids.state')
     def _compute_current_journal(self):
         for rec in self:
-            last_operation = rec._get_last_operation()
-            if not last_operation:
+            operations = (rec.payment_id + rec.operation_ids).filtered(
+                lambda x: x.state not in ('draft', 'canceled')
+            )
+            if not operations:
                 rec.current_journal_id = False
                 continue
-            if last_operation.payment_type == 'inbound':
-                rec.current_journal_id = last_operation.journal_id
-            else:
+
+            payment_types = set(operations.mapped('payment_type'))
+            if {'inbound', 'outbound'} <= payment_types:
                 rec.current_journal_id = False
+            else:
+                last_operation = rec._get_last_operation()
+                rec.current_journal_id = last_operation.payment_type == 'inbound' and last_operation.journal_id or False
 
     def button_open_payment(self):
         self.ensure_one()
