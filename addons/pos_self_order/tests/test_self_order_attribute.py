@@ -190,3 +190,18 @@ class TestSelfOrderAttribute(SelfOrderCommonTest):
 
         order = self.pos_config.current_session_id.order_ids[0]
         self.assertEqual(order.amount_total, 11.62)  # 5.10 (price) + 2.0 + 1.0 + 2.0 + 1.52 (tax)
+
+    def test_self_order_missing_attributes(self):
+        """Test that the user is prompted to select missing attributes before adding a product to the cart."""
+        self.pos_config.write({
+            'self_ordering_mode': 'mobile',
+            'self_ordering_pay_after': 'each',
+            'self_ordering_service_mode': 'counter',
+            'available_preset_ids': [Command.clear()],
+        })
+        self.pos_config.with_user(self.pos_user).open_ui()
+        self.pos_config.current_session_id.set_opening_control(0, '')
+        self.start_tour(self.pos_config._get_self_order_route(), 'test_self_order_missing_attributes')
+        order = self.pos_config.current_session_id.order_ids[0]
+        self.assertEqual(round(order.amount_total, 2), 5.87)
+        self.assertEqual(order.state, 'draft')

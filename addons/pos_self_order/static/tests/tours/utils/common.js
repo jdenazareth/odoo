@@ -108,3 +108,10 @@ export function setProductAvailability(productName, value) {
         },
     };
 }
+
+export function checkMissingRequiredsExists() {
+    return {
+        content: `Check that missing requireds exists`,
+        trigger: "div.missing_required_details",
+    };
+}

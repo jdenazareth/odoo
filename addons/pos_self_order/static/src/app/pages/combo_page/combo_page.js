@@ -440,6 +440,15 @@ export class ComboPage extends Component {
         this.router.navigate("product_list");
     }
 
+    scrollUpToRequired() {
+        const selectedItem = this.currentChoiceState.displayAttributesOfItem.product_id;
+        const selection = this.state.selectedValues[selectedItem.id];
+        const missingAttribute = selection?.missingAttribute(selectedItem.attribute_line_ids);
+        document
+            .getElementById(missingAttribute?.attribute_id.id)
+            ?.scrollIntoView({ behavior: "smooth" });
+    }
+
     /*
      // TODO
      get editableProductLine() {
