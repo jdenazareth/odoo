@@ -1,17 +1,18 @@
-import { Component, useRef } from "@odoo/owl";
+import { Component, onWillRender, useRef } from "@odoo/owl";
 
 import { isMobileOS } from "@web/core/browser/feature_detection";
-import { CallPopover } from "@mail/discuss/call/common/call_popover";
 import { _t } from "@web/core/l10n/translation";
 import { useService } from "@web/core/utils/hooks";
 import { useCallActions } from "@mail/discuss/call/common/call_actions";
-import { CallActionButton } from "@mail/discuss/call/common/call_action_button";
 import { usePopover } from "@web/core/popover/popover_hook";
 import { Tooltip } from "@web/core/tooltip/tooltip";
 import { CALL_PROMOTE_FULLSCREEN } from "@mail/discuss/call/common/thread_model_patch";
+import { ActionList } from "@mail/core/common/action_list";
+import { attClassObjectToString } from "@mail/utils/common/format";
+import { ACTION_TAGS } from "@mail/core/common/action";
 
 export class CallActionList extends Component {
-    static components = { CallPopover, CallActionButton };
+    static components = { ActionList };
     static props = ["thread", "compact?"];
     static template = "discuss.CallActionList";
 
@@ -26,6 +27,43 @@ export class CallActionList extends Component {
         this.popover = usePopover(Tooltip, {
             position: "top-middle",
         });
+        window.aku = this;
+        onWillRender(() => {
+            const partition = this.callActions.partition;
+            const other = partition.other.filter((a) => !a.tags.includes(ACTION_TAGS.CALL_LAYOUT));
+            const group2 = [];
+            for (const groupActions of partition.group) {
+                const filtered = groupActions.filter(
+                    (a) => !a.tags.includes(ACTION_TAGS.CALL_LAYOUT)
+                );
+                const sequenceGroup = filtered[0].sequenceGroup;
+                // const maxQuickActions = this.env.inChatWindow && sequenceGroup === 200 ? 0 : 4;
+                const maxQuickActions = sequenceGroup === 200 ? 1 : 4;
+                const quickActions = filtered.slice(0, maxQuickActions);
+                const moreActions = filtered.slice(maxQuickActions);
+                const newGroup = moreActions?.length
+                    ? [
+                          ...quickActions,
+                          this.callActions.more(
+                              {
+                                  actions: moreActions,
+                                  btnClass: () =>
+                                      attClassObjectToString({
+                                          "o-discuss-CallActionList-pulse":
+                                              this.isPromotingFullscreen,
+                                      }),
+                                  dropdownMenuClass: "m-0 mb-1",
+                                  dropdownPosition: "top-end",
+                                  name: this.MORE,
+                              },
+                              sequenceGroup
+                          ),
+                      ]
+                    : quickActions;
+                group2.push(newGroup);
+            }
+            this.actions = [...group2, other];
+        });
     }
 
     get isPromotingFullscreen() {
@@ -33,6 +71,10 @@ export class CallActionList extends Component {
             !this.env.pipWindow &&
                 this.props.thread.promoteFullscreen === CALL_PROMOTE_FULLSCREEN.ACTIVE
         );
+    }
+
+    get thread() {
+        return this.props.thread;
     }
 
     get MORE() {

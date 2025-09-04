@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="mail.MeetingSideActions">
+        <div class="o-mail-MeetingSideActions d-flex">
+            <ActionList actions="actions" inline="1" hasBtnBg="1" thread="thread" odooControlPanelSwitchStyle="1"/>
+        </div>
+    </t>
+</templates>

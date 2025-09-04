@@ -5,6 +5,7 @@ import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
 import { markEventHandled } from "@web/core/utils/misc";
 import { Action, UseActions } from "./action";
+import { useService } from "@web/core/utils/hooks";
 
 export const composerActionsRegistry = registry.category("mail.composer/actions");
 
@@ -62,56 +63,48 @@ export function pickerSetup(action, func) {
 }
 
 registerComposerAction("send-message", {
-    btnClass(component) {
-        if (this.isActive) {
-            return "o-sendMessageActive o-text-white shadow-sm";
-        }
-        return "";
-    },
-    condition: (component) =>
-        !component.env.inChatter && (!component.props.composer.message || component.ui.isSmall),
-    disabledCondition: (component) => component.isSendButtonDisabled,
+    btnClass: (action) => (action.isActive ? "o-sendMessageActive o-text-white shadow-sm" : ""),
+    condition: ({ owner, store }) =>
+        !owner.env.inChatter && (!owner.props.composer.message || store.env.isSmall),
+    disabledCondition: ({ owner }) => owner.isSendButtonDisabled,
     icon: "fa fa-paper-plane-o",
-    iconLarge: "fa fa-lg fa-paper-plane-o",
-    isActive: (component) => component.sendMessageState.active,
-    name(component) {
-        if (component.props.composer.message) {
-            return _t("Save editing");
-        }
-        if (component.thread?.model === "discuss.channel") {
-            return _t("Send");
-        }
-        return component.props.type === "note" ? _t("Log") : _t("Send");
-    },
-    onSelected: (component) => component.sendMessage(),
-    setup: (component) => {
-        component.sendMessageState = useState({ active: false });
+    isActive: ({ owner }) => owner.sendMessageState.active,
+    name: ({ owner }) =>
+        owner.props.composer.message
+            ? _t("Save editing")
+            : owner.thread?.model === "discuss.channel"
+            ? _t("Send")
+            : owner.props.type === "note"
+            ? _t("Log")
+            : _t("Send"),
+    onSelected: ({ owner }) => owner.sendMessage(),
+    setup: ({ owner }) => {
+        owner.sendMessageState = useState({ active: false });
         useEffect(
             () => {
-                component.sendMessageState.active = !component.isSendButtonDisabled;
+                owner.sendMessageState.active = !owner.isSendButtonDisabled;
             },
-            () => [component.isSendButtonDisabled]
+            () => [owner.isSendButtonDisabled]
         );
     },
     sequenceQuick: 30,
 });
 registerComposerAction("add-emoji", {
     icon: "fa fa-smile-o",
-    iconLarge: "fa fa-lg fa-smile-o",
     isPicker: true,
     pickerName: _t("Emoji"),
     name: _t("Add Emojis"),
-    onSelected: (component, action, ev) => {
-        pickerOnClick(component, action, ev);
+    onSelected({ owner }, ev) {
+        pickerOnClick(owner, this, ev);
         markEventHandled(ev, "Composer.onClickAddEmoji");
     },
-    setup(component) {
+    setup({ owner }) {
         pickerSetup(this, () =>
             useEmojiPicker(
                 undefined,
                 {
-                    onSelect: (emoji) => component.addEmoji(emoji),
-                    onClose: () => component.setActivePicker(null),
+                    onSelect: (emoji) => owner.addEmoji(emoji),
+                    onClose: () => owner.setActivePicker(null),
                 },
                 { arrow: false }
             )
@@ -120,60 +113,51 @@ registerComposerAction("add-emoji", {
     sequenceQuick: 20,
 });
 registerComposerAction("upload-files", {
-    condition: (component) => component.allowUpload,
+    condition: ({ owner }) => owner.allowUpload,
     icon: "fa fa-paperclip",
-    iconLarge: "fa fa-lg fa-paperclip",
     name: _t("Attach Files"),
-    onSelected: (component, action, ev) => {
-        component.fileUploaderRef.el?.click();
-        const composer = toRaw(component.props.composer);
+    onSelected: ({ owner }, ev) => {
+        owner.fileUploaderRef.el?.click();
+        const composer = toRaw(owner.props.composer);
         markEventHandled(ev, "composer.clickOnAddAttachment");
         composer.autofocus++;
     },
-    setup: (component) => {
-        component.fileUploaderRef = useRef("file-uploader");
-    },
+    setup: ({ owner }) => (owner.fileUploaderRef = useRef("file-uploader")),
     sequence: 20,
 });
 registerComposerAction("open-full-composer", {
-    condition: (component) =>
-        component.props.showFullComposer &&
-        component.thread &&
-        component.thread.model !== "discuss.channel" &&
-        !component.env.inFrontendPortalChatter,
+    condition: ({ owner }) =>
+        owner.props.showFullComposer &&
+        owner.thread &&
+        owner.thread.model !== "discuss.channel" &&
+        !owner.env.inFrontendPortalChatter,
     hotkey: "shift+c",
     icon: "fa fa-expand",
-    iconLarge: "fa fa-lg fa-expand",
     name: _t("Open Full Composer"),
-    onSelected: (component) => component.onClickFullComposer(),
+    onSelected: ({ owner }) => owner.onClickFullComposer(),
     sequence: 30,
 });
 registerComposerAction("add-canned-response", {
-    condition: (component) =>
-        component.store.hasCannedResponses &&
-        component.thread &&
-        component.env.services["mail.suggestion"]
-            .getSupportedDelimiters(component.thread)
+    condition: ({ owner, store }) =>
+        store.hasCannedResponses &&
+        owner.thread &&
+        store.env.services["mail.suggestion"]
+            .getSupportedDelimiters(owner.thread)
             .find(([delimiter]) => delimiter === "::"),
     icon: "fa fa-file-text-o",
-    iconLarge: "fa fa-lg fa-file-text-o",
     name: _t("Insert a Canned response"),
-    onSelected: (component, action, ev) => component.onClickInsertCannedResponse(ev),
+    onSelected: ({ owner }, ev) => owner.onClickInsertCannedResponse(ev),
     sequence: 5,
 });
 
 class ComposerAction extends Action {
     get condition() {
-        return composerActionsInternal.condition(this._component, this.id, this.explicitDefinition);
+        return composerActionsInternal.condition.call(this, this);
     }
 
     get disabledCondition() {
         return (
-            composerActionsInternal.disabledCondition(
-                this._component,
-                this.id,
-                this.explicitDefinition
-            ) ?? super.disabledCondition
+            composerActionsInternal.disabledCondition.call(this, this) ?? super.disabledCondition
         );
     }
 
@@ -186,31 +170,21 @@ class ComposerAction extends Action {
             ? this.explicitDefinition.pickerName(this._component)
             : this.explicitDefinition.pickerName;
     }
-
-    get sequenceGroup() {
-        return typeof this.explicitDefinition.sequenceGroup === "function"
-            ? this.explicitDefinition.sequenceGroup(this._component)
-            : this.explicitDefinition.sequenceGroup;
-    }
-
-    get sequenceQuick() {
-        return typeof this.explicitDefinition.sequenceQuick === "function"
-            ? this.explicitDefinition.sequenceQuick(this._component)
-            : this.explicitDefinition.sequenceQuick;
-    }
 }
 
 export const composerActionsInternal = {
-    condition(component, id, action) {
-        if (!action?.condition) {
+    /** @this ComposerAction */
+    condition() {
+        if (!this?.explicitDefinition.condition) {
             return true;
         }
-        return typeof action.condition === "function"
-            ? action.condition(component)
-            : action.condition;
+        return typeof this.explicitDefinition.condition === "function"
+            ? this.explicitDefinition.condition.call(this, this)
+            : this.explicitDefinition.condition;
     },
-    disabledCondition(component, id, action) {
-        if (!action?.disabledCondition) {
+    /** @this ComposerAction */
+    disabledCondition() {
+        if (!this.explicitDefinition.disabledCondition) {
             return false;
         }
         return undefined;
@@ -240,7 +214,9 @@ export function useComposerActions() {
     for (const action of transformedActions) {
         action.setup();
     }
-    const state = useState(new UseComposerActions(component, transformedActions));
+    const state = useState(
+        new UseComposerActions(component, transformedActions, useService("mail.store"))
+    );
     component.getActivePicker = () => state.activePicker;
     component.setActivePicker = (newActivePicker) => (state.activePicker = newActivePicker);
     return state;

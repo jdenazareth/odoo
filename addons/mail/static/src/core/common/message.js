@@ -17,6 +17,7 @@ import {
     onMounted,
     onPatched,
     onWillDestroy,
+    onWillRender,
     onWillUpdateProps,
     toRaw,
     useChildSubEnv,
@@ -35,7 +36,6 @@ import { useService } from "@web/core/utils/hooks";
 import { createElementWithContent } from "@web/core/utils/html";
 import { getOrigin, url } from "@web/core/utils/urls";
 import { useMessageActions } from "./message_actions";
-import { cookie } from "@web/core/browser/cookie";
 import { rpc } from "@web/core/network/rpc";
 import { discussComponentRegistry } from "./discuss_component_registry";
 import { NotificationMessage } from "./notification_message";
@@ -98,6 +98,7 @@ export class Message extends Component {
 
     setup() {
         super.setup();
+        this.store = useService("mail.store");
         this.popover = usePopover(this.constructor.components.Popover, { position: "top" });
         this.state = useState({
             isHovered: false,
@@ -124,12 +125,45 @@ export class Message extends Component {
         this.hasTouch = hasTouch;
         this.messageBody = useRef("body");
         this.messageActions = useMessageActions();
-        this.store = useService("mail.store");
         this.shadowBody = useRef("shadowBody");
         this.dialog = useService("dialog");
         this.ui = useService("ui");
         this.openReactionMenu = this.openReactionMenu.bind(this);
         this.optionsDropdown = useDropdownState();
+        onWillRender(() => {
+            const quickActions = this.messageActions.actions.slice(
+                0,
+                this.messageActions.actions.length > this.quickActionCount
+                    ? this.quickActionCount - 1
+                    : this.quickActionCount
+            );
+            const moreActions =
+                this.messageActions.actions.length > this.quickActionCount
+                    ? this.messageActions.actions.slice(this.quickActionCount - 1)
+                    : false;
+            const actions = moreActions?.length
+                ? [
+                      ...quickActions,
+                      this.messageActions.more({
+                          actions: moreActions,
+                          dropdownMenuClass: "o-mail-Message-moreMenu",
+                          dropdownPosition: this.isAlignedRight
+                              ? this.message.threadAsNewest
+                                  ? "left-end"
+                                  : "left-start"
+                              : this.message.threadAsNewest
+                              ? "right-end"
+                              : "right-start",
+                          name: this.expandText,
+                      }),
+                  ]
+                : quickActions;
+            if (this.isAlignedRight) {
+                actions.reverse();
+            }
+            this.quickActions = quickActions;
+            this.actions = actions;
+        });
         useChildSubEnv({
             message: this.props.message,
             alignedRight: this.isAlignedRight,
@@ -137,7 +171,7 @@ export class Message extends Component {
         onMounted(() => {
             if (this.shadowBody.el) {
                 this.shadowRoot = this.shadowBody.el.attachShadow({ mode: "open" });
-                const color = cookie.get("color_scheme") === "dark" ? "white" : "black";
+                const color = this.store.isOdooWhiteTheme ? "dark" : "white";
                 const shadowStyle = document.createElement("style");
                 shadowStyle.textContent = `
                     * {
@@ -154,7 +188,7 @@ export class Message extends Component {
                         background: ${this.constructor.SHADOW_HIGHLIGHT_COLOR} !important;
                     }
                 `;
-                if (cookie.get("color_scheme") === "dark") {
+                if (!this.store.isOdooWhiteTheme) {
                     this.shadowRoot.appendChild(shadowStyle);
                 }
                 const ellipsisStyle = document.createElement("style");
@@ -276,7 +310,7 @@ export class Message extends Component {
 
     /** Max amount of quick actions, including "..." */
     get quickActionCount() {
-        return this.env.inChatWindow ? 2 : 4;
+        return this.env.inChatWindow || this.env.inMeetingChat ? 2 : 4;
     }
 
     get showSubtypeDescription() {
@@ -308,7 +342,13 @@ export class Message extends Component {
             this.state.isHovered ||
             this.state.isClicked ||
             this.emojiPicker?.isOpen ||
-            this.optionsDropdown.isOpen
+            Boolean(
+                this.actions.find(
+                    (action) =>
+                        action.explicitDefinition?.isMoreAction &&
+                        action.explicitDefinition.isActive
+                )
+            )
         );
     }
 

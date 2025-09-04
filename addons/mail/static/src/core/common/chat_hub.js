@@ -11,6 +11,7 @@ import { useService } from "@web/core/utils/hooks";
 import { ChatBubble } from "./chat_bubble";
 import { isMobileOS } from "@web/core/browser/feature_detection";
 import { _t } from "@web/core/l10n/translation";
+import { Action } from "./action";
 
 export class ChatHub extends Component {
     static components = { ActionList, ChatBubble, ChatWindow, Dropdown };
@@ -67,26 +68,44 @@ export class ChatHub extends Component {
     get optionActions() {
         const actions = [];
         if (this.chatHub.showConversations && !this.chatHub.compact) {
-            actions.push({
-                id: "hide-all",
-                name: _t("Hide all conversations"),
-                icon: "fa fa-eye-slash",
-                onSelected: () => this.chatHub.hideAll(),
-            });
-            actions.push({
-                id: "close-all",
-                name: _t("Close all conversations"),
-                icon: "oi oi-close",
-                onSelected: () => this.chatHub.closeAll(),
-            });
+            actions.push(
+                new Action(
+                    this,
+                    "hide-all",
+                    {
+                        name: _t("Hide all conversations"),
+                        icon: "fa fa-eye-slash",
+                        onSelected: () => this.chatHub.hideAll(),
+                    },
+                    this.store
+                )
+            );
+            actions.push(
+                new Action(
+                    this,
+                    "close-all",
+                    {
+                        name: _t("Close all conversations"),
+                        icon: "oi oi-close",
+                        onSelected: () => this.chatHub.closeAll(),
+                    },
+                    this.store
+                )
+            );
         }
         if (this.position.dragged) {
-            actions.push({
-                id: "reset-position",
-                name: _t("Reset initial position"),
-                icon: "fa fa-undo",
-                onSelected: () => this.resetPosition(),
-            });
+            actions.push(
+                new Action(
+                    this,
+                    "reset-position",
+                    {
+                        name: _t("Reset initial position"),
+                        icon: "fa fa-undo",
+                        onSelected: () => this.resetPosition(),
+                    },
+                    this.store
+                )
+            );
         }
         return actions;
     }
