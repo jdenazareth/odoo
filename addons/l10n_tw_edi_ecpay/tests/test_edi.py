@@ -31,7 +31,6 @@ class L10nTWITestEdi(TestAccountMoveSendCommon, HttpCase):
         cls.partner_a.write({
             'phone': '+886 123 456 789',
             'contact_address': 'test address',
-            'company_type': 'person',
         })
 
         # We can reuse this invoice for the flow tests.
@@ -195,7 +194,6 @@ class L10nTWITestEdi(TestAccountMoveSendCommon, HttpCase):
             'name': 'Test Partner',
             'phone': '+886 123 456 789',
             'contact_address': 'test address',
-            'company_type': 'company',
         })
         invoice_a = self.init_invoice(
             'out_invoice', partner=test_partner, products=self.product_a,

@@ -255,7 +255,7 @@ class AccountMove(models.Model):
     @api.depends("partner_id")
     def _compute_l10n_tw_edi_is_b2b(self):
         for rec in self:
-            rec.l10n_tw_edi_is_b2b = rec.partner_id.commercial_partner_id.is_company
+            rec.l10n_tw_edi_is_b2b = rec.partner_id.commercial_partner_id.vat
 
     # ----------------
     # Business methods
