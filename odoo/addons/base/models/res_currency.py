@@ -270,6 +270,16 @@ class ResCurrency(models.Model):
         }
 
     @api.model
+    def get_conversion_rates(self, from_currencies, to_currency, company=None, date=None):
+        company = company or self.env.company
+        date = date or fields.Date.context_today(self)
+        currencies = self.browse(from_currencies)
+        return {
+            c.id: c.with_company(company).with_context(to_currency=to_currency, date=str(date)).inverse_rate
+            for c in currencies
+        }
+
+    @api.model
     def _get_conversion_rate(self, from_currency, to_currency, company=None, date=None):
         if from_currency == to_currency:
             return 1

@@ -30,16 +30,20 @@ import {
     onWillDestroy,
     onWillPatch,
     onWillRender,
+    onWillStart,
     status,
     useExternalListener,
     useRef,
     useState,
 } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
+import { usePopover } from "@web/core/popover/popover_hook";
+import { user } from "@web/core/user";
 import { exprToBoolean } from "@web/core/utils/strings";
 import { MOVABLE_RECORD_TYPES } from "@web/model/relational_model/dynamic_group_list";
 import { ActionHelper } from "@web/views/action_helper";
 import { GroupConfigMenu } from "@web/views/view_components/group_config_menu";
+import { MultiCurrencyPopover } from "@web/views/view_components/multi_currency_popover";
 
 /**
  * @typedef {import('@web/model/relational_model/dynamic_list').DynamicList} DynamicList
@@ -133,6 +137,7 @@ export class ListRenderer extends Component {
     setup() {
         this.uiService = useService("ui");
         this.notificationService = useService("notification");
+        this.orm = useService("orm");
         const key = this.createViewKey();
         this.keyOptionalFields = `optional_fields,${key}`;
         this.keyDebugOpenView = `debug_open_view,${key}`;
@@ -185,6 +190,37 @@ export class ListRenderer extends Component {
             this.debugOpenView = exprToBoolean(browser.localStorage.getItem(this.keyDebugOpenView));
             this.columns = this.getActiveColumns();
             this.withHandleColumn = this.columns.some((col) => col.widget === "handle");
+        });
+        onWillStart(async () => {
+            const values = this.props.list.records.map((r) => r.data);
+            const currencies = new Set();
+            this.fieldCurrencies = {};
+            for (const column of this.props.archInfo.columns) {
+                const field = this.props.list.fields[column.name];
+                if (
+                    (field?.type === "monetary" && field.currency_field) ||
+                    column.widget === "monetary"
+                ) {
+                    this.fieldCurrencies[column.name] = new Set();
+                    for (const value of values) {
+                        currencies.add(value[field.currency_field || "currency_id"]?.id);
+                        this.fieldCurrencies[column.name].add(
+                            value[field.currency_field || "currency_id"]?.id
+                        );
+                    }
+                }
+            }
+            if (currencies.size > 1) {
+                this.currencyRates = await this.orm
+                    .cache()
+                    .call("res.currency", "get_conversion_rates", [
+                        Array.from(currencies),
+                        user.activeCompany.currency_id,
+                    ]);
+            }
+        });
+        this.multiCurrencyPopover = usePopover(MultiCurrencyPopover, {
+            position: "right",
         });
         this.state = useState({ groupInput: false });
         this.groupInputRef = useRef("groupInput");
@@ -681,6 +717,7 @@ export class ListRenderer extends Component {
                 (attrs.max && "max") ||
                 (attrs.min && "min");
             let currencyId;
+            let multiCurrency = false;
             if (type === "monetary" || widget === "monetary") {
                 const currencyField =
                     column.options.currency_field ||
@@ -695,22 +732,29 @@ export class ListRenderer extends Component {
                         currencyId = values[0][currencyField] && values[0][currencyField].id;
                     }
                     if (currencyId && func) {
-                        let sameCurrency;
-                        if (this.props.list.isGrouped && !this.props.list.selection.length) {
-                            sameCurrency = values.every(
-                                (value) =>
-                                    !value[currencyField] ||
-                                    value[currencyField].length === 0 ||
-                                    (value[currencyField].length === 1 &&
-                                        currencyId === value[currencyField][0])
-                            );
-                        } else {
-                            sameCurrency = values.every(
-                                (value) => currencyId === value[currencyField]?.id
+                        let currencies = this.fieldCurrencies[fieldName];
+                        if (this.props.list.selection.length) {
+                            currencies = values.reduce(
+                                (set, value) => set.add(value[currencyField]?.id),
+                                new Set()
                             );
                         }
-                        if (!sameCurrency) {
-                            currencyId = false;
+                        // in case of multiple currencies, convert values into default currency using conversion rates
+                        if (currencies.size > 1) {
+                            multiCurrency = true;
+                            currencyId = user.activeCompany.currency_id;
+                            for (const i in values) {
+                                let currency = values[i][currencyField].id;
+                                if (this.props.list.isGrouped) {
+                                    currency =
+                                        values[i][currencyField].length > 1
+                                            ? currencyId
+                                            : values[i][currencyField][0];
+                                }
+                                if (currency !== currencyId) {
+                                    fieldValues[i] *= this.currencyRates[currency];
+                                }
+                            }
                         }
                     }
                 }
@@ -725,22 +769,12 @@ export class ListRenderer extends Component {
                 if (currencyId) {
                     formatOptions.currencyId = currencyId;
                 }
-                if (currencyId === false) {
-                    aggregates[fieldName] = {
-                        help: _t("Different currencies cannot be aggregated"),
-                        value: formatter
-                            ? formatter(aggregatedValue, formatOptions)
-                            : aggregatedValue,
-                        warning: true,
-                    };
-                } else {
-                    aggregates[fieldName] = {
-                        help: attrs[func],
-                        value: formatter
-                            ? formatter(aggregatedValue, formatOptions)
-                            : aggregatedValue,
-                    };
-                }
+                aggregates[fieldName] = {
+                    help: multiCurrency ? "" : attrs[func],
+                    value: formatter ? formatter(aggregatedValue, formatOptions) : aggregatedValue,
+                    multiCurrency,
+                    rawValue: aggregatedValue,
+                };
             }
         }
         return aggregates;
@@ -778,10 +812,11 @@ export class ListRenderer extends Component {
         if (field.type === "monetary") {
             const currencies = group.aggregates[field.currency_field];
             if (currencies.length > 1 && aggregateValue !== false) {
+                formatOptions.currencyId = user.activeCompany.currency_id;
                 return {
-                    help: _t("Different currencies cannot be aggregated"),
                     value: formatter ? formatter(aggregateValue, formatOptions) : aggregateValue,
-                    warning: true,
+                    multiCurrency: true,
+                    rawValue: aggregateValue,
                 };
             }
             formatOptions.currencyId = currencies[0];
@@ -1231,6 +1266,16 @@ export class ListRenderer extends Component {
         element.dataset.clicked = true;
 
         this.onDeleteRecord(record, ev);
+    }
+
+    openMultiCurrencyPopover(ev, value, fieldName) {
+        if (!this.multiCurrencyPopover.isOpen) {
+            this.multiCurrencyPopover.open(ev.target, {
+                currencyIds: Array.from(this.fieldCurrencies[fieldName]),
+                target: ev.target,
+                value,
+            });
+        }
     }
 
     /**
@@ -1936,7 +1981,9 @@ export class ListRenderer extends Component {
             return false;
         }
         const focusableEls = getTabableElements(cell).filter(
-            (el) => el === document.activeElement || ["INPUT", "BUTTON", "TEXTAREA"].includes(el.tagName)
+            (el) =>
+                el === document.activeElement ||
+                ["INPUT", "BUTTON", "TEXTAREA"].includes(el.tagName)
         );
         const index = focusableEls.indexOf(document.activeElement);
         return (

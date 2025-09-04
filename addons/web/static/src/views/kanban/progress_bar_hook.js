@@ -1,5 +1,4 @@
 import { reactive } from "@odoo/owl";
-import { getCurrency } from "@web/core/currency";
 import { Domain } from "@web/core/domain";
 import { _t } from "@web/core/l10n/translation";
 import {
@@ -161,16 +160,15 @@ class ProgressBarState {
             const currencies = group.aggregates?.[aggregateField.currency_field];
             if (currencies?.length > 1) {
                 return {
-                    title: `${title}: ${_t("different currencies cannot be aggregated")}`,
                     value,
-                    currency: false,
+                    currencies,
                 };
             }
             if (currencies?.[0]) {
                 return {
                     title,
                     value,
-                    currency: getCurrency(currencies[0]),
+                    currencyId: currencies[0],
                 };
             }
         }

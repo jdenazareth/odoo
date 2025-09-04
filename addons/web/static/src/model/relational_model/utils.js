@@ -547,7 +547,12 @@ export function getAggregateSpecifications(fields) {
             .filter((field) => field.aggregator && field.currency_field)
             .map((field) => `${field.currency_field}:array_agg_distinct`)
     );
-    return aggregatableFields.concat(currencyFields);
+    const currencyRates = unique(
+        Object.values(fields)
+            .filter((field) => field.aggregator && field.currency_field)
+            .map((field) => `${field.name}:sum_currency`)
+    );
+    return aggregatableFields.concat(currencyFields.concat(currencyRates));
 }
 
 /**
@@ -588,7 +593,14 @@ function getAggregatesFromGroupData(groupData, fields) {
     const aggregates = {};
     for (const keyAggregate of getAggregateSpecifications(fields)) {
         if (keyAggregate in groupData) {
-            const fieldName = keyAggregate.split(":")[0];
+            const [fieldName, aggregate] = keyAggregate.split(":");
+            if (aggregate === "sum_currency") {
+                const currencies =
+                    groupData[fields[fieldName].currency_field + ":array_agg_distinct"];
+                if (currencies.length === 1) {
+                    continue;
+                }
+            }
             aggregates[fieldName] = groupData[keyAggregate];
         }
     }
