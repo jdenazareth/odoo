@@ -2924,17 +2924,10 @@ class TestUi(TestPointOfSaleHttpCommon):
         ptav_1_2 = self.test_product_1.attribute_line_ids.filtered(lambda l: l.attribute_id.id == self.attribute_1.id).product_template_value_ids.filtered(lambda v: v.product_attribute_value_id.id == self.attribute_1_value_2.id)
         ptav_2_2 = self.test_product_1.attribute_line_ids.filtered(lambda l: l.attribute_id.id == self.attribute_2.id).product_template_value_ids.filtered(lambda v: v.product_attribute_value_id.id == self.attribute_2_value_2.id)
         ptav_2_1 = self.test_product_1.attribute_line_ids.filtered(lambda l: l.attribute_id.id == self.attribute_2.id).product_template_value_ids.filtered(lambda v: v.product_attribute_value_id.id == self.attribute_2_value_1.id)
-        self.env['product.template.attribute.exclusion'].create({
-            'product_tmpl_id': self.test_product_1.id,
-            'product_template_attribute_value_id': ptav_1_1.id,
-            'value_ids': [Command.set([ptav_2_1.id])],
-        })
 
-        self.env['product.template.attribute.exclusion'].create({
-            'product_tmpl_id': self.test_product_1.id,
-            'product_template_attribute_value_id': ptav_1_2.id,
-            'value_ids': [Command.set([ptav_2_2.id])],
-        })
+        ptav_1_1.excluded_value_ids = [Command.link(ptav_2_1.id)]
+        ptav_1_2.excluded_value_ids = [Command.link(ptav_2_2.id)]
+
         self.main_pos_config.with_user(self.pos_user).open_ui()
         self.start_pos_tour('test_cross_exclusion_attribute_values')
 
