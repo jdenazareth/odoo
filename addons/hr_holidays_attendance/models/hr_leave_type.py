@@ -34,15 +34,18 @@ class HrLeaveType(models.Model):
 
     def get_allocation_data(self, employees, target_date=None):
         res = super().get_allocation_data(employees, target_date)
-        deductible_time_off_types = self.env['hr.leave.type'].search([
-            ('overtime_deductible', '=', True),
-            ('requires_allocation', '=', False)])
-        leave_type_names = deductible_time_off_types.mapped('name')
+        deductible_time_off_types = self.env["hr.leave.type"].search(
+            [("overtime_deductible", "=", True), ("requires_allocation", "=", False)]
+        )
+        leave_type_names = deductible_time_off_types.mapped("name")
         for employee in res:
+            total_overtime = employee.sudo().total_overtime
             for leave_data in res[employee]:
                 if leave_data[0] in leave_type_names:
-                    leave_data[1]['virtual_remaining_leaves'] = employee.sudo().total_overtime
-                    leave_data[1]['overtime_deductible'] = True
+                    leave_data[1]["virtual_remaining_leaves"] = total_overtime
+                    leave_data[1]["max_leaves"] += total_overtime
+                    leave_data[1]["remaining_leaves"] += total_overtime
+                    leave_data[1]["overtime_deductible"] = True
                 else:
-                    leave_data[1]['overtime_deductible'] = False
+                    leave_data[1]["overtime_deductible"] = False
         return res
