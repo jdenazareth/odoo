@@ -14,7 +14,7 @@ class TestKpiProvider(TransactionCase):
         actual_dict = {x['id']: x for x in actual}
         self.assertEqual(len(actual_dict), len(actual), f"Duplicated id in {actual=}")
 
-        self.assertEqual(actual_dict, expected_dict)
+        self.assertDictEqual(actual_dict, expected_dict)
 
     def test_kpi_summary(self):
         # Clean things for the test
