@@ -1,3 +1,7 @@
+from datetime import timedelta
+from freezegun import freeze_time
+
+from odoo import fields
 from odoo.tests import new_test_user, tagged
 from odoo.addons.im_livechat.tests.common import TestImLivechatCommon
 
@@ -76,3 +80,24 @@ class TestDiscussChannel(TestImLivechatCommon):
             subtype_xmlid="mail.mt_comment",
         )
         self.assertEqual(chat.livechat_failure, "no_failure")
+
+    def test_inactivate_bot_only_ongoing_sessions_after_one_day(self):
+        chatbot_script = self.env["chatbot.script"].create({"title": "Testing Bot"})
+        self.livechat_channel.rule_ids = [(0, 0, {"chatbot_script_id": chatbot_script.id})]
+        self.env["chatbot.script.step"].create({
+            "chatbot_script_id": chatbot_script.id,
+            "message": "Hello joey, how you doing?",
+            "step_type": "text",
+        })
+        data = self.make_jsonrpc_request(
+            "/im_livechat/get_session",
+            {
+                "anonymous_name": "Thomas",
+                "chatbot_script_id": chatbot_script.id,
+                "channel_id": self.livechat_channel.id,
+            },
+        )
+        channel = self.env["discuss.channel"].browse(data["channel_id"])
+        with freeze_time(fields.Datetime.to_string(fields.Datetime.now() + timedelta(days=1))):
+            channel._gc_bot_only_ongoing_sessions()
+        self.assertFalse(channel.livechat_active)
