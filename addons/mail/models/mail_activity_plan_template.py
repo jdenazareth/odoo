@@ -127,7 +127,7 @@ class MailActivityPlanTemplate(models.Model):
             return base_date + delta
         return base_date - delta
 
-    def _determine_responsible(self, on_demand_responsible, applied_on_record):
+    def _determine_responsible(self, on_demand_responsible, user_field_name, applied_on_record):
         """ Determine the responsible for the activity based on the template
         for the given record and on demand responsible.
 
@@ -143,6 +143,7 @@ class MailActivityPlanTemplate(models.Model):
         coach user of the employee.
 
         :param <res.user> on_demand_responsible: on demand responsible
+        :param str user_field_name: name of the user field of the applied record
         :param recordset applied_on_record: the record on which the activity
             will be created
         :returns: {'responsible': <res.user>, error: str|False}
@@ -155,6 +156,11 @@ class MailActivityPlanTemplate(models.Model):
             responsible = self.responsible_id
         elif self.responsible_type == 'on_demand':
             responsible = on_demand_responsible
+            if not responsible and user_field_name:
+                if (user := applied_on_record.mapped(user_field_name)):
+                    # if x2m field, assign to the first user found
+                    # (same behavior as Field.traverse_related)
+                    responsible = user[0]
             if not responsible:
                 error = _('No responsible specified for %(activity_type_name)s: %(activity_summary)s.',
                           activity_type_name=self.activity_type_id.name,

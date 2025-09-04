@@ -44,6 +44,7 @@ class MailActivitySchedule(models.TransientModel):
     company_id = fields.Many2one(
         'res.company', 'Company',
         compute='_compute_company_id', required=False)
+    user_field_name = fields.Char('User Field', help="Field of the user to choose on the record")
     # usage
     error = fields.Html(compute='_compute_error')
     has_error = fields.Boolean(compute='_compute_error')
@@ -209,6 +210,7 @@ class MailActivitySchedule(models.TransientModel):
                     if record.exists():
                         responsible_user = template._determine_responsible(
                             scheduler.plan_on_demand_user_id,
+                            scheduler.user_field_name,
                             record,
                         )['responsible']
 
@@ -330,10 +332,10 @@ class MailActivitySchedule(models.TransientModel):
             body = _('The plan "%(plan_name)s" has been started', plan_name=self.plan_id.name)
             activity_descriptions = []
             for template in self._plan_filter_activity_templates_to_schedule():
-                if template.responsible_type == 'on_demand':
+                if template.responsible_type == 'on_demand' and self.plan_on_demand_user_id:
                     responsible = self.plan_on_demand_user_id
                 else:
-                    responsible = template._determine_responsible(self.plan_on_demand_user_id, record)['responsible']
+                    responsible = template._determine_responsible(self.plan_on_demand_user_id, self.user_field_name, record)['responsible']
                 date_deadline = template._get_date_deadline(self.plan_date)
                 record.activity_schedule(
                     activity_type_id=template.activity_type_id.id,
@@ -370,7 +372,7 @@ class MailActivitySchedule(models.TransientModel):
         self.ensure_one()
         return filter(
             None, [
-                activity_template._determine_responsible(self.plan_on_demand_user_id, record)['error']
+                activity_template._determine_responsible(self.plan_on_demand_user_id, self.user_field_name, record)['error']
                 for activity_template in self.plan_id.template_ids
                 for record in applied_on
             ]
@@ -380,7 +382,7 @@ class MailActivitySchedule(models.TransientModel):
         self.ensure_one()
         return filter(
             None, [
-                activity_template._determine_responsible(self.plan_on_demand_user_id, record)['warning']
+                activity_template._determine_responsible(self.plan_on_demand_user_id, self.user_field_name, record)['warning']
                 for activity_template in self.plan_id.template_ids
                 for record in applied_on
             ]
@@ -405,7 +407,8 @@ class MailActivitySchedule(models.TransientModel):
             summary=self.summary,
             note=self.note,
             user_id=self.activity_user_id.id,
-            date_deadline=self.date_deadline
+            date_deadline=self.date_deadline,
+            user_field_name=self.user_field_name
         )
 
     def _action_schedule_activities_personal(self):
