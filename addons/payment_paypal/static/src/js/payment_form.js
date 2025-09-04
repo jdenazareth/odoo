@@ -13,6 +13,21 @@ paymentForm.include({
     // #=== DOM MANIPULATION ===#
 
     /**
+     * @override
+     */
+    async start(){
+        const paypalEnabledButtons = [...document.querySelectorAll('#o_paypal_enabled_button')];
+        paypalEnabledButtons.forEach((button, index) => {
+            button.id += `_${index}`;
+        });
+        const paypalDisabledButtons = [...document.querySelectorAll('#o_paypal_disabled_button')];
+        paypalDisabledButtons.forEach((button, index) => {
+            button.id += `_${index}`;
+        });
+        await this._super(...arguments);
+    },
+
+    /**
      * Hides paypal button container if the expanded inline form is another provider.
      *
      * @private
@@ -22,7 +37,9 @@ paymentForm.include({
     async _expandInlineForm(radio) {
         const providerCode = this._getProviderCode(radio);
         if (providerCode !== 'paypal') {
-            document.getElementById('o_paypal_button_container').classList.add('d-none');
+            for (const buttonContainer of document.querySelectorAll('#o_paypal_button_container')) {
+                buttonContainer.classList.add('d-none');
+            }
         }
         this._super(...arguments);
     },
@@ -57,27 +74,30 @@ paymentForm.include({
 
         this._hideInputs();
         this._setPaymentFlow('direct');
-        document.getElementById('o_paypal_loading').classList.remove('d-none');
+        const paypalLoadingList = document.querySelectorAll('#o_paypal_loading');
+        for (const paypalLoading of paypalLoadingList) {
+            paypalLoading.classList.remove('d-none');
+        }
         // Check if instantiation of the component is needed.
         this.paypalData ??= {}; // Store the component of each instantiated payment method.
         if (this.selectedOptionId && this.selectedOptionId !== paymentOptionId) {
-            this.paypalData[this.selectedOptionId]['enabledButton'].hide()
-            this.paypalData[this.selectedOptionId]['disabledButton'].hide()
+            Object.entries(this.paypalData).forEach(([key, value]) => {
+                value['enabledButtons'].forEach((btn) => btn.hide());
+                value['disabledButtons'].forEach((btn) => btn.hide());
+            });
         }
         const currentPayPalData = this.paypalData[paymentOptionId]
         if (currentPayPalData && this.selectedOptionId !== paymentOptionId) {
             const paypalSDKURL = this.paypalData[paymentOptionId]['sdkURL']
-            const enabledButton = this.paypalData[paymentOptionId]['enabledButton']
-            const disabledButton = this.paypalData[paymentOptionId]['disabledButton']
             await loadJS(paypalSDKURL);
-            enabledButton.show();
-            disabledButton.show();
+            this.paypalData[this.selectedOptionId]['enabledButtons'].forEach((btn) => btn.show());
+            this.paypalData[this.selectedOptionId]['disabledButtons'].forEach((btn) => btn.show());
         }
         else if (!currentPayPalData) {
             this.paypalData[paymentOptionId] = {}
-            const radio = document.querySelector('input[name="o_payment_radio"]:checked');
             let inlineFormValues
             let paypalColor = 'blue'
+            const radio = document.querySelector('input[name="o_payment_radio"]:checked');
             if (radio) {
                 inlineFormValues = JSON.parse(radio.dataset['paypalInlineFormValues']);
                 paypalColor = radio.dataset['paypalColor']
@@ -91,37 +111,52 @@ paymentForm.include({
             await loadJS(paypalSDKURL);
 
             // Create the two PayPal buttons. See https://developer.paypal.com/sdk/js/reference.
-            const enabledButton = paypal.Buttons({
-                fundingSource: paypal.FUNDING.PAYPAL,
-                style: { // https://developer.paypal.com/sdk/js/reference/#link-style
-                    color: paypalColor,
-                    label: 'paypal',
-                    disableMaxWidth: true,
-                    borderRadius: 6,
-                },
-                createOrder: this._paypalOnClick.bind(this),
-                onApprove: this._paypalOnApprove.bind(this),
-                onCancel: this._paypalOnCancel.bind(this),
-                onError: this._paypalOnError.bind(this),
-            });
-            enabledButton.render('#o_paypal_enabled_button');
-            this.paypalData[paymentOptionId]['enabledButton'] = enabledButton;
+            this.paypalData[paymentOptionId]['enabledButtons'] = [];
+            this.paypalData[paymentOptionId]['disabledButtons'] = [];
+            const paypalEnabledButtons =
+                [...document.querySelectorAll('[id^="o_paypal_enabled_button"]')];
+            for (const domButton of paypalEnabledButtons) {
+                const enabledButton = paypal.Buttons({
+                    fundingSource: paypal.FUNDING.PAYPAL,
+                    style: { // https://developer.paypal.com/sdk/js/reference/#link-style
+                        color: paypalColor,
+                        label: 'paypal',
+                        disableMaxWidth: true,
+                        borderRadius: 6,
+                    },
+                    createOrder: this._paypalOnClick.bind(this),
+                    onApprove: this._paypalOnApprove.bind(this),
+                    onCancel: this._paypalOnCancel.bind(this),
+                    onError: this._paypalOnError.bind(this),
+                });
+                enabledButton.render(`#${domButton.id}`);
+                this.paypalData[paymentOptionId]['enabledButtons'].push(enabledButton);
+            }
 
-            const disabledButton = paypal.Buttons({
-                fundingSource: paypal.FUNDING.PAYPAL,
-                style: { // https://developer.paypal.com/sdk/js/reference/#link-style
-                    color: 'silver',
-                    label: 'paypal',
-                    disableMaxWidth: true,
-                    borderRadius: 6,
-                },
-                onInit: (data, actions) => actions.disable(),  // Permanently disable the button.
-            });
-            disabledButton.render('#o_paypal_disabled_button');
-            this.paypalData[paymentOptionId]['disabledButton'] = disabledButton;
+            const paypalDisabledButtons =
+                [...document.querySelectorAll('[id^="o_paypal_disabled_button"]')];
+            for (const domButton of paypalDisabledButtons) {
+                const disabledButton = paypal.Buttons({
+                    fundingSource: paypal.FUNDING.PAYPAL,
+                    style: { // https://developer.paypal.com/sdk/js/reference/#link-style
+                        color: 'silver',
+                        label: 'paypal',
+                        disableMaxWidth: true,
+                        borderRadius: 6,
+                    },
+                    onInit: (data, actions) => actions.disable(),  // Permanently disable the button.
+                });
+                disabledButton.render(`#${domButton.id}`);
+                this.paypalData[paymentOptionId]['disabledButtons'].push(disabledButton);
+            }
         }
-        document.getElementById('o_paypal_loading').classList.add('d-none');
-        document.getElementById('o_paypal_button_container').classList.remove('d-none');
+
+        for (const paypalLoading of paypalLoadingList) {
+            paypalLoading.classList.add('d-none');
+        }
+        for (const buttonContainer of document.querySelectorAll('#o_paypal_button_container')) {
+            buttonContainer.classList.remove('d-none');
+        }
         this.selectedOptionId = paymentOptionId;
     },
 
@@ -162,7 +197,9 @@ paymentForm.include({
             'reference': this.paypalData[this.selectedOptionId].paypalTxRef,
         }).then(() => {
             // Close the PayPal buttons that were rendered
-            this.paypalData[this.selectedOptionId]['enabledButton'].close();
+            for (const enabledButton of this.paypalData[this.selectedOptionId]['enabledButtons']) {
+                enabledButton.close();
+            }
             window.location = '/payment/status';
         }).catch(error => {
             if (error instanceof RPCError) {

@@ -17,8 +17,12 @@ paymentButton.include({
             return;
         }
 
-        document.getElementById('o_paypal_disabled_button').classList.add('d-none');
-        document.getElementById('o_paypal_enabled_button').classList.remove('d-none');
+        const buttons =
+            document.querySelectorAll('[id^="o_paypal_disabled_button"], [id^="o_paypal_enabled_button"]');
+        buttons.forEach((button) => {
+            const action = button.id.startsWith("o_paypal_disabled_button") ? "add" : "remove";
+            button.classList[action]("d-none");
+        });
     },
 
     /**
@@ -34,8 +38,12 @@ paymentButton.include({
             return;
         }
 
-        document.getElementById('o_paypal_disabled_button').classList.remove('d-none');
-        document.getElementById('o_paypal_enabled_button').classList.add('d-none');
+        const buttons = 
+            document.querySelectorAll('[id^="o_paypal_disabled_button"], [id^="o_paypal_enabled_button"]');
+        buttons.forEach((button) => {
+            const action = button.id.startsWith("o_paypal_enabled_button") ? "add" : "remove";
+            button.classList[action]("d-none");
+        });
     },
 
     /**
